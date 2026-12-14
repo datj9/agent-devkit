@@ -1,0 +1,18 @@
+{
+  "skill": "git-workflow",
+  "positive": [
+    "Start work on LT-8451 — create the branch.",
+    "Commit these staged changes with a proper message.",
+    "Open the MR for my current branch."
+  ],
+  "negative": [
+    {
+      "prompt": "The reviewer left six comments on my MR — how should I respond to them?",
+      "owner": "git-collaboration"
+    },
+    {
+      "prompt": "How do I keep my branch current with master while the MR is in review?",
+      "owner": "git-collaboration"
+    }
+  ]
+}

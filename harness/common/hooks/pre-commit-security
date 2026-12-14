@@ -1,0 +1,38 @@
+#!/bin/bash
+# Fires before git commit.
+# Scans staged files for hardcoded secrets. Blocks if found.
+
+PAYLOAD=$(cat)
+COMMAND=$(echo "$PAYLOAD" | jq -r '.tool_input.command // ""' 2>/dev/null)
+
+if ! echo "$COMMAND" | grep -q "git commit"; then
+  exit 0
+fi
+
+echo "Running security scan on staged files..."
+ERRORS=0
+STAGED=$(git diff --cached --name-only 2>/dev/null)
+
+if [ -z "$STAGED" ]; then
+  exit 0
+fi
+
+for FILE in $STAGED; do
+  if [ ! -f "$FILE" ]; then continue; fi
+
+  if git show ":$FILE" 2>/dev/null | \
+    grep -nEi "(api_key|secret_key|password|token|private_key|access_key)\s*=\s*['\"][^'\"]{8,}['\"]" | \
+    grep -vEi "(test|mock|example|placeholder|your_|<[^>]+>|os\.environ|getenv|get_settings)"; then
+    echo "Potential hardcoded secret in $FILE"
+    ERRORS=1
+  fi
+done
+
+if [ "$ERRORS" -ne 0 ]; then
+  echo "Security scan FAILED. Use environment variables for secrets."
+  echo "See: .claude/rules/security.md"
+  exit 1
+fi
+
+echo "Security scan passed."
+exit 0

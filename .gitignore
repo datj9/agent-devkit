@@ -1,0 +1,7 @@
+docs/superpowers/
+# Self-install output (agent-devkit installing itself for dogfooding)
+.claude/
+.devkit/
+.hermes/
+setup/local-notion/.env
+__pycache__/

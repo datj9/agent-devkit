@@ -1,0 +1,22 @@
+{
+  "skill": "git-collaboration",
+  "positive": [
+    "How should I respond to a review comment that says my whole approach is wrong?",
+    "The reviewer left comments on my MR — what's the etiquette for addressing them?",
+    "Should I rebase onto master or merge master in while my MR is under review?"
+  ],
+  "negative": [
+    {
+      "prompt": "Create a branch for EP-754.",
+      "owner": "git-workflow"
+    },
+    {
+      "prompt": "Write the commit message for these staged changes.",
+      "owner": "git-workflow"
+    },
+    {
+      "prompt": "git rebase says CONFLICT (content) in src/mappers/bank.ts — resolve the hunks so I can continue.",
+      "owner": "resolving-merge-conflicts"
+    }
+  ]
+}

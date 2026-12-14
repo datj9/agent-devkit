@@ -1,0 +1,18 @@
+{
+  "skill": "grill-me",
+  "positive": [
+    "Grill me on this PRD draft before I hand it to engineering.",
+    "Is this plan ready? Poke holes in it: we'll move notifications onto a queue.",
+    "Stress-test my design for the new KYC flow before we write any code."
+  ],
+  "negative": [
+    {
+      "prompt": "Interview me about whether we should switch from Yarn to pnpm — it's just a decision, no plan doc.",
+      "owner": "grilling"
+    },
+    {
+      "prompt": "Pressure-test my thinking on dropping the training environment.",
+      "owner": "grilling"
+    }
+  ]
+}

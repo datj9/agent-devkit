@@ -1,0 +1,18 @@
+{
+  "skill": "quota-guard",
+  "positive": [
+    "This refactor is a few hours of agent work. Watch my 5-hour quota: if it gets to 85%, stop at a clean point and continue when it resets.",
+    "If you hit the 5h usage limit, please stop and continue when it resets.",
+    "Run the remaining six tasks one at a time, but pause before we run out of Claude quota and pick up again after the reset."
+  ],
+  "negative": [
+    {
+      "prompt": "How many tokens did each repo use this week?",
+      "owner": "token-report"
+    },
+    {
+      "prompt": "I'm done for today. Write up where we are so a fresh session can pick it up tomorrow.",
+      "owner": "handoff"
+    }
+  ]
+}

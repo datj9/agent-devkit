@@ -1,0 +1,39 @@
+{
+  "name": "cat",
+  "title": "Miu",
+  "order": 1,
+  "tagline": "an orange cat who naps when the context fills up",
+  "palette": {
+    "o": "#7a3e10",
+    "f": "#f5a142",
+    "l": "#ffd59a",
+    "p": "#ff8fab",
+    "e": "#2b1a0e",
+    "z": "#c97a28"
+  },
+  "sprite": [
+    "..........",
+    ".o......o.",
+    ".oo....oo.",
+    ".offffffo.",
+    "ofeffffefo",
+    "offfppfffo",
+    ".offllffo.",
+    "..oooooo.."
+  ],
+  "eyes": [
+    [
+      2,
+      4
+    ],
+    [
+      7,
+      4
+    ]
+  ],
+  "lid": "z",
+  "sweat": [
+    9,
+    3
+  ]
+}

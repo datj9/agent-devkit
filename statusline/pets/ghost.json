@@ -1,0 +1,39 @@
+{
+  "name": "ghost",
+  "title": "Boo",
+  "order": 7,
+  "tagline": "a shy little ghost",
+  "palette": {
+    "w": "#cdd6f4",
+    "h": "#eef1fc",
+    "d": "#949cc4",
+    "k": "#313244",
+    "p": "#f5c2e7",
+    "o": "#45475a"
+  },
+  "sprite": [
+    "..........",
+    "...whww...",
+    "..wwwwww..",
+    ".dwkwwkwd.",
+    ".dpwwwwpd.",
+    ".dwwwowwd.",
+    ".dwwwwwwd.",
+    ".dd.dd.dd."
+  ],
+  "eyes": [
+    [
+      3,
+      3
+    ],
+    [
+      6,
+      3
+    ]
+  ],
+  "lid": "w",
+  "sweat": [
+    9,
+    2
+  ]
+}

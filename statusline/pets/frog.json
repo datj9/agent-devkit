@@ -1,0 +1,40 @@
+{
+  "name": "frog",
+  "title": "Kero",
+  "order": 6,
+  "tagline": "a frog with bulging eyes",
+  "palette": {
+    "g": "#a6e3a1",
+    "d": "#5fae66",
+    "w": "#ffffff",
+    "k": "#1e1e2e",
+    "p": "#f5c2e7",
+    "m": "#40a02b",
+    "l": "#dff5d8"
+  },
+  "sprite": [
+    "..........",
+    ".gg....gg.",
+    "gwkg..gwkg",
+    "dggggggggd",
+    "dpggggggpd",
+    "dgggmmgggd",
+    ".llllllll.",
+    ".dd....dd."
+  ],
+  "eyes": [
+    [
+      2,
+      2
+    ],
+    [
+      8,
+      2
+    ]
+  ],
+  "lid": "g",
+  "sweat": [
+    9,
+    1
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "skill": "quick-audit",
+  "positive": [
+    "Does the endpoint I'm writing look secure?",
+    "Any obvious security issues in the login handler I just added?",
+    "Quick OWASP pass on this upload function while I'm still coding it."
+  ],
+  "negative": [
+    {
+      "prompt": "Run the full ISO 27001 audit of this repo, including the dependency CVE scan.",
+      "owner": "audit"
+    },
+    {
+      "prompt": "We need the formal per-control security audit report for compliance before release.",
+      "owner": "audit"
+    }
+  ]
+}

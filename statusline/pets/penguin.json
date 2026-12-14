@@ -1,0 +1,40 @@
+{
+  "name": "penguin",
+  "title": "Pingu",
+  "order": 5,
+  "tagline": "a round penguin that waddles",
+  "palette": {
+    "k": "#5b6a9a",
+    "h": "#8494c7",
+    "d": "#3e4a73",
+    "w": "#eff1f5",
+    "o": "#fab387",
+    "p": "#f5c2e7",
+    "e": "#1e1e2e"
+  },
+  "sprite": [
+    "..........",
+    "...khkk...",
+    "..kkkkkk..",
+    ".kkwwwwkk.",
+    ".kwewwewk.",
+    ".kpwoowpk.",
+    "..dwwwwd..",
+    "...o..o..."
+  ],
+  "eyes": [
+    [
+      3,
+      4
+    ],
+    [
+      6,
+      4
+    ]
+  ],
+  "lid": "w",
+  "sweat": [
+    9,
+    2
+  ]
+}

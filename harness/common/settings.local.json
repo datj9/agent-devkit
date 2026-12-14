@@ -1,0 +1,9 @@
+{
+  "_note": "Engineer-local settings — highest precedence in Claude Code. Use this file for overrides that should win over any user-level ~/.claude/settings.json (e.g. a conflicting statusLine from another harness like GSD). statusLine.command is $CLAUDE_PROJECT_DIR-anchored like hooks[].command: Claude Code expands the variable but otherwise passes the string verbatim, so a relative path breaks whenever the session's cwd is not the project root, and it makes this file portable when copied into a worktree.",
+  "statusLine": {
+    "type": "command",
+    "command": "$CLAUDE_PROJECT_DIR/.claude/bin/devkit-statusline.sh",
+    "padding": 0,
+    "refreshInterval": 1
+  }
+}

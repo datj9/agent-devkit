@@ -1,0 +1,34 @@
+{
+  "name": "duck",
+  "title": "Quack",
+  "order": 10,
+  "tagline": "the rubber duck you debug with",
+  "palette": {
+    "y": "#f9e2af",
+    "w": "#f2c66d",
+    "s": "#d9a94e",
+    "o": "#fab387",
+    "e": "#1e1e2e"
+  },
+  "sprite": [
+    "..........",
+    "....yyy...",
+    "...yyyyy..",
+    "...yeyyy..",
+    ".ooyyyyy..",
+    "..yyywwyyy",
+    "..syyyyys.",
+    "...sssss.."
+  ],
+  "eyes": [
+    [
+      4,
+      3
+    ]
+  ],
+  "lid": "y",
+  "sweat": [
+    9,
+    2
+  ]
+}

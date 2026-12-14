@@ -1,0 +1,39 @@
+{
+  "name": "house",
+  "title": "Rumi",
+  "order": 2,
+  "tagline": "a little home whose windows are its eyes",
+  "palette": {
+    "r": "#d64545",
+    "s": "#8f2626",
+    "w": "#fff1d6",
+    "e": "#3b6fb6",
+    "d": "#8a5a2b",
+    "z": "#d9c7a3"
+  },
+  "sprite": [
+    "..........",
+    "....ss....",
+    "...rrrr...",
+    "..rrrrrr..",
+    ".srrrrrrs.",
+    ".wewwwwew.",
+    ".wwwddwww.",
+    ".wwwddwww."
+  ],
+  "eyes": [
+    [
+      2,
+      5
+    ],
+    [
+      7,
+      5
+    ]
+  ],
+  "lid": "z",
+  "sweat": [
+    9,
+    4
+  ]
+}

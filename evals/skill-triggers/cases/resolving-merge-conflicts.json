@@ -1,0 +1,18 @@
+{
+  "skill": "resolving-merge-conflicts",
+  "positive": [
+    "My rebase stopped with CONFLICT (content) in src/services/titan/handlers/submitLoan.ts — sort it out.",
+    "I'm halfway through merging develop into my branch and three files conflict. Finish the merge.",
+    "package.json and yarn.lock both conflict after pulling master; get me to a clean merge."
+  ],
+  "negative": [
+    {
+      "prompt": "The reviewer asked me to rebase onto master — should I rebase or merge, and how do I tell them?",
+      "owner": "git-collaboration"
+    },
+    {
+      "prompt": "A teammate's open MR changes the same mapper as mine; how should we coordinate before either of us merges?",
+      "owner": "git-collaboration"
+    }
+  ]
+}

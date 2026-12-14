@@ -1,0 +1,25 @@
+{
+  "_comment": "TypeScript review rule pack. Prepended to the common pack by install.sh — most specific globs first, since resolution is first-match-wins.",
+  "rules": [
+    {
+      "path": "**/*.{graphql,gql}",
+      "rule": "saturn GraphQL schema review — see .claude/rules/typescript/graphql-workflow.md.\n- Any added/removed/changed query, mutation, or type that Hasura clients reach through a role must be mirrored in the role's inline SDL in src/services/sol/hasura/metadata/remote_schemas.yaml. Flag a .gql change with no matching remote_schemas.yaml change in the same diff unless it is internal-only.\n- Generated types must be regenerated: if src/generatedTypes/graphql.ts and enums.ts are unchanged in this diff, flag it as `high` — the build breaks downstream. The fix is `yarn codegen`.\n- Nullability is deliberate: a field newly made non-null is a breaking change for existing clients.\n- No field exposes PII or internal identifiers to a role that should not see them (A.9.4.1)."
+    },
+    {
+      "path": "**/serverless/**/*.{ts,js}",
+      "rule": "saturn serverless handler review.\n- Every DTO validated with a Yup schema at the boundary, including `noUnknown()` so unexpected fields are rejected (A.14.2.5).\n- Authentication and authorization checked before any business logic: 401 unauthenticated, 403 unauthorized (A.9.4.2).\n- JWT verified with signature checking — never decoded without verification.\n- Errors returned to the client carry no stack trace, internal path, or database detail; the detail goes to the log instead.\n- State-changing requests verify Origin/Referer or carry a CSRF token.\n- Rate limiting considered for anything publicly reachable."
+    },
+    {
+      "path": "**/*.{tsx,jsx}",
+      "rule": "jupiter React component review.\n- NEVER import from `antd` directly — only `@ui/*` wrappers. Flag any direct antd import as `high`.\n- RTL-safe spacing only: `ms-*`/`me-*` instead of `ml-*`/`mr-*`, `ps-*`/`pe-*` instead of `pl-*`/`pr-*`. Flag every LTR-only utility class.\n- Country-specific components follow index.tsx / index.base.tsx / index.sa.tsx — a Saudi-only branch inlined with a conditional belongs in index.sa.tsx.\n- XSS: no `dangerouslySetInnerHTML` without DOMPurify; no URL built from user input without validation.\n- No `any`, no `as any`, no `@ts-ignore`.\n- Hooks obey the rules of hooks; effects declare complete dependency arrays and clean up subscriptions.\n- Tests use React Testing Library, never Enzyme."
+    },
+    {
+      "path": "**/*.{ts,js,mts,cts}",
+      "rule": "TypeScript review — see .claude/rules/typescript/type-safety.md.\n- No `any` in any position: annotations, parameters, return types, generic arguments (`Array<any>`, `Record<string, any>`), assertions (`as any`), or implicit any. Use `unknown` + a type guard, a generic, a union, or a discriminated union. Flag as `medium`, or `high` when it appears in an exported function, route handler, or schema.\n- No `@ts-ignore` / `@ts-nocheck`. `@ts-expect-error` is acceptable only with a written reason.\n- No bare `Function` type; name what it takes and returns.\n- Enum values are UPPER_CASE. `interface` for object shapes, `type` for unions and aliases.\n- External data is narrowed by a Yup (or Zod, for new code) schema before use — not cast.\n- Promises: no unhandled rejection, no floating promise, no `await` inside a loop where the calls are independent.\n- Immutability: return new objects rather than mutating arguments or shared state.\n- Unit tests live in tests/unitTest/ mirroring src (saturn) or test/ mirroring apps|packages (jupiter); a jupiter test outside test/ never runs."
+    },
+    {
+      "path": "**/package.json",
+      "rule": "Dependency manifest review.\n- New dependency justified: check it is not already solved by something in the tree, and that it is maintained.\n- Versions are constrained — no `*` or `latest`.\n- No HIGH or CRITICAL advisories in an added dependency (`npm audit --audit-level=high`).\n- Nothing moved from devDependencies to dependencies without reason (ships in the bundle).\n- No install-time script added (`postinstall`) without a stated purpose — supply-chain risk."
+    }
+  ]
+}

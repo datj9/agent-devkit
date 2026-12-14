@@ -1,0 +1,18 @@
+{
+  "skill": "debugging",
+  "positive": [
+    "Quick look: `TypeError: Cannot read properties of undefined (reading 'bankCode')` in the loan handler.",
+    "Why is the build failing? Looks like a small thing.",
+    "What's wrong here? `yarn test` fails on a single assertion."
+  ],
+  "negative": [
+    {
+      "prompt": "This intermittent bug has resisted every quick fix — run the full investigation and write up the root cause.",
+      "owner": "diagnose"
+    },
+    {
+      "prompt": "The nightly export job regressed badly in performance; I want a disciplined investigation.",
+      "owner": "diagnose"
+    }
+  ]
+}

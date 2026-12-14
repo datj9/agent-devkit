@@ -1,0 +1,116 @@
+{
+  "name": "monkey",
+  "title": "Bobo",
+  "order": 12,
+  "tagline": "a code monkey whose screen shows how things are going",
+  "palette": {
+    "q": "#bac2de",
+    "p": "#9399b2",
+    "P": "#6c7086",
+    "h": "#74c7ec",
+    "H": "#4f9fc4",
+    "f": "#a8744c",
+    "w": "#f5f5f5",
+    "t": "#e3c09a",
+    "e": "#1e1e2e",
+    "m": "#5a3a28",
+    "a": "#e3c09a",
+    "M": "#7f849c",
+    "S": "#a6e3a1",
+    "g": "#40a02b",
+    "k": "#45475a",
+    "d": "#585b70",
+    "c": "#313244"
+  },
+  "sprite": [
+    "..............",
+    ".......qppp...",
+    "MM....phhhhp..",
+    "MS....Hfefefh.",
+    "MS....ptmwmtPc",
+    "MSgkaapppppPPc",
+    "MMdddddPpppPPc",
+    ".M......cc.cc."
+  ],
+  "eyes": [
+    [
+      8,
+      3
+    ],
+    [
+      10,
+      3
+    ]
+  ],
+  "lid": "f",
+  "sweat": [
+    13,
+    2
+  ],
+  "bob": false,
+  "state_colors": {
+    "S": {
+      "happy": "#a6e3a1",
+      "tired": "#fab387",
+      "stressed": "#f38ba8",
+      "sleepy": "#45475a",
+      "working": "#89dceb",
+      "reading": "#89b4fa",
+      "waving": "#a6e3a1",
+      "alert": "#f38ba8"
+    }
+  },
+  "activity_frames": {
+    "working": [
+      [],
+      [
+        [
+          4,
+          5,
+          null
+        ],
+        [
+          4,
+          4,
+          "a"
+        ]
+      ]
+    ],
+    "waving": [
+      [
+        [
+          4,
+          5,
+          null
+        ],
+        [
+          4,
+          4,
+          "a"
+        ],
+        [
+          4,
+          3,
+          "a"
+        ]
+      ],
+      [
+        [
+          4,
+          5,
+          null
+        ],
+        [
+          4,
+          4,
+          "a"
+        ],
+        [
+          3,
+          3,
+          "a"
+        ]
+      ]
+    ]
+  }
+}

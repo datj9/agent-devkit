@@ -1,0 +1,49 @@
+#!/bin/sh
+# devkit-managed post-checkout hook — DEVKIT-POST-CHECKOUT-V1
+#
+# Provisions the engineer-local harness into a freshly created git worktree.
+# `.claude/` is gitignored, so it belongs to no tree and `git worktree add`
+# produces a worktree with no hooks, no skills and no statusLine. git runs
+# post-checkout after `git worktree add` with cwd set to the new worktree, which
+# is the one moment we can fix it before any session opens there.
+#
+# Installed by agent-devkit install.sh into `git rev-parse --git-path hooks`.
+# Provisions only when .claude/ is absent — never clobbers an existing harness.
+# Always exits 0: a checkout must never fail because of this.
+
+# Fast path: harness already present (the overwhelmingly common case).
+[ -d "$PWD/.claude" ] && exit 0
+
+GIT_DIR_PATH=$(git rev-parse --git-dir 2>/dev/null) || exit 0
+COMMON_DIR=$(git rev-parse --git-common-dir 2>/dev/null) || exit 0
+
+# Same dir means this is the main worktree — it has no harness to inherit, and a
+# missing .claude/ there means the devkit was never installed. Not our business.
+[ "$GIT_DIR_PATH" = "$COMMON_DIR" ] && exit 0
+
+case "$COMMON_DIR" in
+  /*) ;;
+  *)  COMMON_DIR=$(cd "$COMMON_DIR" 2>/dev/null && pwd -P) || exit 0 ;;
+esac
+MAIN_WT=$(dirname "$COMMON_DIR")
+
+[ -d "$MAIN_WT/.claude" ] || exit 0
+
+if command -v rsync >/dev/null 2>&1; then
+  rsync -a --exclude 'worktrees/' --exclude '.devkit/' \
+    "$MAIN_WT/.claude/" "$PWD/.claude/" 2>/dev/null || exit 0
+else
+  mkdir -p "$PWD/.claude" 2>/dev/null || exit 0
+  for entry in "$MAIN_WT"/.claude/* "$MAIN_WT"/.claude/.[!.]*; do
+    [ -e "$entry" ] || continue
+    case "${entry##*/}" in
+      worktrees|.devkit) continue ;;
+    esac
+    cp -R "$entry" "$PWD/.claude/" 2>/dev/null || true
+  done
+fi
+
+chmod +x "$PWD/.claude/hooks/"*.sh "$PWD/.claude/bin/"* 2>/dev/null || true
+
+echo "devkit: provisioned .claude/ into this worktree from $MAIN_WT"
+exit 0

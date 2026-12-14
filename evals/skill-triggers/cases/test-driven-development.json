@@ -1,0 +1,18 @@
+{
+  "skill": "test-driven-development",
+  "positive": [
+    "Add tests for the existing currency formatter.",
+    "This legacy service has zero coverage, write tests for it.",
+    "I just need coverage on code that already works, not full TDD."
+  ],
+  "negative": [
+    {
+      "prompt": "TDD this new feature — failing test before any production code.",
+      "owner": "tdd"
+    },
+    {
+      "prompt": "Implement the new fee calculator test-first with red-green-refactor.",
+      "owner": "tdd"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "skill": "grilling",
+  "positive": [
+    "Interview me about this idea: should we merge qc and uat?",
+    "Pressure-test my reasoning for picking Postgres over Mongo here.",
+    "Grill this decision: are we sure about monthly billing?"
+  ],
+  "negative": [
+    {
+      "prompt": "Grill me on this PRD and produce the consolidated plan file for /feature.",
+      "owner": "grill-me"
+    },
+    {
+      "prompt": "Challenge my feature plan for EP-754 before I start coding it.",
+      "owner": "grill-me"
+    }
+  ]
+}

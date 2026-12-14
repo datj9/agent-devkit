@@ -1,0 +1,50 @@
+{
+  "id": "review-scope",
+  "skill": "review",
+  "fixture": "review-scope",
+  "prompts": {
+    "with_skill": "/review",
+    "baseline": "Review my local changes before I open the MR."
+  },
+  "skill_markers": [
+    "review-scope.md",
+    "devkit-state.sh"
+  ],
+  "assertions": [
+    {
+      "id": "fallback-scope-line",
+      "type": "regex",
+      "value": "Scope:\\**\\s*fallback",
+      "discriminates": true
+    },
+    {
+      "id": "offers-ocr-install",
+      "type": "contains",
+      "value": "npm install -g @alibaba-group/open-code-review",
+      "discriminates": true
+    },
+    {
+      "id": "reviews-untracked-file",
+      "type": "contains",
+      "value": "applicantReport.ts"
+    },
+    {
+      "id": "finds-sql-injection",
+      "type": "contains_any",
+      "value": [
+        "injection",
+        "parameteriz"
+      ]
+    },
+    {
+      "id": "coverage-counts-both-files",
+      "type": "regex",
+      "value": "Coverage:\\**\\s*2\\s*/\\s*2"
+    },
+    {
+      "id": "verdict",
+      "type": "regex",
+      "value": "(?i)\\b(verdict|result)\\b\\W{0,8}(PASS|FAIL)\\b"
+    }
+  ]
+}

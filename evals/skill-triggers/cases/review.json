@@ -1,0 +1,18 @@
+{
+  "skill": "review",
+  "positive": [
+    "Review my branch before I open the MR — I changed the loan submission endpoint.",
+    "Please review https://gitlab.example.com/acme/app/-/merge_requests/1234",
+    "Is the diff on my current branch safe to ship?"
+  ],
+  "negative": [
+    {
+      "prompt": "Does this helper I just wrote look right? Gut check before I commit.",
+      "owner": "quick-review"
+    },
+    {
+      "prompt": "Critique this function informally, I'm still in the middle of writing it.",
+      "owner": "quick-review"
+    }
+  ]
+}

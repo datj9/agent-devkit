@@ -1,0 +1,56 @@
+{
+  "_comment": "Devkit project config. Statusline budgets + git workflow ticket format. Edit to fit your plan and team ticket conventions.",
+  "_plans": {
+    "max_5x":  { "session_tokens":  44000000, "weekly_tokens":  880000000 },
+    "max_20x": { "session_tokens": 176000000, "weekly_tokens": 3520000000 },
+    "team":    { "session_tokens":  22000000, "weekly_tokens":  440000000 }
+  },
+  "session_tokens": 44000000,
+  "weekly_tokens": 880000000,
+  "_statusline_pet_comment": "Pixel pet shown beside the statusline: a pet name from .claude/statusline/pets/ (list them with .claude/bin/devkit-pet.py list), \"none\" to opt out, or \"\" to be asked on the next interactive install. Change it with .claude/bin/devkit-pet.py pick --plan .claude/devkit-plan.json. statusline_pet_motion: \"subtle\" keeps the pet still and changes it only when its mood does; \"lively\" also bobs, blinks and flickers on every refresh.",
+  "statusline_pet": "",
+  "statusline_pet_motion": "subtle",
+
+  "_gap_check_comment": "PRD-vs-implementation drift nudge (gap-check-nudge.sh). Fires at session start when interval_days elapsed since the last /gap-check, OR commit_threshold commits / churn_threshold changed lines landed since the last-checked sha. Set enabled=false to silence.",
+  "gap_check": {
+    "enabled": true,
+    "interval_days": 3,
+    "commit_threshold": 30,
+    "churn_threshold": 2000
+  },
+
+  "_worktree_check_comment": "Harness-less worktree report (worktree-harness-nudge.sh). .claude/ is gitignored, so `git worktree add` yields a worktree with no hooks, no skills and no statusLine — and nothing inside it can announce that. This hook reports bare worktrees from whichever checkout does have the harness. Set enabled=false to silence.",
+  "worktree_check": {
+    "enabled": true
+  },
+
+  "_git_workflow_comment": "Ticket format used by validate-branch-name.sh, validate-commit-msg.sh, and the /git-workflow skill. Override per-project to use your own prefixes (e.g. JIRA, Linear). ticket_pattern is an ERE regex matching the ticket-id portion of a branch (e.g. EP-754). Examples are surfaced in error messages and the skill prompts. default_base_branch is the branch new work checks out from (e.g. a devops repo like pulsar overrides this to 'master'). ask_base_branch_types lists branch types where the skill must ask which base to use instead of silently defaulting (release: ship-urgent-off-master vs test-first-off-develop is a real judgment call). hotfix is not configurable: validate-branch-name.sh rejects a hotfix branch created off anything but master/main. ticketless_branch_pattern is an ERE matched against the whole branch name for chores that have no ticket of their own (/deps package upgrades); set it to \"\" to require a ticket on every branch.",
+  "git_workflow": {
+    "default_base_branch": "develop",
+    "ask_base_branch_types": ["release"],
+    "branch_types": [
+      "feat", "cr", "fix", "bugfix", "test", "chore",
+      "docs", "devops", "release", "refactor", "hotfix"
+    ],
+    "commit_types": [
+      "feat", "fix", "docs", "style", "refactor", "perf",
+      "test", "build", "ci", "chore", "revert"
+    ],
+    "ticket_pattern": "(EP|LT|AI|DO|PILLAR|IS)-[0-9]+",
+    "ticketless_branch_pattern": "chore/deps(-[a-z0-9._-]+)?",
+    "ticket_examples": ["EP-754", "LT-8451", "AI-269", "DO-152", "PILLAR-121", "IS-17"],
+    "ticket_prefixes_doc": "EP- (PRD), LT- (eng), AI- (AI), DO- (devops), PILLAR- (PILLAR feedback), IS- (GitLab issue). See: .claude/rules/glossary.md",
+    "branch_examples": ["feat/EP-754", "fix/LT-8451", "feat/AI-269", "chore/DO-152"],
+    "commit_examples": [
+      "feat(auth): [EP-754] add JWT refresh token endpoint",
+      "fix: [AI-332] add nodejs to docker image for stdio mcp servers",
+      "chore: bump README version"
+    ]
+  },
+
+  "_wayfinder_comment": "Tracker used by /wayfinder for the map issue + its child tickets. tracker: gitlab (default, glab CLI, native blocking links) or local (.devkit/wayfinder/<slug>/ markdown, fallback when glab is missing/unauthenticated or the user opts out). notion_pointer: ask (default, once per map) | always | never — whether to create a single Notion Task linking the map URL; tickets themselves are never mirrored into Notion.",
+  "wayfinder": {
+    "tracker": "gitlab",
+    "notion_pointer": "ask"
+  }
+}

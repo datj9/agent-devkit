@@ -1,0 +1,40 @@
+{
+  "name": "capybara",
+  "title": "Capy",
+  "order": 11,
+  "tagline": "a capybara with a yuzu on its head",
+  "palette": {
+    "b": "#c49a6c",
+    "d": "#8f6a45",
+    "l": "#dcb98f",
+    "n": "#5a4030",
+    "e": "#1e1e2e",
+    "o": "#fab387",
+    "g": "#a6e3a1"
+  },
+  "sprite": [
+    "..........",
+    "..d.oog.d.",
+    ".bbbbbbbb.",
+    "bbebbbbebb",
+    "bbbllllbbb",
+    "dbblnnlbbd",
+    ".dbbbbbbd.",
+    ".dd....dd."
+  ],
+  "eyes": [
+    [
+      2,
+      3
+    ],
+    [
+      7,
+      3
+    ]
+  ],
+  "lid": "b",
+  "sweat": [
+    9,
+    2
+  ]
+}

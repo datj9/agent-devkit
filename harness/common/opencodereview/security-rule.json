@@ -1,0 +1,22 @@
+{
+  "_comment": "Security-only rule pack for /audit. Passed via `ocr delegate rule --rule .opencodereview/security-rule.json`, which overrides the project and global layers entirely — so this pack deliberately says nothing about style, naming, or tests. Installed verbatim by install.sh (no language merge).",
+  "include": [
+    "**/*"
+  ],
+  "exclude": [
+    "**/generatedTypes/**",
+    "**/*.gen.ts",
+    "**/*.pb.go",
+    "**/.devkit/**",
+    "**/package-lock.json",
+    "**/yarn.lock",
+    "**/poetry.lock",
+    "**/uv.lock"
+  ],
+  "rules": [
+    {
+      "path": "**/*",
+      "rule": "ISO 27001 security audit. Report security findings ONLY — ignore style, naming, tests, and maintainability entirely. Cite the control on every finding.\n\nA.9.4.2 Authentication\n- Every route, handler, resolver, MCP tool, and management command reachable from outside is authenticated, or is deliberately public with a comment saying so.\n- JWT and session tokens are verified with signature checking. Decoding without verification is `critical`.\n- Credentials compared in constant time; no authentication bypass reachable by a crafted input (empty token, null user, unexpected type).\n\nA.9.4.1 Authorization / least privilege\n- Authorization is checked separately from authentication: an authenticated caller must not reach another tenant's, customer's, or user's records. An unfiltered collection query behind an authenticated route is `critical`.\n- Role and permission checks happen server-side, never only in the client.\n- IAM, bucket, queue, and database grants name specific actions and resources — never `*` on both.\n\nA.14.2.5 Secure development / injection\n- All external input (request body, query string, header, webhook, queue message, LLM output, file upload) is validated against a schema at the boundary before use.\n- SQL is parameterized or ORM-built; no string concatenation into a query. Same for shell commands, LDAP filters, and template rendering.\n- No user-controlled value reaches HTML rendering, a URL, a redirect target, a file path, or a deserializer without validation or sanitization.\n- No `eval`, dynamic import of a user-supplied name, or unpickling of untrusted data.\n\nA.10.1.1 Cryptography and data protection\n- No hardcoded secret, API key, token, password, private key, or connection string. This is `critical` regardless of environment or whether the value looks like a placeholder.\n- Secrets come from environment or a secret manager and are validated as present at startup.\n- PII and financial data encrypted at rest and in transit; HTTPS everywhere, no TLS verification disabled.\n- No weak or homegrown cryptography: no MD5/SHA1 for passwords, no ECB mode, no static IV, no custom key derivation. Passwords go through the framework's hasher.\n\nA.12.4.1 Logging and audit trail\n- Every data-modifying action records timestamp, user id, action, and resource id; models holding PII or financial data carry history tracking.\n- No secret, token, password, full request body, or PII field written to a log or error message.\n- Error responses to clients carry no stack trace, internal path, dependency version, or database detail.\n\nAvailability and abuse\n- Public endpoints have rate limiting or a stated reason they do not.\n- No unbounded loop, unbounded allocation, or missing pagination reachable from user input.\n- Regexes applied to user input cannot backtrack catastrophically.\n\nDependencies and supply chain\n- Added dependencies are pinned and free of HIGH/CRITICAL advisories.\n- No install-time script, no `curl | sh`, no unpinned third-party CI action or container image.\n\nSeverity: `critical` for anything exploitable now or any secret in source; `high` for a control that exists but is defeatable, or a missing control on a non-public-facing path; `medium` for defence-in-depth gaps. Do not report style or maintainability at any severity."
+    }
+  ]
+}

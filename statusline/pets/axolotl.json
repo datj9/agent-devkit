@@ -1,0 +1,38 @@
+{
+  "name": "axolotl",
+  "title": "Wupi",
+  "order": 9,
+  "tagline": "a pink axolotl with a little smile",
+  "palette": {
+    "a": "#f5c2e7",
+    "d": "#d99cc4",
+    "r": "#eba0ac",
+    "e": "#1e1e2e",
+    "m": "#c7709a"
+  },
+  "sprite": [
+    "..........",
+    "r.aaaaaa.r",
+    "rraaaaaarr",
+    ".aeaaaaea.",
+    "raaammaaar",
+    "..daaaad..",
+    "..d.dd.d..",
+    ".........."
+  ],
+  "eyes": [
+    [
+      2,
+      3
+    ],
+    [
+      7,
+      3
+    ]
+  ],
+  "lid": "a",
+  "sweat": [
+    9,
+    3
+  ]
+}

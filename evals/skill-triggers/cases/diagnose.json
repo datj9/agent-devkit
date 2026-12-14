@@ -1,0 +1,22 @@
+{
+  "skill": "diagnose",
+  "positive": [
+    "This test is flaky in CI, roughly 1 in 5 runs. Find the root cause.",
+    "The applications list endpoint got 3x slower since last week — why?",
+    "We've been guessing at this bug for two days; I need a proper root-cause report."
+  ],
+  "negative": [
+    {
+      "prompt": "Quick look at this error: TypeError: Cannot read properties of undefined (reading 'id').",
+      "owner": "debugging"
+    },
+    {
+      "prompt": "Why is this one test failing? Probably something small.",
+      "owner": "debugging"
+    },
+    {
+      "prompt": "Fix LT-9021 end to end: the export job drops rows with null dates — branch, fix, regression test, review.",
+      "owner": "bugfix"
+    }
+  ]
+}

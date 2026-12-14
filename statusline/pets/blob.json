@@ -1,0 +1,38 @@
+{
+  "name": "blob",
+  "title": "Bloop",
+  "order": 3,
+  "tagline": "a green slime that sweats near the rate limit",
+  "palette": {
+    "g": "#5cc86b",
+    "h": "#c9f5c8",
+    "d": "#2f7d3c",
+    "e": "#16301a",
+    "z": "#3f9e4d"
+  },
+  "sprite": [
+    "..........",
+    "..........",
+    "....gg....",
+    "..gghhgg..",
+    ".ggeggegg.",
+    "gggggggggg",
+    "dggggggggd",
+    ".dddddddd."
+  ],
+  "eyes": [
+    [
+      3,
+      4
+    ],
+    [
+      6,
+      4
+    ]
+  ],
+  "lid": "z",
+  "sweat": [
+    8,
+    2
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "name": "bunny",
+  "title": "Mochi",
+  "order": 4,
+  "tagline": "a fluffy bunny with pink cheeks",
+  "palette": {
+    "w": "#f5f5f5",
+    "d": "#b4bcd6",
+    "p": "#f5c2e7",
+    "n": "#f38ba8",
+    "e": "#1e1e2e"
+  },
+  "sprite": [
+    "..........",
+    "..w....w..",
+    "..wp..pw..",
+    ".dwwwwwwd.",
+    ".dewwwwed.",
+    ".dpwnnwpd.",
+    "..dwwwwd..",
+    "..dd..dd.."
+  ],
+  "eyes": [
+    [
+      2,
+      4
+    ],
+    [
+      7,
+      4
+    ]
+  ],
+  "lid": "w",
+  "sweat": [
+    9,
+    2
+  ]
+}

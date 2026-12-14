@@ -1,0 +1,76 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [{ "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/post-write-lint.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; exit 0" }]
+      },
+      {
+        "matcher": ".*",
+        "hooks": [
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/context-monitor.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; exit 0" },
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/workflow-status.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; exit 0" }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/block-mr-comment-spam.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; exit 0" }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/block-dangerous-bash.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" },
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/block-protected-push.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" },
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-push-tests.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" },
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-commit-security.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" },
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/lint-changed.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" },
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-branch-name.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" },
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-commit-msg.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" },
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-mr-create.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" },
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/block-mr-comment-spam.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/block-credential-writes.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" }
+        ]
+      },
+      { "matcher": ".*", "hooks": [{ "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/pet-event.sh\"; if [ -x \"$h\" ]; then exec \"$h\" tool; fi; exit 0" }] }
+    ],
+    "PostToolUseFailure": [
+      { "matcher": ".*", "hooks": [{ "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/pet-event.sh\"; if [ -x \"$h\" ]; then exec \"$h\" error; fi; exit 0" }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/pet-event.sh\"; if [ -x \"$h\" ]; then exec \"$h\" prompt; fi; exit 0" }] }
+    ],
+    "Notification": [
+      { "matcher": "permission_prompt", "hooks": [{ "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/pet-event.sh\"; if [ -x \"$h\" ]; then exec \"$h\" waiting; fi; exit 0" }] }
+    ],
+    "SubagentStart": [
+      { "hooks": [{ "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/pet-event.sh\"; if [ -x \"$h\" ]; then exec \"$h\" subagent-start; fi; exit 0" }] }
+    ],
+    "SubagentStop": [
+      { "hooks": [{ "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/pet-event.sh\"; if [ -x \"$h\" ]; then exec \"$h\" subagent-stop; fi; exit 0" }] }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/workflow-resume.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; exit 0" },
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/team-inbox.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; exit 0" },
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/gap-check-nudge.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; exit 0" },
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/worktree-harness-nudge.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; exit 0" }
+        ]
+      }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/pr-review-reminder.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; exit 0" },
+        { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/pet-event.sh\"; if [ -x \"$h\" ]; then exec \"$h\" done; fi; exit 0" }
+      ] }
+    ]
+  }
+}

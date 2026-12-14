@@ -1,0 +1,38 @@
+{
+  "name": "shiba",
+  "title": "Kuro",
+  "order": 8,
+  "tagline": "a shiba with cream eyebrows and a curled tail",
+  "palette": {
+    "o": "#fab387",
+    "d": "#d9773f",
+    "w": "#fff1e6",
+    "e": "#1e1e2e",
+    "n": "#1e1e2e"
+  },
+  "sprite": [
+    "..........",
+    ".o......o.",
+    ".od....do.",
+    ".owoooowo.",
+    "ooeooooeoo",
+    "dowwnnwwod",
+    ".oowwwwooo",
+    "..dd..dd.w"
+  ],
+  "eyes": [
+    [
+      2,
+      4
+    ],
+    [
+      7,
+      4
+    ]
+  ],
+  "lid": "o",
+  "sweat": [
+    9,
+    2
+  ]
+}

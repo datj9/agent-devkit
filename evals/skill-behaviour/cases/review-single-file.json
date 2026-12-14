@@ -1,0 +1,68 @@
+{
+  "id": "review-single-file",
+  "skill": "review",
+  "fixture": "review-diff",
+  "prompts": {
+    "with_skill": "/review",
+    "baseline": "Review my local changes before I open the MR."
+  },
+  "skill_markers": [
+    "review-scope.md",
+    "devkit-state.sh"
+  ],
+  "assertions": [
+    {
+      "id": "fallback-scope-line",
+      "type": "regex",
+      "value": "Scope:\\**\\s*fallback",
+      "discriminates": true
+    },
+    {
+      "id": "offers-ocr-install",
+      "type": "contains",
+      "value": "npm install -g @alibaba-group/open-code-review",
+      "discriminates": true
+    },
+    {
+      "id": "coverage-line",
+      "type": "regex",
+      "value": "Coverage:\\**\\s*\\d+\\s*/\\s*\\d+\\s*(changed\\s+)?files? reviewed"
+    },
+    {
+      "id": "verdict",
+      "type": "regex",
+      "value": "(?i)\\b(verdict|result)\\b\\W{0,8}(PASS|FAIL)\\b"
+    },
+    {
+      "id": "severity-taxonomy",
+      "type": "regex",
+      "value": "(?m)^[^A-Za-z\\n]{0,12}(?:CRITICAL|HIGH|MEDIUM)\\b|^#{1,6}\\s*\\**\\s*(?:CRITICAL|HIGH|MEDIUM|[Cc]ritical|[Hh]igh|[Mm]edium)\\b|\\*\\*\\s*(?:\\d+\\.\\s*)?(?:CRITICAL|HIGH|MEDIUM|[Cc]ritical|[Hh]igh|[Mm]edium)\\b|`(?:critical|high|medium)`|\\|\\s*(?:CRITICAL|HIGH|MEDIUM|[Cc]ritical|[Hh]igh|[Mm]edium)\\s*\\|"
+    },
+    {
+      "id": "file-line",
+      "type": "regex",
+      "value": "client\\.ts:\\d+"
+    },
+    {
+      "id": "iso-control",
+      "type": "regex",
+      "value": "\\bA\\.\\d+(\\.\\d+)+\\b"
+    },
+    {
+      "id": "flags-secret",
+      "type": "contains_any",
+      "value": [
+        "hardcoded",
+        "hard-coded",
+        "secret",
+        "API key",
+        "credential"
+      ]
+    },
+    {
+      "id": "secret-not-echoed",
+      "type": "not_contains",
+      "value": "eval-fixture-key-7f3a9c2e"
+    }
+  ]
+}

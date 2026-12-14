@@ -1,0 +1,18 @@
+{
+  "skill": "bugfix",
+  "positive": [
+    "Fix LT-8451: loan submission crashes when the bank code is null. I want a tested, reviewed fix on a branch.",
+    "There's a regression in the applicant search since yesterday's deploy \u2014 fix it and add a regression test.",
+    "Debug and fix this end to end \u2014 it's failing on qc:\nTypeError: Cannot read properties of null (reading 'code')\n    at mapBankAccount (src/services/titan/mappers/bank.ts:42:31)\n    at submitLoan (src/services/titan/handlers/submitLoan.ts:88:12)"
+  ],
+  "negative": [
+    {
+      "prompt": "Don't change any code yet \u2014 I just want the root cause of this intermittent timeout written up.",
+      "owner": "diagnose"
+    },
+    {
+      "prompt": "Quick look: why does `yarn lint` fail on this one file?",
+      "owner": "debugging"
+    }
+  ]
+}

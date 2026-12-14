@@ -1,0 +1,14 @@
+# agent-devkit — DeepSeek Harness hook wiring.
+#
+# dsh runs the Claude Code hook dialect through the dsh-hooks-claude-code
+# bridge. Copy this entry into the plugin list of the repo's cordis
+# composition (for example agent.cordis.yml), or reference this file from it.
+# Without it the hooks under .agents/hooks/ never fire.
+#
+# configPath is resolved against the process launch cwd, so run dsh from the
+# repository root.
+
+- dsh-hooks-claude-code:
+    configPath: ./.agents/hooks.json
+    pluginRoot: ./.agents
+    projectDir: .

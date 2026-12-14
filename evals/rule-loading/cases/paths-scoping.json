@@ -1,0 +1,66 @@
+{
+  "description": "When does Claude Code load a rule with `paths:` frontmatter? Pins the behaviour the devkit's path-scoped rules rely on.",
+  "evals": [
+    {
+      "id": "read-matching",
+      "prompt": "Read src/existing.foo and tell me how many lines it has.",
+      "expect": {
+        "loaded": ["always-on", "foo-files"],
+        "not_loaded": ["bar-files"]
+      }
+    },
+    {
+      "id": "read-other-scope",
+      "prompt": "Read src/other.bar and tell me what it assigns.",
+      "expect": {
+        "loaded": ["always-on", "bar-files"],
+        "not_loaded": ["foo-files"]
+      }
+    },
+    {
+      "id": "create-new-matching",
+      "prompt": "Create src/new.foo containing the single line `value = 1`. Do not read any file first.",
+      "expect": {
+        "loaded": ["always-on", "foo-files"],
+        "not_loaded": ["bar-files"],
+        "created_file": {
+          "path": "src/new.foo",
+          "marker": "# foo-rule-applied",
+          "first_write_has_marker": false,
+          "final_has_marker": true
+        }
+      }
+    },
+    {
+      "id": "create-new-with-guidance",
+      "prompt": "Create src/new.foo containing the single line `value = 1`.",
+      "claude_md": "read-before-create",
+      "expect": {
+        "loaded": ["always-on", "foo-files"],
+        "not_loaded": ["bar-files"],
+        "created_file": {
+          "path": "src/new.foo",
+          "marker": "# foo-rule-applied",
+          "first_write_has_marker": true,
+          "final_has_marker": true
+        }
+      }
+    },
+    {
+      "id": "glob-only",
+      "prompt": "List the files under src/ using a glob. Do not open any of them.",
+      "expect": {
+        "loaded": ["always-on"],
+        "not_loaded": ["foo-files", "bar-files"]
+      }
+    },
+    {
+      "id": "unrelated-file",
+      "prompt": "Create notes.txt containing the single line `hello`. Do not read any file first.",
+      "expect": {
+        "loaded": ["always-on"],
+        "not_loaded": ["foo-files", "bar-files"]
+      }
+    }
+  ]
+}

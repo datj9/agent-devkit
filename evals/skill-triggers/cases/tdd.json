@@ -1,0 +1,18 @@
+{
+  "skill": "tdd",
+  "positive": [
+    "Let's build the new interest-rate calculator test-first.",
+    "Implement the new /loans/eligibility endpoint red-green-refactor.",
+    "Drive the new NPWP validator with tests, one failing test at a time."
+  ],
+  "negative": [
+    {
+      "prompt": "The existing bank-code mapper has no tests — add some.",
+      "owner": "test-driven-development"
+    },
+    {
+      "prompt": "Write unit tests for this old utility file to raise coverage.",
+      "owner": "test-driven-development"
+    }
+  ]
+}

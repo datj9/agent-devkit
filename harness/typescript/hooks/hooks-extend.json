@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/post-write-graphql.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}
