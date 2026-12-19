@@ -13,6 +13,18 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "harness" / "common" / "bin"))
+sys.path.insert(0, str(REPO_ROOT / "harness" / "common" / "lib"))
+
+
+@pytest.fixture(autouse=True)
+def _isolated_devkit_global_config(tmp_path_factory, monkeypatch):
+    """Keep the developer's real ~/.config/agent-devkit/config.json out of tests.
+
+    Hooks and scripts run as subprocesses inherit os.environ, so this also
+    covers them.
+    """
+    missing = tmp_path_factory.mktemp("devkit-global") / "config.json"
+    monkeypatch.setenv("DEVKIT_GLOBAL_CONFIG", str(missing))
 
 
 @pytest.fixture

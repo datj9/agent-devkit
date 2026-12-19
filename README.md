@@ -486,6 +486,51 @@ Open Claude Code in the project — the harness is active immediately.
 
 ---
 
+## Configuration
+
+All keys are optional. With no config file at all, a repo whose `origin` is on
+github.com, gitlab.com (or any host containing `gitlab`) or bitbucket.org works
+with neutral defaults.
+
+Two JSON files are merged, per-repo wins (objects merge per key, lists replace):
+
+| File | Scope |
+|---|---|
+| `~/.config/agent-devkit/config.json` (or `$XDG_CONFIG_HOME/agent-devkit/config.json`, or `$DEVKIT_GLOBAL_CONFIG`) | every repo on this machine |
+| `<repo>/.devkit/config.json` | this repo |
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `forge` | `github` \| `gitlab` \| `bitbucket` | auto-detect from `git remote get-url origin` | Code host used for PRs (MRs on GitLab), review comments, issues and CI variables |
+| `forge_host` | string | the remote's host | Self-hosted host (GitHub Enterprise, self-managed GitLab). Required when the host name does not reveal the forge |
+| `tracker` | `github-issues` \| `gitlab-issues` \| `bitbucket-issues` \| `jira` \| `linear` \| `notion` \| `none` | the forge's own issues | Where `/report-issue`, `/to-issues`, `/wayfinder` and PRD skills file work. `none` writes local markdown under `.devkit/` |
+| `ticket_prefixes` | list of strings | `[]` | Empty: any `[A-Z][A-Z0-9]+-<n>` ticket id (or none) is accepted. Set: only these prefixes |
+| `environments` | list of names or `{"name": ..., "protected": true}` | `[]` | Deploy environments / CI variable scopes. Empty means no environment-specific behaviour. `protected` asks for a typed confirmation before writes |
+| `protected_branches` | list of strings | `["main", "master"]` | Branches the push guard refuses to push to directly |
+| `integrations` | object | all off | `notion`, `testmo`, `team_inbox`: each active only with `{"enabled": true, ...}` |
+
+Example:
+
+```json
+{
+  "forge": "gitlab",
+  "forge_host": "git.example.com",
+  "tracker": "jira",
+  "ticket_prefixes": ["PROJ", "OPS"],
+  "environments": ["dev", "staging", {"name": "production", "protected": true}],
+  "protected_branches": ["main", "develop"],
+  "integrations": { "notion": { "enabled": true } }
+}
+```
+
+One loader reads this everywhere: `harness/common/lib/devkit_config.py` (Python) and
+`devkit_config` in `hooks/_lib.sh` (shell). Run
+`python3 .claude/lib/devkit_config.py remote` to see the detected forge, host and repo.
+
+Forge credentials: GitHub uses an authenticated `gh`, GitLab an authenticated `glab`,
+Bitbucket Cloud `BITBUCKET_TOKEN` or `BITBUCKET_USERNAME` + `BITBUCKET_APP_PASSWORD`.
+See `setup/forge-github.md`, `setup/forge-gitlab.md`, `setup/forge-bitbucket.md`.
+
 ## Workflows
 
 Workflows are orchestrated multi-agent sequences that combine planning, coding, testing, review, and security into a single command.

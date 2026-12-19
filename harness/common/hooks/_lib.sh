@@ -20,6 +20,12 @@
 #   devkit_augment_path
 #     Add common Node/Python install locations to PATH, so a hook launched
 #     from a GUI with a stripped PATH can still find pnpm/yarn/npx/etc.
+#
+#   devkit_config <get|lines|enabled|ticket-pattern|remote> [key]
+#     Thin wrapper over lib/devkit_config.py (the one shared config loader:
+#     .devkit/config.json merged over ~/.config/agent-devkit/config.json).
+#     Prints nothing and returns 1 when python3 or the loader is missing, so a
+#     hook falls back to its neutral default instead of failing.
 
 _devkit_hook_log_file() {
   local base
@@ -87,4 +93,13 @@ devkit_augment_path() {
   extra="$extra:$HOME/.cargo/bin"
   PATH="$PATH:$extra"
   export PATH
+}
+
+_DEVKIT_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" 2>/dev/null && pwd)"
+
+devkit_config() {
+  local loader="${_DEVKIT_LIB_DIR:-}/devkit_config.py"
+  [ -f "$loader" ] || return 1
+  command -v python3 >/dev/null 2>&1 || return 1
+  (cd "${CLAUDE_PROJECT_DIR:-$PWD}" 2>/dev/null && python3 "$loader" "$@")
 }

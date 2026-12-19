@@ -234,6 +234,14 @@ copy_skills() {
 
 # Persist the resolved project name into an installed devkit-plan.json. Hooks
 # read it at runtime to key per-project behaviour off the install.
+# Shared Python library (config loader + forge adapter) used by bin/, hooks/ and
+# skill scripts. Lands beside bin/ so `<harness>/hooks/../lib` resolves.
+copy_lib() {
+  local dest_dir="$1"
+  run_or_preview "rm -rf + cp -R lib -> $(basename "$dest_dir")/lib/" \
+    "rm -rf \"$dest_dir/lib\" && mkdir -p \"$dest_dir/lib\" && cp -R \"$SCRIPT_DIR/harness/common/lib/\"* \"$dest_dir/lib/\" && find \"$dest_dir/lib\" -name __pycache__ -type d -prune -exec rm -rf {} +"
+}
+
 write_plan_project() {
   local plan="$1"
   [ -n "$PROJECT_SKILLS" ] || return 0
@@ -1126,6 +1134,7 @@ install_claude() {
   echo "-> Bin..."
   run_or_preview "mkdir + cp bin/* -> .claude/bin/" \
     "mkdir -p \"$PROJECT/.claude/bin\" && for src in \"$SCRIPT_DIR/harness/common/bin/\"*; do [ -f \"\$src\" ] || continue; cp \"\$src\" \"$PROJECT/.claude/bin/\"; done && chmod +x \"$PROJECT/.claude/bin/\"*"
+  copy_lib "$PROJECT/.claude"
 
   echo "-> Statusline pets..."
   run_or_preview "mkdir + cp statusline/pets/*.json -> .claude/statusline/pets/" \
@@ -1218,6 +1227,7 @@ install_codex() {
   echo "-> Bin..."
   run_or_preview "cp bin/* -> .codex/bin/" \
     "for src in \"$SCRIPT_DIR/harness/common/bin/\"*; do [ -f \"\$src\" ] || continue; cp \"\$src\" \"$dest/bin/\"; done && chmod +x \"$dest/bin/\"*"
+  copy_lib "$dest"
 
   echo "-> devkit-plan.json..."
   if [ "$DRY_RUN" = true ]; then
@@ -1346,6 +1356,7 @@ install_deepseek() {
   echo "-> Bin..."
   run_or_preview "cp bin/* -> .agents/bin/" \
     "for src in \"$SCRIPT_DIR/harness/common/bin/\"*; do [ -f \"\$src\" ] || continue; cp \"\$src\" \"$dest/bin/\"; done && chmod +x \"$dest/bin/\"*"
+  copy_lib "$dest"
 
   echo "-> devkit-plan.json..."
   if [ "$DRY_RUN" = true ]; then
@@ -1570,6 +1581,7 @@ install_hermes() {
     done
     chmod +x "$dest/bin/"*
   fi
+  copy_lib "$dest"
 
   # Create workflow gate scripts
   if [ "$DRY_RUN" = true ]; then

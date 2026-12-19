@@ -1079,3 +1079,21 @@ def test_doctor_reports_global_opt_out_as_info_not_error(tmp_path: Path, value: 
     )
 
     assert expected in result.stdout
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(("target", "harness_dir"), [("claude", ".claude"), ("codex", ".codex"), ("deepseek", ".agents")])
+def test_install_ships_shared_lib_beside_hooks(tmp_path: Path, target: str, harness_dir: str) -> None:
+    target_project = tmp_path / "test-project"
+    target_project.mkdir()
+
+    result = subprocess.run(
+        ["bash", str(REPO_ROOT / "install.sh"), "python", str(target_project), "--target", target],
+        capture_output=True, text=True, check=False,
+    )
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    lib = target_project / harness_dir / "lib"
+    assert (lib / "devkit_config.py").is_file()
+    assert (target_project / harness_dir / "hooks" / ".." / "lib" / "devkit_config.py").is_file()
+    assert not list(lib.rglob("__pycache__"))
