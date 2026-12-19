@@ -70,7 +70,7 @@ fonts, accent colour and page size, are in [DESIGN.md](DESIGN.md).
 ## Step 4 — Build, then look
 
 ```bash
-bash scripts/preview_pages.sh out.pdf 1 4   # writes out-page-N.png
+bash scripts/preview_pages.sh out.pdf 1 4   # writes and lists out-page-N.png
 ```
 
 Open the PNGs and go through [CHECKLIST.md](CHECKLIST.md). Fix problems in the

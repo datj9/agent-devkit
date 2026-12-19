@@ -19,8 +19,10 @@ Check the rendered PNGs from `scripts/preview_pages.sh`, not the source.
   declaration. Use 400 / 500 / 600 / 700 inside `font:`.
 - Never add `margin-top` to `@page { @footnote {} }`: WeasyPrint then pushes
   footnotes to the next page. Use `padding-top`.
-- `display: flex` and `grid` work only partly in WeasyPrint. Keep layouts in
-  normal block flow (the cover is the only flex box, and it is tested).
+- `display: flex` and `grid` work only partly in WeasyPrint (`margin-top: auto`
+  is ignored, for one). Keep layouts in normal block flow; the cover pins its
+  meta block with `position: absolute` instead.
+- A footnote referenced twice is printed twice. Reference each note once.
 - Very wide tables: give that one table a smaller font with a class, or turn it into
   a list. Don't shrink the whole document.
 - Remote images and fonts need network access at build time. Prefer local files.

@@ -67,7 +67,11 @@ h1, h2, h3, h4 { font-family: var(--sans); color: var(--ink);
                  break-after: avoid; page-break-after: avoid;
                  text-align: left; line-height: 1.25; }
 
-h1 { string-set: chapter content(); page: chapter-start;
+/* data-title is set by build_pdf.py so a "Chapter N" label stays out of the
+   running head; plain HTML input falls back to the heading text. */
+h1 { string-set: chapter content(); }
+h1[data-title] { string-set: chapter attr(data-title); }
+h1 { page: chapter-start;
      break-before: page; font-size: 22pt; font-weight: 700;
      letter-spacing: -.01em; margin: 18mm 0 10mm; }
 h1 .num, h1::before { color: var(--accent); }
@@ -150,16 +154,21 @@ hr::after { content: "* * *"; color: var(--ink-2); letter-spacing: .6em; }
 @page { @footnote { border-top: .5pt solid var(--rule); padding-top: 2.5mm; } }
 
 /* ---------- Cover ---------- */
-.cover { page: cover; height: 297mm; box-sizing: border-box;
-         padding: 60mm 26mm 28mm; display: flex; flex-direction: column;
+/* Block flow only: WeasyPrint ignores margin-top:auto in flex. build_pdf.py
+   overrides the height when --size is not A4. */
+.cover { page: cover; height: 297mm; box-sizing: border-box; position: relative;
+         padding: 60mm 26mm 28mm;
          background: #faf8f4; border-top: 6mm solid var(--accent); }
 .cover .kicker { font: 600 8.5pt var(--sans); letter-spacing: .18em;
                  text-transform: uppercase; color: var(--accent); }
-.cover h1.title { all: unset; display: block; font: 700 34pt/1.1 var(--sans);
+/* WeasyPrint ignores `all: unset`: undo the chapter h1 rules explicitly. */
+.cover h1.title { break-before: auto; page: cover; string-set: none;
+                  bookmark-level: none; font: 700 34pt/1.1 var(--sans);
                   letter-spacing: -.02em; color: var(--ink); margin: 8mm 0 6mm; }
 .cover .subtitle { font: 400 14pt/1.4 var(--serif); color: var(--ink-2);
                    max-width: 125mm; }
-.cover .meta { margin-top: auto; font: 9pt/1.6 var(--sans); color: var(--ink-2);
+.cover .meta { position: absolute; left: 26mm; right: 26mm; bottom: 28mm;
+               font: 9pt/1.6 var(--sans); color: var(--ink-2);
                border-top: .6pt solid var(--rule); padding-top: 5mm; }
 .cover .meta strong { color: var(--ink); }
 

@@ -26,7 +26,10 @@ Extra Markdown syntax:
 
 Requires: pip install weasyprint markdown beautifulsoup4
 """
-import argparse, html, re, sys
+import argparse
+import html
+import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -42,7 +45,7 @@ def need(mod, pipname=None):
 
 def parse_front_matter(text):
     meta = {}
-    m = re.match(r"^---\s*\n(.*?)\n---\s*\n", text, re.S)
+    m = re.match(r"^---\s*\n(.*?)\n---\s*\n", text, re.DOTALL)
     if m:
         for line in m.group(1).splitlines():
             if ":" in line and not line.strip().startswith("#"):
@@ -52,18 +55,33 @@ def parse_front_matter(text):
     return meta, text
 
 
-def convert_callouts(md_text, md_to_html):
-    """::: type Title  ...  :::  →  <div class="callout type">…</div>"""
-    pat = re.compile(r"^:::\s*(\w+)?[ \t]*(.*?)\n(.*?)^:::[ \t]*$", re.S | re.M)
+FENCE = re.compile(r"^(`{3,}|~{3,})[^\n]*\n.*?^\1[ \t]*$", re.DOTALL | re.MULTILINE)
+CALLOUT = re.compile(r"^:::\s*(\w+)?[ \t]*(.*?)\n(.*?)^:::[ \t]*$", re.DOTALL | re.MULTILINE)
+
+
+def convert_callouts(md_text):
+    """::: type Title  ...  :::  ->  <div class="callout type" markdown="1">.
+
+    Fenced code blocks are masked first so callout syntax shown as code stays
+    code. The body is left as Markdown and rendered in the same pass as the
+    rest of the document (md_in_html), so footnotes and fences inside a
+    callout work.
+    """
+    fences = []
+
+    def mask(m):
+        fences.append(m.group(0))
+        return f"\x00FENCE{len(fences) - 1}\x00"
 
     def repl(m):
         kind = (m.group(1) or "callout").lower()
         title = m.group(2).strip() or (kind.capitalize() if kind != "callout" else "")
-        body = md_to_html(m.group(3))
-        t = f'<span class="callout-title">{html.escape(title)}</span>' if title else ""
-        return f'\n<div class="callout {kind}">{t}{body}</div>\n'
+        t = f'<p class="callout-title">{html.escape(title)}</p>\n\n' if title else ""
+        return f'\n<div class="callout {kind}" markdown="1">\n{t}{m.group(3)}\n</div>\n'
 
-    return pat.sub(repl, md_text)
+    masked = FENCE.sub(mask, md_text)
+    converted = CALLOUT.sub(repl, masked)
+    return re.sub(r"\x00FENCE(\d+)\x00", lambda m: fences[int(m.group(1))], converted)
 
 
 def md_to_html_fragment(text):
@@ -85,7 +103,7 @@ def to_real_footnotes(soup):
         for a in li.find_all("a", class_="footnote-backref"):
             a.decompose()
         inner = "".join(str(c) for c in li.children).strip()
-        inner = re.sub(r"^<p>(.*)</p>$", r"\1", inner, flags=re.S).strip()
+        inner = re.sub(r"^<p>(.*)</p>$", r"\1", inner, flags=re.DOTALL).strip()
         notes[li.get("id")] = inner
     for sup in soup.find_all("sup"):
         a = sup.find("a", class_="footnote-ref")
@@ -94,6 +112,28 @@ def to_real_footnotes(soup):
             new.append(type(soup)(notes[a["href"].lstrip("#")], "html.parser"))
             sup.replace_with(new)
     box.decompose()
+
+
+PAGE_SIZES = {
+    "a3": ("297mm", "420mm"), "a4": ("210mm", "297mm"), "a5": ("148mm", "210mm"),
+    "b5": ("176mm", "250mm"), "letter": ("8.5in", "11in"), "legal": ("8.5in", "14in"),
+}
+
+
+def page_height(size):
+    """Height of a CSS @page size value, e.g. "A5", "6in 9in", "A4 landscape"."""
+    toks = size.lower().split()
+    landscape = "landscape" in toks
+    toks = [t for t in toks if t not in ("portrait", "landscape")]
+    if len(toks) == 1 and toks[0] in PAGE_SIZES:
+        w, h = PAGE_SIZES[toks[0]]
+    elif len(toks) == 2:
+        w, h = toks
+    elif len(toks) == 1:
+        w = h = toks[0]
+    else:
+        return None
+    return w if landscape else h
 
 
 def slug(s, used):
@@ -118,6 +158,7 @@ def build_html(body_html, meta, css_paths, toc=True, cover=True, number=False,
         used.add(h["id"])
         entries.append((h.name, h["id"], h.get_text(" ", strip=True)))
         if h.name == "h1":
+            h["data-title"] = h.get_text(" ", strip=True)
             ch += 1
             if number:
                 lab = soup.new_tag("span", attrs={"class": "chapter-label"})
@@ -145,12 +186,22 @@ def build_html(body_html, meta, css_paths, toc=True, cover=True, number=False,
     parts.append(f'<main>{soup}</main>')
 
     links = "".join(f'<link rel="stylesheet" href="{Path(p).resolve().as_uri()}">' for p in css_paths)
-    size_css = f"<style>@page {{ size: {size}; }}</style>" if size else ""
+    size_css = ""
+    if size:
+        height = page_height(size)
+        cover_css = f" .cover {{ height: {height}; }}" if height else ""
+        size_css = f"<style>@page {{ size: {size}; }}{cover_css}</style>"
     body_cls = ' class="indent"' if indent else ""
     title = e(meta.get("title", "Document"))
     return (f'<!DOCTYPE html><html lang="{e(meta.get("lang", "en"))}"><head><meta charset="utf-8">'
             f'<title>{title}</title><meta name="author" content="{e(meta.get("author", ""))}">'
             f'{links}{size_css}</head><body{body_cls}>{"".join(parts)}</body></html>')
+
+
+def markdown_to_document(body_md, meta, css_paths, **build_kwargs):
+    """Markdown body (front matter already stripped) -> full HTML document."""
+    body_html = md_to_html_fragment(convert_callouts(body_md))
+    return build_html(body_html, meta, css_paths, **build_kwargs)
 
 
 def main():
@@ -174,17 +225,22 @@ def main():
         meta, body = {}, text
         # Full HTML documents are rendered as-is with book.css injected first.
         if "<html" in text.lower():
+            ignored = [f for f, on in (("--size", a.size), ("--number", a.number),
+                       ("--indent", a.indent)) if on]
+            if ignored:
+                print(f"Note: {', '.join(ignored)} ignored for a full HTML document; "
+                      "set them in its own CSS.", file=sys.stderr)
             css = "".join(f'<link rel="stylesheet" href="{Path(p).resolve().as_uri()}">'
                           for p in [DEFAULT_CSS, *a.css])
-            doc = re.sub(r"(<head[^>]*>)", r"\1" + css, text, count=1, flags=re.I)
+            doc = re.sub(r"(<head[^>]*>)", r"\1" + css, text, count=1, flags=re.IGNORECASE)
         else:
             doc = build_html(body, meta, [DEFAULT_CSS, *a.css], not a.no_toc,
                              not a.no_cover, a.number, a.indent, a.size)
     else:
         meta, body = parse_front_matter(text)
-        body = convert_callouts(body, md_to_html_fragment)
-        doc = build_html(md_to_html_fragment(body), meta, [DEFAULT_CSS, *a.css],
-                         not a.no_toc, not a.no_cover, a.number, a.indent, a.size)
+        doc = markdown_to_document(body, meta, [DEFAULT_CSS, *a.css], toc=not a.no_toc,
+                                   cover=not a.no_cover, number=a.number,
+                                   indent=a.indent, size=a.size)
 
     if a.html_out:
         Path(a.html_out).write_text(doc, encoding="utf-8")
