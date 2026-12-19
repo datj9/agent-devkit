@@ -29,7 +29,7 @@ shows whether the rule was in context *before* the first write or only after it.
 scripts/rule-loading-evals.py validate                   # CI-safe: cases + fixture well-formed
 scripts/rule-loading-evals.py run --runs 3 --model sonnet  # live: real claude -p sessions, costs tokens
 scripts/rule-loading-evals.py run --case create-new-matching
-scripts/rule-loading-evals.py score .devkit/evals/rule-loading/latest.json --markdown  # re-grade offline; block for the MR
+scripts/rule-loading-evals.py score .devkit/evals/rule-loading/latest.json --markdown  # re-grade offline; block for the PR
 ```
 
 `validate` and the scorer are covered by `tests/test_rule_loading_evals.py`. Results land in

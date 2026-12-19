@@ -15,7 +15,7 @@ metadata:
 
 You don't remember every skill, so ask `/ask-devkit`.
 
-## Main flow: idea to shipped MR
+## Main flow: idea to shipped PR
 
 1. `/grill-me` sharpens a vague idea, plan, or PRD by interview, working the
    frontier of open questions one round at a time with a recommended answer
@@ -29,7 +29,7 @@ You don't remember every skill, so ask `/ask-devkit`.
 3. `/implement` drives `/tdd` internally at each seam, then runs `/review` on
    the diff before committing.
 4. Ship: `/review` (auto-runs a security check if it flags auth/PII/financial code) ->
-   `/git-workflow` opens the MR -> `/post-review` posts findings ->
+   `/git-workflow` opens the PR -> `/post-review` posts findings ->
    `/reverify` re-checks fix commits.
 
 ## On-ramps
@@ -77,7 +77,7 @@ the words, not the process, are the problem.
 - `/deps` — dependency audit and upgrade (minor/patch, hold majors).
 - `/ci-variables` — add/update/delete a CI variable or DEPLOY_CONFIG entry, with backup + verify.
 - `/code-simplification` — reduces complexity in code that already works.
-- `/git-collaboration` — MR review-lifecycle etiquette (comments, rebase).
+- `/git-collaboration` — PR review-lifecycle etiquette (comments, rebase).
 - `/context-engineering` — optimizes an agent's context setup for a project.
 - `/quick-review`, `/quick-audit` — informal in-the-moment checks, not the
   formal `/review` / `/audit` gates.

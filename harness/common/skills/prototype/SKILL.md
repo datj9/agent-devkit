@@ -35,7 +35,7 @@ Getting the branch wrong wastes the whole prototype. If genuinely ambiguous and 
 
 ## When done
 
-The *answer* is the only thing worth keeping. Capture it somewhere durable — the commit message, an LT- / AI- ticket, or a `NOTES.md` next to the prototype — along with the question it answered. Devkit has no ADR system; the commit message or ticket is the record. If the user is around, that capture is a quick conversation; if AFK, leave the `NOTES.md` placeholder for them (or you, next pass) to fill the verdict before deleting.
+The *answer* is the only thing worth keeping. Capture it somewhere durable — the commit message, a ticket, or a `NOTES.md` next to the prototype — along with the question it answered. Devkit has no ADR system; the commit message or ticket is the record. If the user is around, that capture is a quick conversation; if AFK, leave the `NOTES.md` placeholder for them (or you, next pass) to fill the verdict before deleting.
 
 ## Composition
 

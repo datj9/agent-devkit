@@ -38,7 +38,7 @@ Never write a comment that:
 ### Length must be proportionate
 
 A comment longer than the code it introduces is a smell. If the explanation is
-genuinely that long, the detail belongs in the MR description or the ticket, not
+genuinely that long, the detail belongs in the PR description or the ticket, not
 above a one-line branch.
 
 ❌ Five lines of prose for a seven-line function:

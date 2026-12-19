@@ -1,8 +1,8 @@
 ---
 name: git-workflow
-description: Guides branch creation (format `<type>/<ticket-id>` where ticket pattern comes from `.claude/devkit-plan.json` `git_workflow`, default `(EP|LT|AI|DO|PILLAR|IS)-<n>`), conventional-commit message authoring, and MR creation with the title shape `[<ticket>] <summary>`; can open the GitLab MR directly via the GitLab MCP. Use when the user says "create a branch", "start a new task", "commit this", "open an MR", "ship this", "let's work on EP-...", or starts work on a new ticket.
+description: Guides branch creation (`<type>/<ticket-id>` or `<type>/<slug>`; ticket prefixes from `ticket_prefixes` in `.devkit/config.json`, any `[A-Z][A-Z0-9]+-<n>` by default), conventional-commit message authoring, and pull request creation (MR on GitLab) with the title shape `[<ticket>] <summary>` on GitHub, GitLab or Bitbucket. Use when the user says "create a branch", "start a new task", "commit this", "open a PR", "open an MR", "ship this", "let's work on PROJ-...", or starts work on a new ticket.
 metadata:
-  version: 1.7.0
+  version: 2.0.0
   author: agent-devkit
   bucket: engineering
   status: promoted
@@ -12,30 +12,30 @@ metadata:
 # Git Workflow Guide
 
 > Language rule: All PR titles, commit messages, and descriptions must be in English.
-> GitLab access: Follow `skills/_shared/forge-access.md` for auth discovery, token handling, and memory persistence.
-> Ticket format: Read `.claude/devkit-plan.json` `git_workflow` block first. It defines `branch_types`, `commit_types`, `ticket_pattern` (ERE regex), `ticket_examples`, `branch_examples`, `commit_examples`, `ticket_prefixes_doc`, `default_base_branch`, and `ask_base_branch_types`. Use those exact values in prompts and validation. Fall back to the built-in defaults (EP/LT/AI/DO, `default_base_branch: develop`, `ask_base_branch_types: [release]`) only when the config is missing.
+> Forge access: follow `skills/_shared/forge-access.md` (GitHub, GitLab or Bitbucket Cloud, detected from `.devkit/config.json` or the origin remote).
+> Ticket format: `ticket_prefixes` in `.devkit/config.json` (unset = any `[A-Z][A-Z0-9]+-<n>` id, or no ticket). Read `.claude/devkit-plan.json` `git_workflow` for `branch_types`, `commit_types`, `branch_examples`, `commit_examples`, `default_base_branch`, `ask_base_branch_types`, and an optional explicit `ticket_pattern`. Use those exact values in prompts and validation; with no config, defaults are `default_base_branch: main`, `ask_base_branch_types: [release]`.
 
 ## Step 1 — Determine Action
 
 Ask what to do:
 - A) Create a new branch
 - B) Write a commit message
-- C) Generate a PR/MR description
-- D) Create a GitLab MR directly
+- C) Generate a PR description
+- D) Create the PR directly
 - E) Full workflow (A → B → C → D)
 
 ## Step 2A — Create a Branch
 
 Ask:
-1. Ticket ID? (show examples from `git_workflow.ticket_examples`; default examples: EP-754, LT-8451, AI-269, DO-152)
+1. Ticket ID? (optional unless `ticket_prefixes` is set; e.g. `PROJ-123`). No ticket -> a short lowercase slug (`login-timeout`).
 2. Type of change? (show values from `git_workflow.branch_types`)
 
-Construct `<type>/<ticket-id>`. Validate against `git_workflow.ticket_pattern` before running.
+Construct `<type>/<ticket-id>` or `<type>/<slug>`. The `validate-branch-name` hook checks it.
 
 Determine the base branch:
 - `hotfix` branches off `master` (or `main` where that is the production branch) — nothing else. The `validate-branch-name` hook rejects a hotfix created from any other base. If the work isn't shipping straight to production off master/main, use `fix`/`bugfix` instead.
 - If the type is in `git_workflow.ask_base_branch_types` (default: `release`), ask the user which branch to base off. Don't assume.
-- Otherwise use `git_workflow.default_base_branch` (default: `develop`) without asking.
+- Otherwise use `git_workflow.default_base_branch` (default: `main`) without asking.
 
 **Always pull the base before branching.** Never branch off a stale local base — not even when the user just fetched or says their base is current.
 
@@ -49,7 +49,7 @@ Show the `git pull` output so the user sees how many commits were fast-forwarded
 
 If `git pull --ff-only` fails, local `<base>` has diverged from `origin/<base>`. Stop and surface the error — do **not** auto-rebase, merge, or force past it. Tell the user to reconcile `<base>` manually, then re-run.
 
-If branch name does not match `<type>/<ticket-id>`, stop and ask user to correct.
+If the branch name does not match `<type>/<ticket-id>` or `<type>/<slug>`, stop and ask the user to correct it.
 
 ## Step 2B — Write a Commit Message
 
@@ -63,8 +63,8 @@ Construct: `<type>(scope?): [<ticket-id>] <subject>`
 Rules: present tense, not capitalized, no period, max 72 chars. Ticket ID in square brackets right after the colon. Omit brackets only when the commit genuinely has no ticket.
 
 Examples:
-- `feat(auth): [EP-754] add JWT refresh token endpoint`
-- `fix: [AI-332] add nodejs to docker image for stdio mcp servers`
+- `feat(auth): [PROJ-123] add JWT refresh token endpoint`
+- `fix: handle empty config file`
 
 ### Format changed files before committing
 
@@ -98,10 +98,10 @@ git add <files>
 git commit -m "<message>"
 ```
 
-## Step 2C — Generate a PR/MR Description
+## Step 2C — Generate a PR Description
 
 Ask:
-1. Notion ticket ID?
+1. Ticket ID (if any)?
 2. Summary of changes?
 3. What was tested?
 
@@ -123,42 +123,35 @@ Generate:
 - [ ] Squash commits decision made
 - [ ] Source branch NOT deleted on merge
 
-## Step 2D — Create GitLab MR
+## Step 2D — Create the PR
 
-Follow `skills/_shared/forge-access.md` to authenticate.
+Follow `skills/_shared/forge-access.md` to authenticate; `.claude/bin/devkit-forge remote` names the forge.
 
-Resolve assignee + reviewers before creating — the `validate-pr-create` hook blocks MR
+Resolve assignee + reviewers before creating — the `validate-pr-create` hook blocks PR
 creation without both:
-1. Assignee = the MR author (the owner who clicks Merge). Default to the authenticated
-   user: `--assignee @me` with glab, or the id from `GET /user` for the API path.
+1. Assignee = the PR author (the owner who clicks Merge). Default to the authenticated
+   user (`--assignee @me`). Bitbucket has no assignee: the author owns the PR.
 2. Reviewers — ask the user if not already known (at least 1 to create; 2 assigned
-   before merge). Unsure who? Check the team roster via `/team`.
+   before merge). Unsure who? Check CODEOWNERS or recent authors of the touched files.
+
+Write the body to a file first (`BODY_FILE`), then use the forge's command from the
+"Opening a PR" table in `skills/_shared/forge-access.md`:
 
 ```bash
-# With glab (preferred):
-glab mr create --title "[${TICKET_ID}] ${SUMMARY}" \
-  --description "${BODY}" \
-  --target-branch "${TARGET}" \
-  --assignee "@me" \
-  --reviewer "${REVIEWER1},${REVIEWER2}" \
-  --label "${LABEL}"
+# GitHub
+gh pr create --title "[${TICKET_ID}] ${SUMMARY}" --body-file "$BODY_FILE" \
+  --base "${TARGET}" --assignee @me --reviewer "${REVIEWER1},${REVIEWER2}" --label "${LABEL}"
 
-# With API (resolve ids via GET /user and GET /users?username=<name>):
-curl -s --request POST --header "PRIVATE-TOKEN: ${TOKEN}" \
-  --header "Content-Type: application/json" \
-  --data '{
-    "source_branch": "'${SOURCE}'",
-    "target_branch": "'${TARGET}'",
-    "title": "['${TICKET_ID}'] '${SUMMARY}'",
-    "description": "'"${BODY}"'",
-    "assignee_ids": [${ASSIGNEE_ID}],
-    "reviewer_ids": [${REVIEWER_IDS}],
-    "labels": "'${LABEL}'"
-  }' \
-  "https://${GITLAB_HOST}/api/v4/projects/${PROJECT_PATH}/merge_requests"
+# GitLab (MR)
+glab mr create --title "[${TICKET_ID}] ${SUMMARY}" --description "$(cat "$BODY_FILE")" \
+  --target-branch "${TARGET}" --assignee @me --reviewer "${REVIEWER1},${REVIEWER2}" --label "${LABEL}"
+
+# Bitbucket Cloud: POST /2.0/repositories/<ws>/<repo>/pullrequests with
+# "reviewers": [{"uuid": "{...}"}] - see setup/forge-bitbucket.md
 ```
 
-After creation, print the MR URL.
+After creation, read the PR back (`.claude/bin/devkit-forge meta <url>`), confirm the
+reviewers, and print the PR URL.
 
 ## Common Rationalizations
 
@@ -179,7 +172,7 @@ After creation, print the MR URL.
 
 - [ ] Branch matches `<type>/<ticket-id>`, cut from a freshly pulled base.
 - [ ] Commit messages match `<type>(scope?): [<ticket>] <subject>`.
-- [ ] MR created with assignee, reviewer and label; URL printed.
+- [ ] PR created with assignee, reviewer and label; URL printed.
 
 ## Step 3 — Final Reminder
 

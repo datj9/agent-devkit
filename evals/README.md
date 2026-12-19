@@ -22,7 +22,7 @@ scripts/rule-loading-evals.py  score .devkit/evals/rule-loading/latest.json  --m
 `evals-affected` reads the branch's diff against its merge base: a changed skill
 `description:` or trigger case selects that skill; `harness/common/CLAUDE.md` or an eval
 script selects the whole suite; a changed rule `paths:` is flagged for a glob check. Paste
-the `--markdown` blocks into the MR description — reports belong to the MR, not the repo.
+the `--markdown` blocks into the PR description — reports belong to the PR, not the repo.
 Re-run everything after a Claude Code upgrade.
 
 Live results land in `.devkit/evals/<suite>/` (gitignored); `score FILE` re-grades them offline.

@@ -7,7 +7,7 @@
   ],
   "negative": [
     {
-      "prompt": "Run the formal review on MR !1234 and give me the PASS/FAIL verdict.",
+      "prompt": "Run the formal review on PR !1234 and give me the PASS/FAIL verdict.",
       "owner": "review"
     },
     {

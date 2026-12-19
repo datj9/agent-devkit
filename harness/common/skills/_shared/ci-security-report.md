@@ -1,24 +1,22 @@
 # CI Security Report — Shared Reference
 
-How to pull and read the `vulnerability_scan` (Trivy) artifacts for an MR.
+How to pull and read the `vulnerability_scan` (Trivy) artifacts for a PR.
 The *rule* — what a green job means, how to triage, how to suppress:
 [references/ci-security-triage.md](../../references/ci-security-triage.md).
 Auth: [forge-access.md](./forge-access.md).
 
-Examples use `glab api`; substitute the GitLab MCP equivalents where configured.
-`$PROJECT` is URL-encoded (`acme%2Fapp`).
+This applies when the repo's CI runs a Trivy `vulnerability_scan` job and keeps its
+report as a build artifact. Repos without one: say so and skip this step.
 
 ## Step 1 — Find the job
 
-The MR's head pipeline, then the `vulnerability_scan` job in it:
+The PR's head pipeline / workflow run, then the `vulnerability_scan` job in it:
 
-```bash
-PIPELINE=$(glab api "projects/$PROJECT/merge_requests/$MR_IID" \
-  | jq -r '.head_pipeline.id')
-
-JOB=$(glab api "projects/$PROJECT/pipelines/$PIPELINE/jobs?per_page=100" \
-  | jq -r '.[] | select(.name == "vulnerability_scan") | .id')
-```
+| Forge | Find the run and job |
+|---|---|
+| GitHub | `gh run list --branch <source> --json databaseId,headSha,name` -> `gh run view <run-id> --json jobs` |
+| GitLab | `glab api "projects/<encoded path>/merge_requests/<n>"` -> `.head_pipeline.id` -> `glab api "projects/<encoded path>/pipelines/<id>/jobs?per_page=100"` |
+| Bitbucket | `GET /2.0/repositories/<ws>/<repo>/pipelines/?target.ref_name=<source>&sort=-created_on` -> `GET .../pipelines/<uuid>/steps/` |
 
 No `vulnerability_scan` job means the pipeline did not run one (the job is
 gated on branch rules) — say so in the review rather than reporting a clean
@@ -26,12 +24,15 @@ scan. **A `success` status tells you nothing**: read the artifacts.
 
 ## Step 2 — Download the artifacts
 
-```bash
-glab api "projects/$PROJECT/jobs/$JOB/artifacts" > trivy-artifacts.zip
-unzip -o trivy-artifacts.zip   # trivy-report.table.txt, trivy-report.json
-```
+| Forge | Download |
+|---|---|
+| GitHub | `gh run download <run-id> --name <artifact-name>` |
+| GitLab | `glab api "projects/<encoded path>/jobs/<job-id>/artifacts" > trivy-artifacts.zip && unzip -o trivy-artifacts.zip` |
+| Bitbucket | step artifacts via the Pipelines UI or `GET .../pipelines/<uuid>/steps/<step-uuid>/log`; Bitbucket keeps no queryable artifact store, so CI must publish the report elsewhere (Downloads) for this to work |
 
-Artifacts expire after a week. For an older MR, say the report has expired
+Expect `trivy-report.table.txt` and `trivy-report.json`.
+
+Artifacts expire after a week. For an older PR, say the report has expired
 instead of inferring a result from job status.
 
 ## Step 3 — Read both files
@@ -65,7 +66,7 @@ check for whether either scanner fired at all.
 
 ## Step 4 — Separate introduced from pre-existing
 
-A finding present on the target branch is not this MR's fault. Re-run the same
+A finding present on the target branch is not this PR's fault. Re-run the same
 two steps against the target branch's most recent pipeline and diff the
 `VulnerabilityID` sets:
 
@@ -74,7 +75,7 @@ comm -13 <(jq -r '[.Results[]?.Vulnerabilities[]?.VulnerabilityID] | unique[]' t
          <(jq -r '[.Results[]?.Vulnerabilities[]?.VulnerabilityID] | unique[]' trivy-report.json)
 ```
 
-Report introduced findings as MR findings; report pre-existing ones separately
+Report introduced findings as PR findings; report pre-existing ones separately
 so they get a ticket instead of blocking someone else's change.
 
 ## Note for `/deps`

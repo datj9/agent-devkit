@@ -40,13 +40,13 @@ Frontend UI work ───────────────────→ /u
 Throwaway design question ──────────→ /prototype
 Context setup feels off ────────────→ /context-engineering
 Architecture feels shallow ─────────→ /improve-codebase-architecture
-Formal MR review gate ──────────────→ /review            (+ /audit if auth/PII)
+Formal PR review gate ──────────────→ /review            (+ /audit if auth/PII)
 Informal review while coding ───────→ /quick-review, /quick-audit
 Code works but is too complex ──────→ /code-simplification
-Branch / commit / MR mechanics ─────→ /git-workflow
-MR review-lifecycle etiquette ──────→ /git-collaboration
-Post findings to a GitLab MR ───────→ /post-review
-Re-check fixes on a reviewed MR ────→ /reverify
+Branch / commit / PR mechanics ─────→ /git-workflow
+PR review-lifecycle etiquette ──────→ /git-collaboration
+Post findings to a PR (any forge) ─→ /post-review
+Re-check fixes on a reviewed PR ────→ /reverify
 Dependency audit / upgrade ─────────→ /deps
 PRD vs implementation drift ────────→ /gap-check
 Blocked, need to file an issue ─────→ /report-issue

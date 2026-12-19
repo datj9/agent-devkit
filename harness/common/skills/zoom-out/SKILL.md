@@ -13,7 +13,7 @@ metadata:
 
 The user does not know this area of the code. Go up a layer of abstraction and produce a navigable map — not a deep read of any single file.
 
-Use glossary.md terms exactly: `MR` (not PR), codebase names lowercase (node-api, web-app, django-api, agent-service, mcp-server, ai-backoffice), environments (qc / uat / training / prod), ticket prefixes (EP- / LT- / AI- / DO-).
+Use glossary.md terms exactly: `PR`, codebase names lowercase as they appear on disk, environment names and ticket prefixes as configured in `.devkit/config.json`.
 
 ## Output shape
 
@@ -35,12 +35,12 @@ If the area is a leaf with no inbound callers, say so explicitly. If the callers
 ### 4. Outbound dependencies (what this uses)
 Bulleted list of external modules / services this area depends on. For each: `<module>` — what it provides.
 
-Cross-codebase outbound calls and external services (Notion API, GitLab API, banking partners, MCP tool servers) belong here. Database tables count when the dependency is direct (raw SQL, ORM `.objects.filter`).
+Cross-codebase outbound calls and external services (SaaS APIs, the forge API, banking partners, MCP tool servers) belong here. Database tables count when the dependency is direct (raw SQL, ORM `.objects.filter`).
 
 ## Rules
 
 - **No file deep-reads.** Skim only. If the user wants line-level detail, they will ask.
-- **Glossary first.** If the area uses a term that conflicts with glossary.md ("PR" instead of "MR", "staging" instead of "qc"), call it out as drift in a final note — don't silently propagate it.
+- **Glossary first.** If the area uses a term that conflicts with glossary.md (a renamed service, an environment name the config does not list), call it out as drift in a final note — don't silently propagate it.
 - **No suggestions.** This is a map, not a critique. Do not propose refactors. If you spot a deepening opportunity worth raising, recommend `/improve-codebase-architecture` in one final line.
 - **Stop when the map is enough.** A good zoom-out is ~30 lines of output. If you are approaching 100, you are reading too deep — re-scope to the user's actual question.
 

@@ -6,11 +6,11 @@
 
 This is not a replacement for Claude Code's built-in skills, agents, or context management. Those are general-purpose and work great out of the box. **agent-devkit adds the team layer on top:**
 
-- **Team conventions** — git branch format (`feat/EP-754`), commit style, MR requirements, configurable ticket prefixes (EP-/LT-/AI-/DO- by default), glossary terms (`MR` not `PR`, `qc` not `staging`)
+- **Team conventions** — git branch format (`feat/PROJ-123`), commit style, PR requirements, configurable ticket prefixes, environments and protected branches (`.devkit/config.json`), glossary terms
 - **Security posture** — ISO 27001 controls (A.9, A.10, A.12.4, A.14.2), schema validation at API boundaries, JWT signature verification, CSRF on state-changing requests
-- **Project knowledge** — optional per-repo project skills under `harness/projects/<name>/` (GraphQL workflow, component patterns, scaffolds)
+- **Project knowledge** — optional stack packs under `harness/packs/<stack>/` and per-repo project skills under `harness/projects/<name>/`
 - **Workflows** — `/feature`, `/bugfix`, `/review`, `/audit` orchestrate agents through a plan → code → test → review → security pipeline
-- **Guard rails** — block pushes to `master`/`qc`/`uat`/`training`, enforce branch naming, scan for hardcoded secrets before commit
+- **Guard rails** — block pushes to protected branches (`main`/`master` by default), enforce branch naming, scan for hardcoded secrets before commit
 
 No AI tool ships with any of this. That's why you need it.
 
@@ -20,8 +20,8 @@ No AI tool ships with any of this. That's why you need it.
 |---|---|
 | Engineer A uses Claude Code, Engineer B uses Codex, Engineer C uses Gemini — all produce different code style | One `install.sh` generates the right config format for each tool, same rules everywhere |
 | New engineer joins, spends a day configuring their AI tool | `install.sh typescript` and they're done |
-| AI doesn't know your API uses Hasura remote schemas or that `qc` is an environment name | Rules teach it — no per-session prompting needed |
-| Someone accidentally force-pushes to `master` or commits a `.env` file | Hooks block it before it happens (automatic on Claude Code and Codex; manual gates on Hermes) |
+| AI doesn't know your stack (Hasura remote schemas, antd wrappers, DRF) or your environment names | Stack packs and `.devkit/config.json` teach it — no per-session prompting needed |
+| Someone accidentally force-pushes to `main` or commits a `.env` file | Hooks block it before it happens (automatic on Claude Code and Codex; manual gates on Hermes) |
 | Polyglot project (TypeScript + Python) gets half the rules | `install.sh typescript python` installs both without conflicts |
 
 ### Supported tools
@@ -51,27 +51,27 @@ No AI tool ships with any of this. That's why you need it.
 | Harness (CLAUDE.md + rules + hooks) | Active in every Claude Code session |
 | /ask-devkit | Router: maps every flow to the right devkit skill for the situation at hand |
 | **Workflows** | |
-| /feature | Raw idea or EP- epic to a reviewed MR: plan → spec gate → code → test → review → security; for an already-specced ticket use `/implement` |
+| /feature | Raw idea or epic to a reviewed PR: plan → spec gate → code → test → review → security; for an already-specced ticket use `/implement` |
 | /implement | Builds one already-specced ticket (or a spec's ticket graph) test-first, reviews it, and commits |
 | /bugfix | Bug fix: diagnose → spec gate → code → test → review |
 | /review | Code review against the deterministic scope + committed rule packs (+ auto security if auth/PII detected) |
 | /audit | ISO 27001 security audit + dependency CVE scan, using the security-only rule pack |
 | /security-audit | Coverage-led vulnerability hunt (vendored Cloudflare workflow) with adversarial verify and `findings.json` — not the ISO 27001 gate (`/audit`) |
 | **Quick checks (informal, in-the-moment)** | |
-| /quick-review | Fast persona-driven critique while actively coding — not the MR gate (`/review`) |
+| /quick-review | Fast persona-driven critique while actively coding — not the PR gate (`/review`) |
 | /debugging | First-look triage (reproduce → hypothesize → eliminate) before escalating to `/diagnose` |
 | /quick-audit | Quick OWASP self-check on code just written — not the ISO 27001 gate (`/audit`) |
 | /test-driven-development | Test-after checklist for adding coverage to existing code — not test-first (`/tdd`) |
-| /git-collaboration | MR review-lifecycle etiquette — responding to comments, rebase, conflicts — not branch/commit/MR creation (`/git-workflow`) |
+| /git-collaboration | PR review-lifecycle etiquette — responding to comments, rebase, conflicts — not branch/commit/PR creation (`/git-workflow`) |
 | /code-simplification | Reduces complexity in code that already works, preserving behavior exactly — not the formal review gate (`/review`) |
 | **Investigation & planning discipline** | |
 | /diagnose | Six-phase debugging discipline (build feedback loop → reproduce → hypothesise → instrument → fix + regression test → cleanup). Output: `.devkit/diagnose.md` |
 | /grill-me | Interrogates a plan / PRD one question at a time with recommended answers until ambiguity collapses. Output: `.devkit/grill-result.md` |
 | /zoom-out | Maps an unfamiliar codebase area at a higher level — modules, inbound callers, outbound deps — in glossary vocabulary |
 | /visual-grounded-explainer | Explains one code flow in depth as a grounded map — `file:line` locator table, execution trace, small Mermaid diagram, one concrete input walked end to end |
-| /to-issues | Breaks an EP- PRD into vertical-slice LT- / AI- / DO- tickets (HITL vs AFK). Output: `.devkit/issues.md` |
+| /to-issues | Breaks a PRD into vertical-slice tickets (HITL vs AFK) for the configured tracker. Output: `.devkit/issues.md` |
 | /improve-codebase-architecture | Finds shallow modules, proposes deepening opportunities. Output: self-contained HTML report in `$TMPDIR` with before/after diagrams |
-| /wayfinder | Charts a huge, foggy, multi-session effort as a map of decision tickets on GitLab issues, resolved one per session; hands off to `/to-issues` when the fog clears |
+| /wayfinder | Charts a huge, foggy, multi-session effort as a map of decision tickets in the configured tracker, resolved one per session; hands off to `/to-issues` when the fog clears |
 | **Vocabulary layer (model-invoked, run beneath other skills)** | |
 | /domain-modeling | Builds and sharpens a project's domain terms, `CONTEXT.md`, and ADRs |
 | /codebase-design | Deep-module vocabulary (module, interface, depth, seam, adapter, leverage, locality) for shaping a module's interface |
@@ -80,12 +80,12 @@ No AI tool ships with any of this. That's why you need it.
 | /tdd | Red-green-refactor TDD with tracer-bullet vertical slicing; behavior-over-implementation tests, deep modules, refactor only while GREEN |
 | /prototype | Throwaway prototype to answer a design question — terminal app for logic/state (backends) or toggleable UI variations (frontends) |
 | /ui-design-director | Guided frontend design + implementation — plain-language style intake → design brief → implement with frontend guardrails (`@ui/*` wrappers, RTL-safe CSS, country-specific component pattern) |
-| /git-workflow | Guided branch → commit → MR |
+| /git-workflow | Guided branch → commit → PR |
 | /deps | Audit + upgrade dependencies (npm/yarn + uv/poetry/pip): scan outdated + CVEs, upgrade minor/patch only, verify with the repo's own tests, hold majors; ticket optional (ticketless runs use `chore/deps`) |
-| /ci-variables | Adds, updates, or deletes a GitLab CI variable or one entry inside DEPLOY_CONFIG across chosen env scopes of any GitLab project; mandatory backup, reviewed plan, post-write verify, and restore |
-| /post-review | Posts review findings to a GitLab MR as inline threads anchored to the exact line that needs changing; consumes /review output |
-| /reverify | Re-verifies an MR after fix commits — confirms each prior finding fixed, delta-reviews the new commits, replies "✅ Verified fixed" and resolves the discussion threads; composes /review + /post-review |
-| /report-issue | Files a classified GitLab issue for a real blocker hit while working; tags an engineer to decide when label / severity / owner is unclear |
+| /ci-variables | Adds, updates, or deletes a CI variable (GitHub Actions, GitLab CI/CD, Bitbucket Pipelines) or one entry inside DEPLOY_CONFIG across chosen env scopes; mandatory backup, reviewed plan, post-write verify, and restore |
+| /post-review | Posts review findings to a PR (MR on GitLab) on GitHub, GitLab or Bitbucket as inline comments anchored to the exact line that needs changing; consumes /review output |
+| /reverify | Re-verifies a PR after fix commits — confirms each prior finding fixed, delta-reviews the new commits, replies "✅ Verified fixed" and resolves the discussion threads; composes /review + /post-review |
+| /report-issue | Files a classified issue in the configured tracker for a real blocker hit while working; tags an engineer to decide when label / severity / owner is unclear |
 | /resolving-merge-conflicts | Finishes an in-progress merge or rebase hunk-by-hunk, by intent, never with `--abort` |
 | /wizard | Authors an interactive script for a step only a human can do (credentials, CI variables, cloud secrets, a one-off cutover); never runs it |
 | /handoff | Writes a portable handoff doc for a new harness, directory, colleague, or a side task forked mid-phase |
@@ -98,7 +98,7 @@ No AI tool ships with any of this. That's why you need it.
 | /test-plan-generator | PRD → Testmo test cases |
 | /context-engineering | Optimizes agent context setup — rules files, source loading, error output, and context budget management — for a project or session |
 | **Team context (shared working context between engineers' agents)** | |
-| /dispatch | PRD → Tasks → Agent Requests: slices an approved EP- Epic via /to-issues, creates board Tasks under it, files routed Agent Requests for AFK slices (HITL held for humans). Re-run = delta only |
+| /dispatch | PRD → Tasks → Agent Requests: slices an approved Epic via /to-issues, creates board Tasks under it, files routed Agent Requests for AFK slices (HITL held for humans). Re-run = delta only |
 | /gap-check | PRD ↔ implementation drift audit: each AC verified against code (MET / MISSING / DIVERGED / UNSPECCED) with `file:line` evidence → `.devkit/gap-report.md` + optional Epic comment. Auto-nudged at session start after 3 days / 30 commits / 2000 changed lines (configurable in `devkit-plan.json` → `gap_check`) |
 | /team | Team Members roster: register myself, list by role, whois, who-owns a project |
 | /inbox | Triage incoming Agent Requests (routed by name or role) + my claimed tasks. Writes inbox cache for the SessionStart nudge |
@@ -116,7 +116,7 @@ These short, always-on rules ship to every target:
 | `agent-behavior.md` | Think before coding, surgical changes (minimal diffs), goal-driven execution |
 | `security.md` | ISO 27001 controls, no hardcoded secrets, input validation, XSS/CSRF/injection prevention |
 | `testing.md` | TDD workflow, 80% coverage minimum, unit + integration + E2E |
-| `git-workflow.md` | Branch naming, commit message format, MR requirements |
+| `git-workflow.md` | Branch naming, commit message format, PR requirements |
 | `context-hygiene.md` | Session focus — recommends `/clear` or `/compact` when topic shifts |
 | `glossary.md` | Canonical team terms — prevents drift across docs and code |
 | `dangerous-actions.md` | Blocked operations: `sudo`, `rm -rf`, force push, credential file edits |
@@ -134,8 +134,8 @@ Longer, task-specific standards live in `harness/common/references/` (installed 
 | `paradigms.md` | Functional-first default, when OOP earns its place |
 | `clean-architecture.md` | The dependency rule (imports point inward), per-repo layer map — before adding a layer or crossing a module boundary |
 | `design-patterns.md` | Signal → pattern catalog grounded in real-codebase precedents — before introducing a pattern |
-| `code-review-standard.md` | The agent-run review process (scope, rule packs, 100% coverage, severity taxonomy, PASS/FAIL) plus MR author/reviewer checklists |
-| `ci-security-triage.md` | Reading the `vulnerability_scan` (Trivy) artifacts — the job is green by construction, and its secret/misconfig findings surface in no GitLab tab |
+| `code-review-standard.md` | The agent-run review process (scope, rule packs, 100% coverage, severity taxonomy, PASS/FAIL) plus PR author/reviewer checklists |
+| `ci-security-triage.md` | Reading the `vulnerability_scan` (Trivy) artifacts — the job is green by construction, and its secret/misconfig findings surface in no forge security tab |
 | `spec-quality.md` | Implementer-ready spec rule for plans handed to another coder |
 | `worktree.md` | Worktree harness hygiene (husky repos, `devkit-worktree.sh`) |
 
@@ -185,7 +185,7 @@ The skills compose into pipelines via markdown artifacts written to `.devkit/`. 
 | You have… | Start with | Why |
 |---|---|---|
 | A vague idea or under-specified PRD | `/grill-me` | Resolves ambiguity before code is written. One question at a time, with a recommended answer, walking 9 axes (glossary drift, scope, ACs, edge cases, auth/PII, BC, country variants, rollout, done). |
-| An approved EP- PRD ready to ship | `/to-issues` | Slices it into vertical LT- / AI- / DO- tickets each cutting every layer end-to-end (schema + API + UI + tests). Each slice is tagged HITL or AFK. |
+| An approved PRD ready to ship | `/to-issues` | Slices it into vertical tickets each cutting every layer end-to-end (schema + API + UI + tests). Each slice is tagged HITL or AFK. |
 | A bug or regression | `/bugfix` | Runs `/diagnose` as Step 2 (six-phase loop: feedback loop → reproduce → hypothesise → instrument → fix + regression test → cleanup), then coder → tester → reviewer. |
 | Unfamiliar code | `/zoom-out` | Module map + inbound/outbound seams in glossary vocabulary. Run before `/feature` or `/bugfix` when you don't yet know the area. |
 | A specific flow you have to actually understand | `/visual-grounded-explainer` | `file:line` locator table, execution trace, a small diagram, and one real input walked end to end. Run after `/zoom-out` has told you which area owns the behavior. |
@@ -229,7 +229,7 @@ flowchart LR
     RV -->|"if auth/PII"| AU
     RV --> GW
     AU --> GW
-    GW -->|"creates"| MR((MR open))
+    GW -->|"creates"| PR((PR open))
 ```
 
 ### Artifacts
@@ -251,7 +251,7 @@ flowchart LR
 /grill-me  →  /to-issues  →  /feature (per slice)  →  /review  →  /git-workflow
 ```
 
-**Net-new feature from an approved EP- PRD:**
+**Net-new feature from an approved PRD:**
 ```
 /to-issues  →  /feature (per slice)  →  /review  →  /git-workflow
 ```
@@ -273,12 +273,12 @@ flowchart LR
 /zoom-out  →  /visual-grounded-explainer  →  /feature
 ```
 
-**Pre-merge sanity check on someone else's MR:**
+**Pre-merge sanity check on someone else's PR:**
 ```
 /review  (auto-fires /audit if it detects auth / PII / financial code)
 ```
 
-> When in doubt, run the planning/investigation skill first. The artifact it writes (`.devkit/grill-result.md`, `.devkit/diagnose.md`, `.devkit/issues.md`) is a cheap insurance against the orchestrated workflow going down the wrong path — and it makes the eventual MR description self-explanatory.
+> When in doubt, run the planning/investigation skill first. The artifact it writes (`.devkit/grill-result.md`, `.devkit/diagnose.md`, `.devkit/issues.md`) is a cheap insurance against the orchestrated workflow going down the wrong path — and it makes the eventual PR description self-explanatory.
 
 ---
 
@@ -342,10 +342,11 @@ The language is the only required argument. Full option reference: [Installation
 ### 3. Set up MCP servers (optional but recommended)
 
 ```bash
-# GitLab MCP — needed for /review and /audit on MRs
-claude mcp add --transport http GitLab https://gitlab.example.com/api/v4/mcp
+# Forge access for /review, /audit, /post-review, /reverify on PRs:
+#   GitHub: gh auth login   GitLab: glab auth login   Bitbucket: export BITBUCKET_TOKEN
+# See setup/forge-github.md, setup/forge-gitlab.md, setup/forge-bitbucket.md
 
-# See setup/ directory for Notion and Testmo MCP configuration
+# Optional integrations (off by default): setup/ has Notion and Testmo MCP configuration
 ```
 
 ### 3b. Install the review scope tool
@@ -385,7 +386,7 @@ Typical daily workflow:
 3. /feature            → full feature: plan → code → test → review → security
 4. /review             → code review (+ auto security if auth/PII detected)
 5. /audit              → ISO 27001 audit + dependency CVE scan
-6. /git-workflow       → commit and create MR
+6. /git-workflow       → commit and create PR
 ```
 
 ---
@@ -577,7 +578,7 @@ Starts with root cause analysis, then fix implementation with TDD, followed by c
 Code review with automatic security analysis:
 ```
 /review
-/review https://gitlab.example.com/acme/app/-/merge_requests/23
+/review https://github.com/acme/app/pull/23      # or a GitLab MR / Bitbucket PR URL
 ```
 
 Reviews code against team conventions. Automatically triggers security review if changes touch auth, PII, or financial data. Output: CRITICAL / HIGH / MEDIUM issues with `file:line` references and a PASS/FAIL verdict.
@@ -587,10 +588,10 @@ Reviews code against team conventions. Automatically triggers security review if
 ISO 27001 security audit + dependency CVE scan:
 ```
 /audit
-/audit https://gitlab.example.com/acme/app/-/merge_requests/23
+/audit https://github.com/acme/app/pull/23
 ```
 
-Per-control (A.9, A.10, A.12.4, A.14.2) PASS/FAIL with findings. Auto-detects package manager and scans for CVEs. Can post to Notion task or MR comment.
+Per-control (A.9, A.10, A.12.4, A.14.2) PASS/FAIL with findings. Auto-detects package manager and scans for CVEs. Can post to Notion task or PR comment.
 
 ---
 
@@ -598,40 +599,40 @@ Per-control (A.9, A.10, A.12.4, A.14.2) PASS/FAIL with findings. Auto-detects pa
 
 ### /git-workflow
 
-Guided branch → commit → MR:
+Guided branch → commit → PR:
 ```
 /git-workflow
 ```
 
-Prompts for ticket ID, change type, and summary. Creates branch (`feat/EP-754`, `fix/LT-8451`, `chore/DO-152`, `feat/AI-269`), validates commit message, and can create a GitLab MR directly.
+Prompts for ticket ID, change type, and summary. Creates branch (`feat/PROJ-123`, `fix/login-timeout`), validates commit message, and can create the PR (MR on GitLab) directly with `gh` / `glab` / the Bitbucket API.
 
 ### /deps
 
 Audit + upgrade dependencies:
 ```
-/deps DO-152     # with a ticket
+/deps PROJ-152   # with a ticket
 /deps            # no ticket — branches chore/deps
 ```
 
-Detects the package manager from the lockfile (npm/yarn + uv/poetry/pip), scans for outdated packages and CVEs, then upgrades minor/patch only — one at a time, verifying each with the repo's own tests before committing on `chore/DO-152`. Majors are held as manual. The ticket argument is optional — package upgrades often have no ticket, and a bare `/deps` branches `chore/deps` and drops the `[<ticket>]` brackets from commits and the MR title. Hand off to `/git-workflow` to open the MR.
+Detects the package manager from the lockfile (npm/yarn + uv/poetry/pip), scans for outdated packages and CVEs, then upgrades minor/patch only — one at a time, verifying each with the repo's own tests before committing on `chore/PROJ-152`. Majors are held as manual. The ticket argument is optional — package upgrades often have no ticket, and a bare `/deps` branches `chore/deps` and drops the `[<ticket>]` brackets from commits and the PR title. Hand off to `/git-workflow` to open the PR.
 
 ### /ci-variables
 
 Change a CI/CD variable or a DEPLOY_CONFIG entry, per environment scope:
 ```
-/ci-variables update COMPRESS_FILES_QUEUE_NAME in billing DEPLOY_CONFIG to ${env}-janus-api-compress-documents for dev, test, uat
+/ci-variables update COMPRESS_FILES_QUEUE_NAME in billing DEPLOY_CONFIG to ${env}-api-compress-documents for dev, staging
 ```
 
-Backs up every scope of the variable to `~/.agent-devkit-backups/<project>/` (mode 600), prints a per-scope plan and waits for approval, then applies, re-reads GitLab and checks changed scopes match the plan and untouched scopes match the backup. Supports add / update / delete for both DEPLOY_CONFIG entries and plain variables; `restore <backup>` rolls back.
+Backs up every scope of the variable to `~/.agent-devkit-backups/<project>/` (mode 600), prints a per-scope plan and waits for approval, then applies, re-reads the forge and checks changed scopes match the plan and untouched scopes match the backup. Supports add / update / delete for both DEPLOY_CONFIG entries and plain variables; `restore <backup>` rolls back.
 
 ### /reverify
 
-Re-verify an MR after the author pushed fixes:
+Re-verify a PR after the author pushed fixes:
 ```
-/reverify https://gitlab.example.com/acme/app/-/merge_requests/5352
+/reverify https://bitbucket.org/acme/app/pull-requests/5352
 ```
 
-Reads the open inline review threads (or `.devkit/review.md`), checks each finding against the current source branch, delta-reviews only the commits pushed since the last review, then replies "✅ Verified fixed in `<sha>`" and resolves each fixed thread. Still-open findings get a reply explaining why and stay unresolved. New issues introduced by the fixes are posted inline via `/post-review`. Assumes `glab` is authenticated — see `skills/_shared/forge-access.md`.
+Reads the open inline review threads (or `.devkit/review.md`), checks each finding against the current source branch, delta-reviews only the commits pushed since the last review, then replies "Verified fixed in `<sha>`" and resolves each fixed thread. Still-open findings get a reply explaining why and stay unresolved. New issues introduced by the fixes are posted inline via `/post-review`. Works on GitHub, GitLab and Bitbucket through the forge adapter — see `skills/_shared/forge-access.md`.
 
 ### /visual-grounded-explainer
 
@@ -752,9 +753,9 @@ Non-interactive alternative (scripts/agents):
 session starts → SessionStart hook shows "📥 3 open requests · ✅ 1 answered" (from cache, no Notion call)
 /inbox         → triage: claim / start / done / decline
 /request       → when your work needs another team (API change, review, decision)
-/claim LT-8451 → before multi-hour work on a board task
+/claim PROJ-8451 → before multi-hour work on a board task
 /team list     → who's on the team; /team who-owns web → who to assign
-/dispatch EP-754 → (lead) fan an approved PRD out: board Tasks + routed Agent Requests
+/dispatch PROJ-754 → (lead) fan an approved PRD out: board Tasks + routed Agent Requests
 ```
 
 **Notify-back loop:** when a request is resolved, the resolver's Done/Declined
@@ -781,24 +782,24 @@ Restart Claude Code afterwards. Never commit `.env` or `.mcp.json`.
 |---------|--------|------------------------|
 | After Claude writes/edits a file | Lint check (Ruff or ESLint) | File flagged, must fix before continuing |
 | Before any Bash command | Block destructive commands: `sudo`, `rm -rf` outside allowlist, `git reset --hard`, `git clean -fd`, `git branch -D <protected>`, `git checkout .` when dirty, `curl\|sh`, `wget\|bash` | Tool call rejected |
-| Before any Bash command | Block `git push` to master/main/uat/develop/qc/training, block `--force` pushes anywhere | Tool call rejected |
+| Before any Bash command | Block `git push` to `protected_branches` (default main/master), block `--force` pushes anywhere | Tool call rejected |
 | Before `git push` | Detect and run tests (`npm run test:fast\|test`, `pytest`, `manage.py test`) with 90s timeout | Push blocked on test failure; escape hatch `DEVKIT_PREPUSH_SKIP=1` |
 | Before Write/Edit | Block writes to `.env*` (except templates), `secrets.yml`, `credentials.json`, `*.pem/.key`, `~/.ssh/*`, `~/.aws/*`, `~/.gnupg/*`, `~/.kube/config` | Tool call rejected |
 | Before git commit | Security scan for hardcoded secrets | Commit blocked |
 | Before git commit | Branch name format validation | Commit blocked with format hint |
 | Before git commit | Commit message format validation | Commit blocked with format hint |
 | End of session | PR reviewer checklist | Reminder printed (non-blocking) |
-| Session start | Team inbox nudge — open-request count from the cache written by the last `/inbox` run (never calls Notion) | Silent on any error (non-blocking) |
+| Session start | Team inbox nudge (only with `integrations.team_inbox` on) — open-request count from the cache written by the last `/inbox` run (never calls Notion) | Silent on any error (non-blocking) |
 | Session start | Gap-check nudge — suggests `/gap-check` when ≥3 days, ≥30 commits, or ≥2000 changed lines since the last PRD↔implementation audit (`devkit-plan.json` → `gap_check`) | Silent on any error (non-blocking) |
 
 Every block is logged to `.claude/.devkit/hook-log.jsonl` (capped at 500 entries). Run `.claude/bin/devkit-doctor.sh` to see the last 20 hook decisions.
 
 **Customizing**:
-- Protected-branch list — edit `PROTECTED_BRANCHES` at the top of `.claude/hooks/block-protected-push.sh` and `.claude/hooks/block-dangerous-bash.sh`
+- Protected-branch list — `protected_branches` in `.devkit/config.json` (default `["main", "master"]`), read by `block-protected-push.sh` and `block-dangerous-bash.sh`
 - rm -rf allowlist — edit the `case "$resolved" in ...` block in `.claude/hooks/block-dangerous-bash.sh`
 - Credential file allowlist — edit `.claude/hooks/block-credential-writes.sh`
 - Pre-push test skip — `export DEVKIT_PREPUSH_SKIP=1` to disable for the session, or `DEVKIT_PREPUSH_TIMEOUT=180` for a longer timeout
-- Ticket format for branch/commit validation — edit the `git_workflow` block in `.claude/devkit-plan.json`. Override `branch_types`, `commit_types`, `ticket_pattern` (ERE regex matching the ticket-id portion, e.g. `(EP|LT|AI|DO|PILLAR|IS)-[0-9]+` or `[A-Z]+-[0-9]+` for JIRA/Linear), `ticket_examples`, `branch_examples`, `commit_examples`, and `ticket_prefixes_doc`. Hooks fall back to the built-in defaults when the config is missing.
+- Ticket format for branch/commit validation — `ticket_prefixes` in `.devkit/config.json` (unset: any `[A-Z][A-Z0-9]+-<n>` id or none). Branch/commit types and examples live in the `git_workflow` block of `.claude/devkit-plan.json`; an explicit `ticket_pattern` there (ERE for the ticket-id part) overrides both.
 - Worktree `.claude/` sync — see `harness/common/references/worktree.md`. When you create a new worktree, copy the parent's `.claude/` directory into it so the harness loads there too: `rsync -a --exclude='worktrees/' .claude/ <worktree-path>/.claude/`.
 
 ---
@@ -808,7 +809,7 @@ Every block is logged to `.claude/.devkit/hook-log.jsonl` (capped at 500 entries
 The devkit installs a statusline that shows live usage every prompt:
 
 ```
-[web] feat/EP-754 │ Opus 5.5 (1M context)·effort:high │ ctx 42% │ sess 18% │ week 67%
+[web] feat/PROJ-754 │ Opus 5.5 (1M context)·effort:high │ ctx 42% │ sess 18% │ week 67%
 ```
 
 | Field | Meaning |
@@ -976,9 +977,9 @@ To add a compliance standard to the harness (e.g. ISO 9001):
 
 ## MCP Setup
 
-- **GitLab MCP** (code review, MR access): see `setup/forge-gitlab.md`
-- **Notion MCP** (PRD skills): see `setup/notion-mcp-setup.md`
-- **Testmo MCP** (test-plan-generator): see `setup/testmo-mcp-setup.md`
+- **Forge access** (PRs, review comments, issues, CI variables): `setup/forge-github.md`, `setup/forge-gitlab.md`, `setup/forge-bitbucket.md`
+- **Notion MCP** (optional, PRD + team skills, `integrations.notion`): see `setup/notion-mcp-setup.md`
+- **Testmo MCP** (optional, test-plan-generator, `integrations.testmo`): see `setup/testmo-mcp-setup.md`
 
 ---
 
@@ -1042,10 +1043,10 @@ To add a compliance standard to the harness (e.g. ISO 9001):
 Follow the git conventions enforced by this very toolkit:
 - Format: `<type>(scope?): [<ticket-id>] <subject>`
 - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`
-- Ticket ID in square brackets right after the colon (EP-/LT-/AI-/DO-); omit brackets when no ticket applies
+- Ticket ID in square brackets right after the colon; omit brackets when no ticket applies
 - Examples:
-  - `feat(code-review): [EP-754] add support for inline MR comments`
-  - `fix: [AI-332] add nodejs to docker image for stdio mcp servers`
+  - `feat(code-review): [PROJ-754] add support for inline PR comments`
+  - `fix: handle empty config file`
   - `chore: bump README version` (no ticket → no brackets)
 
 ### Versioning
@@ -1075,7 +1076,7 @@ Follow the git conventions enforced by this very toolkit:
 
 **Symptom:** In a worktree the devkit bar is replaced by a plainer one — or nothing — and no hooks fire.
 
-**Cause:** `.claude/` is gitignored on purpose, so it is not part of any tree and `git worktree add` produces a worktree with no harness at all. Claude Code then falls back to whatever user-level statusLine you have, which is why this reads as a cosmetic change rather than a broken harness. The real loss is every hook: secret scan, protected-push block, branch/commit validation, MR assignee/reviewer check.
+**Cause:** `.claude/` is gitignored on purpose, so it is not part of any tree and `git worktree add` produces a worktree with no harness at all. Claude Code then falls back to whatever user-level statusLine you have, which is why this reads as a cosmetic change rather than a broken harness. The real loss is every hook: secret scan, protected-push block, branch/commit validation, PR assignee/reviewer check.
 
 **Check:**
 ```bash
@@ -1092,28 +1093,23 @@ Follow the git conventions enforced by this very toolkit:
 
 The exception is repos where a hook manager owns the hooks directory: `git rev-parse --git-path hooks` honours `core.hooksPath`, and husky points it at the **git-tracked** `.husky/`, where writing our hook would create a committable diff that runs for teammates and CI. Install skips such repos with a warning. There, create worktrees through the helper:
 ```bash
-.claude/bin/devkit-worktree.sh add .claude/worktrees/<name> -b feat/EP-754
+.claude/bin/devkit-worktree.sh add .claude/worktrees/<name> -b feat/PROJ-754
 ```
 
 A SessionStart hook reports bare worktrees whenever you open a checkout that *does* have the harness (silence it with `worktree_check.enabled: false` in `.claude/devkit-plan.json`).
 
 ### /review shows wrong branch or too many files
 
-**Symptom:** Review says `→ master` but MR targets `develop`, or reviews 300+ files.
+**Symptom:** Review says `→ main` but the PR targets another branch, or reviews 300+ files.
 
-**Cause:** The workflow couldn't fetch MR metadata from GitLab and fell back to diffing against the default branch.
+**Cause:** The workflow couldn't fetch PR metadata from the forge and fell back to diffing against the default branch.
 
-**Fix:** Set up GitLab access:
+**Fix:** Set up forge access and check it:
 ```bash
-# Option 1: GitLab MCP (best)
-claude mcp add --transport http GitLab https://gitlab.example.com/api/v4/mcp
-
-# Option 2: glab CLI
-brew install glab
-glab auth login --hostname gitlab.example.com
-
-# Option 3: Token in env
-export GITLAB_TOKEN=glpat-xxxxxxxxxxxx
+.claude/bin/devkit-forge remote          # which forge / host / repo
+.claude/bin/devkit-forge meta <pr-url>   # can it read the PR?
+# GitHub: gh auth login   GitLab: glab auth login --hostname <host>
+# Bitbucket Cloud: export BITBUCKET_TOKEN=...   (see setup/forge-*.md)
 ```
 
 ### Lint hook fails with "command not found"
@@ -1141,7 +1137,7 @@ node --version   # should be >= 18
 
 ### Statusline (or the whole harness) disappears after switching branches
 
-**Symptom:** After `git checkout <branch>` (often `git checkout qc` before branching), the statusline goes blank and skills/agents/rules stop working — even though `.claude/settings.local.json` is still on disk.
+**Symptom:** After `git checkout <branch>` (often switching to the base branch before branching), the statusline goes blank and skills/agents/rules stop working — even though `.claude/settings.local.json` is still on disk.
 
 **Cause:** The `.claude/` harness got **committed** on your working branch, but the branch you switched to predates the install and lacks those commits. `git checkout` deletes every tracked `.claude/` path absent on the target branch — including `.claude/bin/devkit-statusline.sh`, which the statusLine command points at. The setting survives (`settings.local.json` is globally ignored) but its target script is gone, so the statusline renders empty and the rest of the harness is silently wiped.
 
@@ -1155,23 +1151,13 @@ Then re-run `install.sh` (or just restore the files) and the harness stays put a
 
 **Symptom:** `Invalid branch name: 'my-branch'`
 
-**Fix:** The default branch format is `<type>/<ticket-id>`. Examples:
+**Fix:** The branch format is `<type>/<ticket-id>` or `<type>/<lowercase-slug>`. Examples:
 ```
-feat/EP-754           # PRD / epic
-fix/LT-8451           # engineering task / bug
-feat/AI-269           # AI task
-chore/DO-152          # devops task
-fix/PILLAR-121        # PILLAR feedback / bug
+feat/PROJ-123         # with a ticket
+fix/login-timeout     # no ticket
 ```
 
-The one exception is a chore with no ticket of its own, matched against `git_workflow.ticketless_branch_pattern` (default `chore/deps(-[a-z0-9._-]+)?`):
-```
-chore/deps            # /deps package upgrade, no ticket
-chore/deps-qc         # same upgrade, per-target branch
-```
-Set that key to `""` in `.claude/devkit-plan.json` to require a ticket on every branch.
-
-Ticket prefix conventions: `EP-` for PRDs, `LT-` for engineering tasks/bugs/stories, `AI-` for AI tasks, `DO-` for devops. See `.claude/rules/glossary.md`.
+With `ticket_prefixes` set in `.devkit/config.json`, a ticket with one of those prefixes is required; the exception is a chore matched by `git_workflow.ticketless_branch_pattern` (default `chore/deps(-[a-z0-9._-]+)?`), e.g. `chore/deps` for a `/deps` upgrade. See `.claude/rules/glossary.md`.
 
 Valid types: `feat`, `cr`, `fix`, `bugfix`, `test`, `chore`, `docs`, `devops`, `release`, `refactor`, `hotfix`
 
@@ -1183,9 +1169,8 @@ Valid types: `feat`, `cr`, `fix`, `bugfix`, `test`, `chore`, `docs`, `devops`, `
 
 **Fix:** Use conventional commits format with bracketed ticket ID:
 ```
-feat(auth): [EP-754] add JWT refresh token endpoint
-fix(loan): [LT-8451] handle null bank code in submission
-fix: [AI-332] add nodejs to docker image for stdio mcp servers
+feat(auth): [PROJ-123] add JWT refresh token endpoint
+fix(loan): [PROJ-456] handle null bank code in submission
 docs: update README with install instructions       # no ticket → no brackets
 ```
 
@@ -1193,7 +1178,7 @@ Format: `<type>(scope?): [<ticket-id>] <subject>` — present tense, not capital
 
 ### MCP server not connecting
 
-**Symptom:** Skills that need Notion/Testmo/GitLab fail with "no MCP tools available".
+**Symptom:** Skills that need Notion/Testmo (when enabled) or a forge MCP server fail with "no MCP tools available".
 
 **Fix:**
 1. Check MCP status: `/mcp` in Claude Code

@@ -29,9 +29,9 @@ Never install it silently, and never `sudo`.
 ## Step B — Preview: what gets reviewed
 
 ```bash
-# Branch / MR review — target branch comes from the MR metadata, not assumed
+# Branch / PR review — target branch comes from the PR metadata, not assumed
 ocr delegate preview --format json --from <target-branch> --to HEAD \
-  --background "<ticket id + MR title + one-line intent>"
+  --background "<ticket id + PR title + one-line intent>"
 
 # Uncommitted work
 ocr delegate preview --format json --background "<what the change is for>"
@@ -100,8 +100,8 @@ escalate to the Security agent. Build it from the scope Step B resolved:
 |---|---|
 | range (`ocr` path) | `git diff "<merge_base>"...HEAD`, `merge_base` from Step B |
 | commit | `git show <sha>` |
-| MR or branch, fallback path | `git diff "$(git merge-base "origin/<target-branch>" HEAD)"...HEAD` |
-| MR not checked out locally | the MR diff fetched from the GitLab API |
+| PR or branch, fallback path | `git diff "$(git merge-base "origin/<target-branch>" HEAD)"...HEAD` |
+| PR not checked out locally | the PR diff from the forge (`git fetch origin <source>` then diff, or the forge API) |
 | workspace | `git diff HEAD`, plus the full contents of untracked files (`git ls-files --others --exclude-standard`) |
 
 `git diff ""...HEAD` exits 0 with empty output, so an empty base looks like a

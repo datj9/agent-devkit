@@ -15,7 +15,7 @@
       "owner": "debugging"
     },
     {
-      "prompt": "Fix LT-9021 end to end: the export job drops rows with null dates — branch, fix, regression test, review.",
+      "prompt": "Fix PROJ-9021 end to end: the export job drops rows with null dates — branch, fix, regression test, review.",
       "owner": "bugfix"
     }
   ]

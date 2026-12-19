@@ -20,7 +20,7 @@ its artifacts — that is the designed behaviour, not a broken pipeline.
 
 The template typically lives in a shared devops CI-templates repo (e.g.
 `shared/ci-templates/vulnerability-scan.yml`); product repos only `extends:` it.
-Changing the gate is a devops change — file a `/request` to devops with a `DO-`
+Changing the gate is a devops change — file a `/request` to devops with a devops
 ticket. Do not "fix" it by editing a product repo's CI file, and do not treat
 the current behaviour as an accident when reporting it.
 
@@ -33,7 +33,7 @@ scanners. This asymmetry is the part that actually hides findings:
 |---|---|---|
 | `trivy-report.table.txt` | vuln + **secret** + **misconfig**, `--ignore-unfixed` | Artifact browser only ("Vulnerability Report") |
 | `gl-sast-report.json` | vuln only | GitLab Security tab |
-| `trivy-junit.xml` | vuln only | MR **Tests** tab |
+| `trivy-junit.xml` | vuln only | PR **Tests** tab |
 | `trivy-report.json` | vuln only | Artifact browser only |
 
 `TRIVY_SEVERITY: HIGH,CRITICAL` is set as a job variable, so every run is capped
@@ -65,7 +65,7 @@ scale:
 Two judgement calls the scanner cannot make for you:
 
 - **Pre-existing vs introduced.** Compare against the target branch's own scan
-  before calling a finding part of this MR. A finding the MR did not introduce
+  before calling a finding part of this PR. A finding the PR did not introduce
   is still worth reporting — as a separate ticket, not as a merge blocker on
   someone else's change.
 - **Reachability.** `--ignore-unfixed` already drops the unfixable, but a HIGH
@@ -89,7 +89,7 @@ acceptance. In a review, treat one as a `medium` finding in its own right.
 
 ## Never
 
-- **Never paste secret material into a review comment, MR description, commit
+- **Never paste secret material into a review comment, PR description, commit
   message, ticket, or report.** Trivy masks the match in its own output — keep
   it masked. Reference `file:line` and the rule id (e.g.
   `AsymmetricPrivateKey`), nothing more.

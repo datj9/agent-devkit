@@ -1,6 +1,6 @@
 # Ticket Template
 
-`.devkit/issues.md` is one paste-ready ticket per section, in dependency order. The engineer copies each section into Jira / Linear / GitLab and replaces `<assigned by tracker>` with the real ticket number once filed.
+`.devkit/issues.md` is one paste-ready ticket per section, in dependency order. The engineer copies each section into the configured tracker (Jira / Linear / forge issues) and replaces `<assigned by tracker>` with the real ticket number once filed.
 
 ## Per-ticket section
 
@@ -9,10 +9,10 @@
 
 ## [LT|AI|DO] <short title>
 
-**Parent:** EP-<n>  (Notion link if available)
+**Parent:** PROJ-<n>  (Notion link if available)
 **Codebase(s):** node-api / web-app / django-api / agent-service / mcp-server / ai-backoffice
 **Type:** HITL | AFK
-**Blocked by:** LT-<n>, LT-<n>  (or "none — can start immediately")
+**Blocked by:** PROJ-<n>, PROJ-<n>  (or "none — can start immediately")
 **Estimate:** 1–3 days
 
 ### What to build
@@ -67,7 +67,7 @@ HITL slices may defer these to the human who picks them up; AFK slices may not.
 Start `.devkit/issues.md` with this header so a reader knows what they're looking at:
 
 ```markdown
-# Ticket Breakdown: EP-<n>
+# Ticket Breakdown: PROJ-<n>
 
 **Source:** <Notion URL | .devkit/plan.md | .devkit/grill-result.md>
 **Generated:** <YYYY-MM-DD>

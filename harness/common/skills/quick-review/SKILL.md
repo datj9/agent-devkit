@@ -1,6 +1,6 @@
 ---
 name: quick-review
-description: Gives a fast, persona-driven critique of the code you're actively writing — a gut-check before you commit, not a substitute for the formal MR gate. Use when the user says "does this look right", "critique this", "sanity check this code", "quick review before I commit", or wants informal feedback on a function/file they just wrote. For the deterministic MR-scoped review with ISO 27001 escalation and coverage tracking, use `/review` instead.
+description: Gives a fast, persona-driven critique of the code you're actively writing — a gut-check before you commit, not a substitute for the formal PR gate. Use when the user says "does this look right", "critique this", "sanity check this code", "quick review before I commit", or wants informal feedback on a function/file they just wrote. For the deterministic PR-scoped review with ISO 27001 escalation and coverage tracking, use `/review` instead.
 metadata:
   version: 1.0.0
   author: agent-devkit
@@ -12,8 +12,8 @@ metadata:
 # Quick Code Critique
 
 An informal, in-the-moment review of code you're actively writing — not the
-formal MR gate. Use this while coding; use `/review` (`references/code-review-standard.md`)
-before opening an MR.
+formal PR gate. Use this while coding; use `/review` (`references/code-review-standard.md`)
+before opening a PR.
 
 ## Review Principles
 
@@ -34,6 +34,6 @@ before opening an MR.
 For each finding: severity (`[BLOCKER]` / `[MAJOR]` / `[NIT]`), a one-line
 explanation of the risk, and a suggested fix.
 
-If the code is about to go into an MR, tell the user to run `/review` before
+If the code is about to go into a PR, tell the user to run `/review` before
 requesting human review — this skill doesn't check coverage, doesn't escalate
 to a security audit, and doesn't produce a verdict artifact.

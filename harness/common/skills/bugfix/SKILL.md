@@ -16,7 +16,7 @@ Diagnose, fix, test, and review a single bug. The diagnosis discipline lives in 
 ## Step 1 — Initialize
 
 Ask the engineer for:
-1. Bug description or ticket ID (`LT-<n>` / `AI-<n>` / `EP-<n>` / `PILLAR-<n>` / `IS-<n>` — see glossary.md)
+1. Bug description or ticket ID (`PROJ-<n>` / `PROJ-<n>` / `PROJ-<n>` / `PROJ-<n>` / `PROJ-<n>` — see glossary.md)
 2. Error logs or stack trace, if available
 3. Coder mode: `auto` (agent writes the fix) or `engineer` (agent stops at fix plan, you write it)
 
@@ -68,7 +68,7 @@ Print a summary: ticket ID, files changed, regression test name, reviewer verdic
 
 Run the Phase 6 cleanup checklist from `.devkit/diagnose.md` — verify no `[DEBUG-...]` strings leaked into the diff, no throwaway scripts left in the tree.
 
-If the bug touched auth, PII, financial logic, or external API code: suggest `/audit` before opening the MR. If the diagnose report flagged an architectural gap: suggest `/improve-architecture` (planned skill) as a follow-up ticket.
+If the bug touched auth, PII, financial logic, or external API code: suggest `/audit` before opening the PR. If the diagnose report flagged an architectural gap: suggest `/improve-architecture` (planned skill) as a follow-up ticket.
 
 ## Common Rationalizations
 
@@ -96,4 +96,4 @@ If the bug touched auth, PII, financial logic, or external API code: suggest `/a
 ## Out of scope
 
 - Disciplined investigation — `/diagnose` owns Phases 1–5 of the diagnosis loop.
-- Writing the MR description and pushing — `/git-workflow` does that.
+- Writing the PR description and pushing — `/git-workflow` does that.

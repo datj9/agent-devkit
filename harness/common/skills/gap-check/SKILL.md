@@ -1,6 +1,6 @@
 ---
 name: gap-check
-description: Audits the gap between an approved PRD (Notion EP- Epic) and the actual codebase — checks each acceptance criterion against the implementation, finds drift (built differently than specced, specced but missing, built but never specced), and posts findings to the Epic. Use when the user says "gap check", "is the code still matching the PRD", "PRD drift", "implementation audit for EP-...", when the gap-check nudge fires at session start, or after a large merge to a PRD-covered area.
+description: Audits the gap between an approved PRD (epic) and the actual codebase — checks each acceptance criterion against the implementation, finds drift (built differently than specced, specced but missing, built but never specced), and posts findings to the Epic. Use when the user says "gap check", "is the code still matching the PRD", "PRD drift", "implementation audit for EP-...", when the gap-check nudge fires at session start, or after a large merge to a PRD-covered area.
 metadata:
   version: 1.0.0
   author: agent-devkit
@@ -26,14 +26,14 @@ Answers: *does the code still do what the Epic says?* Three drift classes:
 
 1. Notion MCP reachable (auth failure → suggest
    `~/agent-devkit/setup/local-notion/setup.sh`).
-2. Pick the Epic(s): from args (`/gap-check EP-754`), else from
+2. Pick the Epic(s): from args (`/gap-check PROJ-754`), else from
    `.devkit/gap-check.json` `epics` list, else ask. Status should be
    In Progress / Implemented — Draft PRDs have nothing to audit.
 
 ## Step 1 — Extract the contract
 
 Fetch the Epic; pull every user story + AC into a numbered checklist. Also
-collect: linked board Tasks and their Working Branch / MR links (the
+collect: linked board Tasks and their Working Branch / PR links (the
 team-context layer makes these discoverable — use them as implementation
 entry points).
 
@@ -51,7 +51,7 @@ Keep it honest: an AC without a test is at best "MET (untested)" — flag it.
 Write `.devkit/gap-report.md`:
 
 ```
-## GAP CHECK COMPLETE — EP-754 (checked 2026-06-04)
+## GAP CHECK COMPLETE — PROJ-754 (checked 2026-06-04)
 Coverage: 11/14 ACs MET (2 untested) · 1 MISSING · 2 DIVERGED · 1 UNSPECCED
 
 | # | AC | Verdict | Evidence |

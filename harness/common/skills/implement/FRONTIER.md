@@ -8,7 +8,7 @@ ticket at a time.
 ## Steps
 
 1. **Read the graph.** Load the spec and every ticket; note each ticket's
-   blockers (`Blocked by: #a, #b` or a native GitLab blocking link).
+   blockers (`Blocked by: #a, #b` or the tracker's native blocking link).
 2. **Compute the frontier.** Open, unclaimed, all blockers closed.
 3. **Dispatch one implementer subagent per frontier ticket.** Each works in
    its own git worktree, on its own branch:
@@ -24,9 +24,9 @@ ticket at a time.
 5. **Recompute the frontier.** Merging a ticket may close blockers for
    others — kick off new implementer subagents for the newly-open frontier.
 6. **Repeat** until every ticket in the graph is merged.
-7. **One MR at the end, only if asked.** If the user asked for an MR, call
+7. **One PR at the end, only if asked.** If the user asked for a PR, call
    the Skill tool with "git-workflow" once, for the integration branch as a
-   whole — never one MR per ticket. Otherwise stop once every ticket is
+   whole — never one PR per ticket. Otherwise stop once every ticket is
    merged and tell the user to run `/git-workflow` when they're ready.
 8. **Clean up.** Remove each worktree with `git worktree remove
    .claude/worktrees/<ticket>` once its branch is merged. Never `rm -rf` a

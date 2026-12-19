@@ -38,7 +38,7 @@ metadata:
 `tests/test_skills_manifest.py`, from code.claude.com/docs/en/skills.md). Claude Code ignores
 any other top-level key, and claude.ai / Agent Skills packaging rejects it, so the devkit's own
 keys live under `metadata:` as plain strings. `allowed-tools` pre-approves tools (no permission
-prompt) — it does not restrict them; never add it to a skill that writes to Notion or GitLab.
+prompt) — it does not restrict them; never add it to a skill that writes to an external system (forge, tracker, Notion).
 
 Required fields:
 - **name** — must equal the directory name
@@ -170,10 +170,10 @@ lookup table (CLAUDE.md, AGENTS.md, GEMINI.md) from it.
 
 Use [glossary.md](../harness/common/rules/glossary.md) terms exactly. Especially:
 
-- `MR` not "PR" or "pull request"
-- `master` not "main" (default branch in most team repos)
-- `qc` / `uat` / `training` / `prod` for environments — no "staging"
-- Ticket prefixes: `EP-` (PRD) / `LT-` (eng) / `AI-` (AI) / `DO-` (devops)
+- `PR` as the neutral term ("MR" only when quoting GitLab)
+- the actual default branch name, not an assumed `main` / `master`
+- environment names exactly as listed in `environments` in `.devkit/config.json`
+- Ticket prefixes: whatever `ticket_prefixes` in `.devkit/config.json` allows (any `[A-Z][A-Z0-9]+-<n>` when unset)
 
 ## Adding a new skill
 
@@ -186,7 +186,7 @@ Use [glossary.md](../harness/common/rules/glossary.md) terms exactly. Especially
 3. Add the skill to `README.md` (the table at top + a usage example section).
 4. If the model can invoke it, add `evals/skill-triggers/cases/<name>.json` (≥3 positives, ≥2 negatives owned by its closest look-alike) and run `scripts/skill-trigger-evals.py run --skill <name>`; CI rejects a new routable skill without one. If a later description change makes routing worse, revert it and record the attempt in `evals/skill-impact.md`.
 5. Test: open Claude Code and run `/<name>`. Then describe the task in natural language without typing the slash — confirm the skill auto-invokes from your trigger phrases. `beta`/`disable-model-invocation` skills skip the auto-invoke check.
-6. Commit: `git commit -m "feat(skills): LT-<id> add /<name> skill"`.
+6. Commit: `git commit -m "feat(skills): [PROJ-<id>] add /<name> skill"`.
 
 ## When to deprecate a skill
 

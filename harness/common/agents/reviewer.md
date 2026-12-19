@@ -12,7 +12,7 @@ tools: [Read, Bash, Grep, Glob]
 Review code changes against the team's coding conventions and ISO 27001 controls. Output structured findings.
 
 ## Input
-1. Get the diff: `git diff HEAD~N` or for MR review, follow `skills/_shared/forge-access.md`
+1. Get the diff: `git diff HEAD~N` or for PR review, follow `skills/_shared/forge-access.md`
 2. Read only the changed files shown in the diff
 3. Do NOT read plan files, test files, or security artifacts
 

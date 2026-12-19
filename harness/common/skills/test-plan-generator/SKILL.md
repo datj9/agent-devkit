@@ -52,10 +52,10 @@ See `setup/testmo-mcp-setup.md` for full instructions.
 
 ## Step 1 — Fetch the Epic from Notion
 
-1. Accept Epic ID (EP-XXX), title, or Notion URL.
+1. Accept Epic ID (PROJ-XXX), title, or Notion URL.
 2. Use `notion-fetch` to load the full page.
 3. Extract:
-   - `Epic Name`, `ID` (EP-XXX), `Platform`, `Complexity`
+   - `Epic Name`, `ID` (PROJ-XXX), `Platform`, `Complexity`
    - All User Stories with their Acceptance Criteria
    - For AI PRDs: also extract Trigger Examples and Error Handling tables
 
@@ -87,7 +87,7 @@ Each test case must have:
 
 | Field | Content |
 |-------|---------|
-| **Title** | `[EP-XXX][US_YY] {action being tested}` |
+| **Title** | `[PROJ-XXX][US_YY] {action being tested}` |
 | **Priority** | Mapped from US Priority: P0→Critical, P1→High, P2→Medium |
 | **Steps** | Numbered list: Step text + Expected result per step |
 | **Tags** | Epic ID, User Story code, Platform value |
@@ -108,16 +108,16 @@ Ask the user which Testmo project to use (list projects via Testmo MCP if needed
 
 Create folder hierarchy:
 ```
-{Epic Name} (EP-XXX)/
+{Epic Name} (PROJ-XXX)/
 ├── US_01 — {User Story Title}/
-│   ├── TC: [EP-XXX][US_01] Happy path - {description}
-│   ├── TC: [EP-XXX][US_01] {AC-derived test case}
-│   ├── TC: [EP-XXX][US_01] Error - {error condition}
-│   └── TC: [EP-XXX][US_01] Edge - {edge case}
+│   ├── TC: [PROJ-XXX][US_01] Happy path - {description}
+│   ├── TC: [PROJ-XXX][US_01] {AC-derived test case}
+│   ├── TC: [PROJ-XXX][US_01] Error - {error condition}
+│   └── TC: [PROJ-XXX][US_01] Edge - {edge case}
 ├── US_02 — {User Story Title}/
 │   └── ...
 └── Regression/
-    └── TC: [EP-XXX] Cross-US regression - {description}
+    └── TC: [PROJ-XXX] Cross-US regression - {description}
 ```
 
 1. Use Testmo MCP `list_folders` to check if the Epic folder already exists.
@@ -132,7 +132,7 @@ Use Testmo MCP `create_cases` (batch up to 100 per call):
 For each test case:
 ```json
 {
-  "name": "[EP-XXX][US_01] Happy path - user submits valid form",
+  "name": "[PROJ-XXX][US_01] Happy path - user submits valid form",
   "folder_id": "<US_01 folder id>",
   "custom_priority": "high",
   "custom_steps": [
@@ -140,7 +140,7 @@ For each test case:
     {"text": "Fill in all required fields with valid data", "expected": "No validation errors shown"},
     {"text": "Click Submit", "expected": "Success message displayed, application status changes to 'Submitted'"}
   ],
-  "tags": ["EP-XXX", "US_01", "AI Agent"]
+  "tags": ["PROJ-XXX", "US_01", "AI Agent"]
 }
 ```
 
@@ -151,7 +151,7 @@ For each test case:
 After creating all test cases, output:
 
 ```
-## Test Plan: EP-XXX — {title}
+## Test Plan: PROJ-XXX — {title}
 
 **Testmo Project**: {project name}
 **Folder**: {Epic folder name}

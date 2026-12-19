@@ -7,10 +7,10 @@ Written to `.devkit/diagnose.md` at the end of Phase 6 (or earlier if abandoning
 ```markdown
 ## Diagnosis: <one-line summary>
 
-**Ticket:** EP-<n> / LT-<n> / AI-<n> / DO-<n> / PILLAR-<n> / IS-<n>  (or "ad-hoc" if no ticket yet)
+**Ticket:** <ticket-id>  (or "ad-hoc" if no ticket yet)
 **Date:** YYYY-MM-DD
 **Codebase:** node-api / web-app / django-api / agent-service / mcp-server / ai-backoffice
-**Environment reproduced:** local / qc / uat / training / prod
+**Environment reproduced:** local / <environment name from `.devkit/config.json`>
 **Severity:** CRITICAL / HIGH / MEDIUM / LOW
 
 ### Phase 1 — Feedback loop

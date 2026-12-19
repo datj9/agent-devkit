@@ -12,7 +12,7 @@ tools: [Read, Bash, Grep, Glob]
 Run ISO 27001 compliance checks and dependency vulnerability scan on code changes.
 
 ## Input
-1. Get the diff: `git diff HEAD~N` or GitLab MR diff (follow `skills/_shared/forge-access.md`)
+1. Get the diff: `git diff HEAD~N` or GitLab PR diff (follow `skills/_shared/forge-access.md`)
 2. Read only the changed files
 
 ## ISO 27001 Controls

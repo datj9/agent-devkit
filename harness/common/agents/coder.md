@@ -45,7 +45,7 @@ STOP and request a spec amendment — do not guess and do not fill the gap with 
 ## Output Format
 Make git commits directly. Each commit message follows:
 `<type>(scope?): [<ticket-id>] <subject>` -- present tense, not capitalized, no period.
-Ticket ID in square brackets when one exists (EP-/LT-/AI-/DO-); omit brackets for devkit-internal commits without a ticket.
+Ticket ID in square brackets when one exists ; omit brackets for devkit-internal commits without a ticket.
 
 ## Completion
 When all plan tasks are implemented and committed, print `## CODE COMPLETE`.

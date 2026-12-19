@@ -92,7 +92,7 @@ Surface the URL and the `?variant=` keys. The user flips through whenever they g
 
 ### 6. Capture the answer and clean up
 
-Once a variant wins, write down which and why (commit message, LT- / AI- ticket, or a `NOTES.md` next to the prototype if AFK). Then:
+Once a variant wins, write down which and why (commit message, ticket, or a `NOTES.md` next to the prototype if AFK). Then:
 
 - **Sub-shape A** — delete the losing variants and the switcher; fold the winner into the existing page.
 - **Sub-shape B** — promote the winning variant to a real route, delete the throwaway route and switcher.

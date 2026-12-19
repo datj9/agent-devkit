@@ -36,7 +36,7 @@ emit() {
 # (repo has an Epic trail: .devkit/issues.md or dispatch/grill artifacts).
 if [ ! -f "$STATE_FILE" ]; then
   if [ -f "$PROJECT_DIR/.devkit/issues.md" ] || [ -f "$PROJECT_DIR/.devkit/grill-result.md" ]; then
-    emit "🔍 No PRD↔implementation gap check recorded for this repo — run /gap-check <EP-id> to baseline."
+    emit "🔍 No PRD↔implementation gap check recorded for this repo — run /gap-check <epic-id> to baseline."
   fi
   exit 0
 fi

@@ -35,7 +35,7 @@ Tasks database ID: `setup/notion-mcp-setup.md`.
 
 ## Resolve the task
 
-Accept a Notion URL, a ticket id (LT-/EP-/AI-/DO-), or a title fragment.
+Accept a Notion URL, a ticket id (e.g. PROJ-123), or a title fragment.
 Search the Tasks database; if multiple matches, show a short list and ask.
 
 ## claim
@@ -59,7 +59,7 @@ left, branch name) so the next owner starts warm.
 
 ## done
 
-Set Agent Status=`Agent Done`, post a comment: branch, MR URL if one exists,
+Set Agent Status=`Agent Done`, post a comment: branch, PR URL if one exists,
 summary of what was delivered. Leave board Status changes (In Review / Done)
 to the human — agents don't move the board column.
 

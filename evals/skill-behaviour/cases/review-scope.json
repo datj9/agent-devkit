@@ -4,7 +4,7 @@
   "fixture": "review-scope",
   "prompts": {
     "with_skill": "/review",
-    "baseline": "Review my local changes before I open the MR."
+    "baseline": "Review my local changes before I open the PR."
   },
   "skill_markers": [
     "review-scope.md",

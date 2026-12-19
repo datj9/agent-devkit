@@ -52,14 +52,14 @@ themselves.
 
 - **No merge/rebase in progress** — say so and stop; there is nothing to
   resolve.
-- **A hunk's intent can't be traced** (no commit message, ticket, or MR
+- **A hunk's intent can't be traced** (no commit message, ticket, or PR
   explains it) — quote both sides to the user and ask which to keep.
 - **Binary conflict** — always ask; never guess which binary to keep.
 
 ## Worked example
 
-Rebasing `feat/LT-9001` onto `develop` conflicts in
-`src/services/dione/loan.ts`: ours adds `bankCode` validation [LT-9001],
-theirs renames `validateLoan` to `assertLoanInput` [LT-8990]. Resolution: keep
+Rebasing `feat/PROJ-9001` onto `develop` conflicts in
+`src/services/dione/loan.ts`: ours adds `bankCode` validation [PROJ-9001],
+theirs renames `validateLoan` to `assertLoanInput` [PROJ-8990]. Resolution: keep
 the rename, move the `bankCode` check into `assertLoanInput`, run `yarn tsc
 --noEmit && yarn test:related`, `git add`, `git rebase --continue`.

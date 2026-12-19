@@ -20,20 +20,20 @@ lockfile at runtime, runs each matched ecosystem independently.
 > Verify cadence + multi-target sync: `VERIFY-MODES.md`.
 > Worked runs (single target, multi-target sync, bisect): `EXAMPLES.md`.
 > Report schema for `.devkit/deps-report.md`: `REPORT-FORMAT.md`.
-> Branch, commit, and MR creation: `/git-workflow` (do not inline that flow).
+> Branch, commit, and PR creation: `/git-workflow` (do not inline that flow).
 > ISO 27001 pass: `/audit` (this skill runs only the CVE-scan commands).
 > CI Trivy artifacts, an extra CVE source: `skills/_shared/ci-security-report.md`.
 
-Takes an optional ticket argument, e.g. `/deps DO-152`. Without one the run uses
+Takes an optional ticket argument, e.g. `/deps PROJ-152`. Without one the run uses
 the ticketless branch `chore/deps` and drops the `[<ticket>]` brackets.
 
 ## Step 0 - Preconditions
 
-- Ticket argument optional. Given -> branch `chore/<ticket>`, commits and MR title
+- Ticket argument optional. Given -> branch `chore/<ticket>`, commits and PR title
   carry `[<ticket>]`. Absent -> branch `chore/deps`, brackets dropped. Never
   fabricate a ticket, and never ask for one the user has said does not exist.
 - Upgrading several base branches in one pass -> suffix the branch per target
-  (`chore/deps-qc`, `chore/deps-uat`), each cut off its own base so every MR
+  (`chore/deps-staging`, `chore/deps-release`), each cut off its own base so every PR
   carries only the bumps. Independent vs synced targets: `VERIFY-MODES.md`.
 - `git status` not clean -> stop; tell the user to stash or commit first.
 - Read the base branch from `.claude/devkit-plan.json` -> `git_workflow.default_base_branch`
@@ -97,4 +97,4 @@ mode, re-verify the branch tip at the end - that combined state is what ships.
 
 Write `.devkit/deps-report.md` per `REPORT-FORMAT.md`. Print the kept / held /
 manual summary, the verify mode used, plus remaining HIGH/CRITICAL CVE count.
-Next step: run `/git-workflow` to open the MR.
+Next step: run `/git-workflow` to open the PR.

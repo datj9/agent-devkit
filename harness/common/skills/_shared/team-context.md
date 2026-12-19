@@ -15,7 +15,7 @@ solution architect).
 - You need a change in a repo/layer you shouldn't change yourself (e.g. a
   frontend feature needs a new backend endpoint) → file an `API Change` request
   instead of stubbing or hard-coding around it. Include the desired contract.
-- The user names a reviewer for an MR → file a `Code Review` request assigned
+- The user names a reviewer for a PR → file a `Code Review` request assigned
   to that reviewer; their agent picks it up via `/inbox` and can run `/review`.
 - An architectural call is above this session's pay grade (cross-service
   contracts, data ownership, new infra) → file a `Tech Decision` request
@@ -129,14 +129,14 @@ One shared Notion database, created once by the team lead (schema in
 | Assignee | rich_text | target engineer name; empty = role-routed |
 | Target Role | select | backend, frontend, solution-architect, ai, devops, qa |
 | Project | select | your codebase names (e.g. web, api, …) |
-| Ticket | rich_text | EP-/LT-/AI-/DO- id when one exists |
-| Link | url | MR / branch / related Notion task |
+| Ticket | rich_text | Ticket id when one exists |
+| Link | url | PR / branch / related Notion task |
 | Claimed By | rich_text | `engineer-name/agent` when an agent works it |
 | Created | date | set on creation |
 | Resolved | date | set when Done/Declined |
 
 **Page body = the working context.** The requesting agent writes everything the
-handling agent needs to start cold: desired API contract, MR diff link,
+handling agent needs to start cold: desired API contract, PR diff link,
 decision options with trade-offs. The handling agent reads the body before
 touching code.
 
@@ -163,7 +163,7 @@ Open ──claim──▶ Claimed ──start work──▶ In Progress ──�
 ```
 
 - **Done**: set Status=Done + Resolved date + post a comment with the outcome
-  (MR URL, review verdict, decision made).
+  (PR URL, review verdict, decision made).
 - **Declined**: always include a reason comment.
 
 ## Notify-back loop (requester hears the answer)
@@ -210,7 +210,7 @@ a count without calling Notion:
 {
   "checked_at": "2026-06-04T08:30:00Z",
   "open_count": 3,
-  "top": ["[Code Review] api MR !5352", "..."],
+  "top": ["[Code Review] api PR !5352", "..."],
   "answered_count": 1,
   "answered_top": ["[Tech Decision] cache strategy → Done"]
 }
@@ -224,5 +224,5 @@ requests resolved in the last 7 days (the notify-back loop's ambient channel).
 
 Notion is the first backend. Keep all Notion-specific identifiers (database
 IDs, property names) in this file and `setup/notion-mcp-setup.md` only — skills
-reference the concepts (request, claim, inbox), so a GitLab or other backend
+reference the concepts (request, claim, inbox), so a forge-issues or other backend
 can be added later by extending this doc, not rewriting the skills.

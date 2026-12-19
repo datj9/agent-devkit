@@ -18,7 +18,7 @@ context, then say the same thing again, more plainly.
 
 ## Rules
 
-- Use the terms in `.claude/rules/glossary.md` — MR not PR, qc/uat/training/prod
+- Use the terms in `.claude/rules/glossary.md` and the environment names in `.devkit/config.json`
   not staging, ticket prefixes as written there. If a domain `CONTEXT.md` (or
   `CONTEXT-MAP.md` pointing at one, when the repo has more than one) exists,
   prefer its ubiquitous language for domain terms over any synonym you used

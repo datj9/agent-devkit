@@ -1,6 +1,6 @@
 ---
 name: git-collaboration
-description: Etiquette for the MR review lifecycle — responding to review comments, keeping a branch current, and resolving conflicts collaboratively. Use when the user says "how should I respond to this review comment", "rebase onto master", "resolve this conflict", or "the reviewer left comments". For creating a branch, writing a commit, or opening the MR itself, use `/git-workflow` instead.
+description: Etiquette for the PR review lifecycle — responding to review comments, keeping a branch current, and resolving conflicts collaboratively. Use when the user says "how should I respond to this review comment", "rebase onto master", "resolve this conflict", or "the reviewer left comments". For creating a branch, writing a commit, or opening the PR itself, use `/git-workflow` instead.
 metadata:
   version: 1.0.0
   author: agent-devkit
@@ -9,9 +9,9 @@ metadata:
   source: agent-devkit
 ---
 
-# Git & MR Collaboration Etiquette
+# Git & PR Collaboration Etiquette
 
-Covers what happens *after* an MR is open — not branch/commit/MR creation
+Covers what happens *after* a PR is open — not branch/commit/PR creation
 (that's `/git-workflow`) and not the review content itself (that's `/review`).
 
 ## 1. Responding to Review Comments
@@ -19,7 +19,7 @@ Covers what happens *after* an MR is open — not branch/commit/MR creation
 - Address every comment — either with a fix commit or a reply explaining why
   not, before re-requesting review.
 - Reply on the thread itself so the reviewer sees the resolution in context,
-  not buried in a general MR comment.
+  not buried in a general PR comment.
 - Don't resolve a thread you didn't actually address.
 
 ## 2. Keeping a Branch Current
@@ -33,7 +33,7 @@ Covers what happens *after* an MR is open — not branch/commit/MR creation
 
 ## 3. Resolving Conflicts
 
-- Resolve conflicts locally, never in the GitLab web editor for anything
+- Resolve conflicts locally, never in the forge's web editor for anything
   beyond a trivial one-line change — the web editor bypasses local hooks and
   pre-commit checks.
 - After resolving, re-run the test suite before pushing — a clean merge

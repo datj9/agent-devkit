@@ -13,7 +13,7 @@ metadata:
 
 Red → Green → Refactor, one vertical slice at a time. Tests verify **behavior through public interfaces**, never implementation details.
 
-Use `.claude/rules/glossary.md` for codebase names (node-api / web-app / django-api / agent-service / mcp-server / ai-backoffice), environments (qc / uat / training / prod), and ticket prefixes (EP- / LT- / AI- / DO-). Respect `.claude/rules/testing.md` for framework, location, and coverage (≥80%).
+Use `.claude/rules/glossary.md` for terms, and `.devkit/config.json` for environment names and ticket prefixes. Respect `.claude/rules/testing.md` for framework, location, and coverage (≥80%).
 
 ## Reference files
 

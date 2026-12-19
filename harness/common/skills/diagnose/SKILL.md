@@ -13,7 +13,7 @@ metadata:
 
 A discipline for hard bugs. Skip phases only when explicitly justified — and write the justification into `.devkit/diagnose.md`.
 
-Before starting: read glossary.md for the canonical names of services (node-api / web-app / django-api / agent-service / mcp-server / ai-backoffice), environments (qc / uat / training / prod), and ticket prefixes (EP- / LT- / AI- / DO-) you will cite in the report.
+Before starting: read glossary.md, and `environments` / `ticket_prefixes` in `.devkit/config.json`, for the canonical service names, environment names and ticket ids you will cite in the report.
 
 ## Phase 1 — Build a feedback loop
 
@@ -22,7 +22,7 @@ Before starting: read glossary.md for the canonical names of services (node-api 
 Try, in roughly this order:
 
 1. **Failing test** at the deepest seam that reaches the bug — `jest` for node-api / web-app, `pytest` for django-api / agent-service / mcp-server / ai-backoffice.
-2. **HTTP repro** — `curl` against a local dev server, or against the actual `qc` / `uat` env if it reproduces only there.
+2. **HTTP repro** — `curl` against a local dev server, or against a deployed non-production environment (from `environments`) if it reproduces only there.
 3. **CLI fixture** — feed a captured payload through a single function, diff stdout against a known-good snapshot.
 4. **Headless browser** — Playwright drives web-app, asserts on DOM / console / network.
 5. **Replay a captured trace** — save a real network request, payload, or event log to disk; replay it through the code path in isolation.
@@ -60,7 +60,7 @@ Generate **3–5 ranked, falsifiable hypotheses** before testing any. Single-hyp
 
 If you cannot state a prediction, the hypothesis is a vibe — sharpen or discard.
 
-Show the ranked list to the user before instrumenting — they often re-rank instantly with domain knowledge ("we just deployed a change to #3", "we already ruled out #1 in LT-7821"). Cheap checkpoint, big time saver. Don't block on it; proceed with your ranking if AFK.
+Show the ranked list to the user before instrumenting — they often re-rank instantly with domain knowledge ("we just deployed a change to #3", "we already ruled out #1 in PROJ-7821"). Cheap checkpoint, big time saver. Don't block on it; proceed with your ranking if AFK.
 
 ## Phase 4 — Instrument
 

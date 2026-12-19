@@ -262,7 +262,7 @@ For richer context, use Model Context Protocol servers:
 | **Chrome DevTools** | Live browser state, DOM, console, network |
 | **PostgreSQL** | Direct database schema and query results |
 | **Filesystem** | Project file access and search |
-| **GitLab** | Issue, MR, and repository context |
+| **Forge (GitHub / GitLab / Bitbucket)** | Issue, PR, and repository context |
 
 ## Confusion Management
 

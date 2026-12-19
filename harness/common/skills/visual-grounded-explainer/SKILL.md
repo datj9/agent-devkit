@@ -15,9 +15,9 @@ The engineer needs a concrete map, not a loose explanation: make the mechanism
 visible, show where it lives in the real codebase, hand back an example they can
 mentally run.
 
-Use `.claude/rules/glossary.md` terms exactly: `MR` (not PR), codebase
-names lowercase (node-api, web-app, django-api, agent-service, mcp-server, ai-backoffice),
-environments (qc / uat / training / prod), ticket prefixes (EP- / LT- / AI- / DO-).
+Use `.claude/rules/glossary.md` terms exactly: `PR`, codebase names lowercase as
+they appear on disk, and environment names / ticket prefixes as configured in
+`.devkit/config.json`.
 
 ## Workflow
 
