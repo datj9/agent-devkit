@@ -78,6 +78,7 @@ No AI tool ships with any of this. That's why you need it.
 | /grilling | The interview primitive `/grill-me` and other flows run internally; use directly for a bare interview |
 | **Standalone Skills** | |
 | /tdd | Red-green-refactor TDD with tracer-bullet vertical slicing; behavior-over-implementation tests, deep modules, refactor only while GREEN |
+| /book-pdf | Builds a clean, book-quality PDF from Markdown or HTML — cover, contents with page numbers, running heads, page-bottom footnotes, callouts — then renders pages to PNG for visual QA |
 | /prototype | Throwaway prototype to answer a design question — terminal app for logic/state (backends) or toggleable UI variations (frontends) |
 | /ui-design-director | Guided frontend design + implementation — plain-language style intake → design brief → implement with frontend guardrails (`@ui/*` wrappers, RTL-safe CSS, country-specific component pattern) |
 | /git-workflow | Guided branch → commit → MR |
@@ -581,6 +582,17 @@ Also fires on natural phrasing — "walk me through X", "trace this", "show me t
 Output is a `file:line` locator table, the execution trace (entry point → guardrails → main path → data path → failure path), a 3–9 node Mermaid diagram, and one real input walked end to end — then where to look next. Grounding uses whichever tool `rules/codegraph.md` names for the question — `codegraph_trace` for "how does A reach B", `codegraph_callers` / `codegraph_callees` for call sites — and falls back to reading entry points when the repo has no `.codegraph/` index; anything it could not inspect is labelled conceptual rather than given fake line numbers. Templates: `skills/visual-grounded-explainer/REPORT-FORMAT.md`.
 
 Use `/zoom-out` first if you don't yet know which area owns the behavior — it answers "where does X get called from" and "what depends on this" at map level — and `/diagnose` instead if the question is "why is this broken".
+
+### /book-pdf
+
+Turn Markdown (or HTML) into a PDF that reads like a well-typeset book:
+```
+/book-pdf turn docs/onboarding.md into a PDF handbook
+```
+
+Also fires on natural phrasing — "make a PDF", "export this as a PDF", "a nicely formatted PDF report".
+
+Builds with WeasyPrint and `skills/book-pdf/assets/book.css`: front matter becomes a cover, two or more `#` chapters get a contents page with page numbers, plus running heads, page-bottom footnotes, `::: note|tip|warning|danger` callouts and repeated table headers. It then renders pages to PNG and checks them against `skills/book-pdf/CHECKLIST.md` before handing the PDF over. Falls back to headless Chrome, or to a self-contained HTML file to print, when WeasyPrint can't run. Design rules and how to change fonts, accent colour or page size: `skills/book-pdf/DESIGN.md`.
 
 ### /ui-design-director
 

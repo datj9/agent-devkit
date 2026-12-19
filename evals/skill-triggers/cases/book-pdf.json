@@ -1,0 +1,18 @@
+{
+  "skill": "book-pdf",
+  "positive": [
+    "Turn docs/onboarding.md into a nicely formatted PDF handbook we can send to new hires.",
+    "Export this report as a PDF that looks clean and readable, like a real book, with a cover and table of contents.",
+    "Make a printable PDF of these study notes. Proper typography please, not a raw Markdown dump."
+  ],
+  "negative": [
+    {
+      "prompt": "Write a PRD in Notion for the new loan document upload flow.",
+      "owner": "prd-authoring"
+    },
+    {
+      "prompt": "Walk me through how a loan submission reaches the bank adapter, end to end.",
+      "owner": "visual-grounded-explainer"
+    }
+  ]
+}
