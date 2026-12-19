@@ -55,6 +55,7 @@ to the right skill.
 - /test-driven-development — test-after checklist for adding coverage to existing code; not test-first (`/tdd`)
 - /git-collaboration      — PR review-lifecycle etiquette (responding to comments, rebase, conflicts); not branch/commit/PR creation (`/git-workflow`)
 - /code-simplification    — reduces complexity in code that already works, preserving behavior exactly; not the formal review gate (`/review`)
+- /no-comments            — Comment Sicko pass: deletes comments, flags the code they excuse, encodes real constraints as types/tests/lints
 
 ### Investigation & planning discipline
 - /diagnose    — six-phase debugging loop (feedback loop → reproduce → hypothesise → instrument → fix + regression test → cleanup); writes `.devkit/diagnose.md` consumed by /bugfix
@@ -65,6 +66,10 @@ to the right skill.
 - /improve-codebase-architecture — finds shallow modules and proposes deepening opportunities; HTML report with before/after diagrams, then grills the chosen candidate into a concrete interface
 - /wayfinder   — charts a huge, foggy, multi-session effort as a map of decision tickets in the configured tracker, resolved one per session; hands off to /to-issues when the fog clears
 
+### Verification harness
+- /create-verification-skill — generates a project-local `verify-<app>` skill that drives the real app like a user and captures evidence, then proves it by running it once
+- /create-formal-verification-skill — formally verifies one high-cost property (TLA+, SMT verifier, proof) and leaves a project-local skill that rechecks it
+
 ### Vocabulary layer (model-invoked, run beneath other skills)
 - /domain-modeling — build and sharpen a project's domain terms, `CONTEXT.md`, and ADRs
 - /codebase-design — deep-module vocabulary (module, interface, depth, seam, adapter, leverage, locality) for shaping a module's interface
@@ -72,6 +77,7 @@ to the right skill.
 
 ### Standalone
 - /tdd                   — red-green-refactor TDD with tracer-bullet vertical slicing; behavior-over-implementation tests, deep modules, refactor only while GREEN
+- /book-pdf              — book-quality PDF from Markdown/HTML (cover, contents, running heads, footnotes) via WeasyPrint + a print stylesheet; renders pages to PNG for visual QA
 - /prototype             — throwaway prototype to answer a design question: terminal app for logic/state (backends) or toggleable UI variations (frontends)
 - /ui-design-director    — guided frontend design + implementation: plain-language style intake → design brief → implement with frontend guardrails (the project's component layer, accessibility, existing design tokens)
 - /git-workflow          — guided branch → commit → PR creation

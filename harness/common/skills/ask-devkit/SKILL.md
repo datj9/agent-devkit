@@ -73,10 +73,14 @@ the words, not the process, are the problem.
 - `/tdd` — red-green-refactor, test-first, one behavior at a time.
 - `/test-driven-development` — test-after checklist for existing code.
 - `/prototype` — throwaway code that answers one design question.
+- `/book-pdf` — a clean, book-quality PDF from Markdown or HTML.
 - `/ui-design-director` — guided web-app UI design and implementation.
 - `/deps` — dependency audit and upgrade (minor/patch, hold majors).
 - `/ci-variables` — add/update/delete a CI variable or DEPLOY_CONFIG entry, with backup + verify.
 - `/code-simplification` — reduces complexity in code that already works.
+- `/no-comments` — deletes comments, flags the code they excuse.
+- `/create-verification-skill`, `/create-formal-verification-skill` — generate
+  a project skill that drives the real app / formally rechecks one property.
 - `/git-collaboration` — PR review-lifecycle etiquette (comments, rebase).
 - `/context-engineering` — optimizes an agent's context setup for a project.
 - `/quick-review`, `/quick-audit` — informal in-the-moment checks, not the
