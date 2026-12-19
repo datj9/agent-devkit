@@ -538,7 +538,7 @@ def test_reinstall_merges_new_plan_keys_but_keeps_existing_values(tmp_path: Path
     assert plan["session_budget"] == 1234, "engineer's own values must win"
     assert plan["git_workflow"]["default_base_branch"] == "master"
     assert plan["worktree_check"] == template["worktree_check"], "new keys must reach old installs"
-    assert plan["git_workflow"]["ticket_pattern"] == template["git_workflow"]["ticket_pattern"], (
+    assert plan["git_workflow"]["branch_types"] == template["git_workflow"]["branch_types"], (
         "keys absent from the existing block must be filled in from the template"
     )
 

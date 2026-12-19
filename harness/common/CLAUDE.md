@@ -118,7 +118,7 @@ These run automatically — never bypass them:
 - Before git commit: branch name format validation
 - Before git commit: commit message format validation
 - Before MR creation (glab or GitLab API): assignee + reviewer presence validation
-- Before MR comment/note posting (glab or GitLab API): anti-spam guard — denies comment deletion (no create-then-delete "test posts"), duplicate posting commands, and caps comments per MR per session (default 20, config: devkit-plan.json → mr_comment_guard.limit). The session ledger is written after the command runs, so a post that never executed does not block its retry
+- Before PR comment posting (gh, glab, Bitbucket REST, or the devkit helpers): anti-spam guard - denies comment deletion (no create-then-delete "test posts"), duplicate posting commands, and caps comments per PR per session (default 20, config: devkit-plan.json -> pr_comment_guard.limit). The session ledger is written after the command runs, so a post that never executed does not block its retry
 - On session end: PR reviewer checklist
 - On session start: team inbox nudge (reads cache from last /inbox run — never calls Notion)
 - On session start: gap-check nudge when interval/commit/churn thresholds exceeded since last /gap-check (config: devkit-plan.json → gap_check)

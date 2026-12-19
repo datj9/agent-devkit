@@ -22,7 +22,7 @@ def run_hook(
     event: str = "PreToolUse",
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["bash", str(HOOKS_DIR / "block-mr-comment-spam.sh")],
+        ["bash", str(HOOKS_DIR / "block-pr-comment-spam.sh")],
         input=json.dumps(
             {"tool_input": {"command": command}, "session_id": session, "hook_event_name": event}
         ),
@@ -50,7 +50,7 @@ def run_and_record(
 def write_guard_limit(project_dir: Path, limit: int) -> None:
     claude_dir = project_dir / ".claude"
     claude_dir.mkdir(exist_ok=True)
-    (claude_dir / "devkit-plan.json").write_text(json.dumps({"mr_comment_guard": {"limit": limit}}))
+    (claude_dir / "devkit-plan.json").write_text(json.dumps({"pr_comment_guard": {"limit": limit}}))
 
 
 @pytest.mark.unit
@@ -86,7 +86,7 @@ def test_denies_duplicate_posting_command_in_same_session(tmp_path: Path) -> Non
 
     assert "deny" not in first.stdout
     assert '"permissionDecision":"deny"' in second.stdout
-    assert "Duplicate MR comment blocked" in second.stdout
+    assert "Duplicate PR comment blocked" in second.stdout
 
 
 @pytest.mark.unit
@@ -109,7 +109,7 @@ def test_denies_past_per_mr_comment_cap(tmp_path: Path) -> None:
     assert "deny" not in first.stdout
     assert "deny" not in second.stdout
     assert '"permissionDecision":"deny"' in third.stdout
-    assert "MR comment cap reached" in third.stdout
+    assert "PR comment cap reached" in third.stdout
 
 
 @pytest.mark.unit
@@ -135,7 +135,7 @@ def test_tracks_api_discussion_posts(tmp_path: Path) -> None:
 @pytest.mark.unit
 def test_inline_skip_env_bypasses_guard(tmp_path: Path) -> None:
     run_and_record(NOTE_COMMAND, tmp_path)
-    bypassed = run_hook(f"DEVKIT_MR_SPAM_SKIP=1 {NOTE_COMMAND}", tmp_path)
+    bypassed = run_hook(f"DEVKIT_PR_SPAM_SKIP=1 {NOTE_COMMAND}", tmp_path)
 
     assert bypassed.returncode == 0
     assert "deny" not in bypassed.stdout
@@ -173,7 +173,7 @@ def test_denies_mr_note_deletion(tmp_path: Path) -> None:
     result = run_hook(NOTE_DELETE, tmp_path)
 
     assert '"permissionDecision":"deny"' in result.stdout
-    assert "Deleting GitLab comments is blocked" in result.stdout
+    assert "Deleting PR comments is blocked" in result.stdout
 
 
 @pytest.mark.unit
@@ -210,7 +210,7 @@ def test_allows_editing_note_in_place(tmp_path: Path) -> None:
 
 @pytest.mark.unit
 def test_inline_skip_env_bypasses_deletion_guard(tmp_path: Path) -> None:
-    result = run_hook(f"DEVKIT_MR_SPAM_SKIP=1 {NOTE_DELETE}", tmp_path)
+    result = run_hook(f"DEVKIT_PR_SPAM_SKIP=1 {NOTE_DELETE}", tmp_path)
 
     assert result.returncode == 0
     assert "deny" not in result.stdout
@@ -290,25 +290,25 @@ def test_dry_run_does_not_smuggle_a_post_past_the_cap(tmp_path: Path) -> None:
 
 REPLY_RESOLVE = (
     'bash "$DIR/skills/reverify/scripts/reply-resolve.sh" '
-    'acme%2Fapp 100 disc1 "verified fixed" resolve'
+    'https://gitlab.example.com/acme/app/-/merge_requests/100 disc1 "verified fixed" resolve'
 )
 POST_INLINE = (
     'bash "$DIR/skills/post-review/scripts/post-inline.sh" '
-    'acme%2Fapp 200 basesha headsha src/a.ts 42 "**[HIGH]** guard this"'
+    'https://gitlab.example.com/acme/app/-/merge_requests/200 src/a.ts 42 "**[HIGH]** guard this"'
 )
 
 
 @pytest.mark.unit
-def test_helper_scripts_are_bucketed_by_their_positional_iid(tmp_path: Path) -> None:
-    """Both helpers take the iid as a bare positional. Failing to read it lumped
-    every MR into one 'unknown' bucket, so filling MR 100 refused MR 200."""
+def test_helper_scripts_are_bucketed_by_their_pr_number(tmp_path: Path) -> None:
+    """Both helpers take the PR URL. Failing to read its number lumped every PR
+    into one 'unknown' bucket, so filling PR 100 refused PR 200."""
     write_guard_limit(tmp_path, 2)
 
     run_and_record(REPLY_RESOLVE, tmp_path)
     run_and_record(f"{REPLY_RESOLVE} # second", tmp_path)
     other_mr = run_hook(POST_INLINE, tmp_path)
 
-    assert "deny" not in other_mr.stdout, "MR 200 must have its own budget"
+    assert "deny" not in other_mr.stdout, "PR 200 must have its own budget"
 
 
 @pytest.mark.unit
@@ -320,7 +320,7 @@ def test_helper_script_cap_still_applies_within_one_mr(tmp_path: Path) -> None:
     third = run_hook(f"{REPLY_RESOLVE} # third", tmp_path)
 
     assert '"permissionDecision":"deny"' in third.stdout
-    assert "MR 100" in third.stdout
+    assert "PR 100" in third.stdout
 
 
 HELPER_PATH = "harness/common/skills/reverify/scripts/reply-resolve.sh"
@@ -344,7 +344,7 @@ def test_read_only_commands_naming_a_helper_are_not_posts(
     """Reading a helper is not calling it. Classifying `git diff -- <helper>` as a
     post burned the MR budget and blocked inspecting the script mid-debug."""
     first = run_and_record(command, tmp_path)
-    ledger = tmp_path / ".claude" / ".devkit" / "mr-comment-guard.jsonl"
+    ledger = tmp_path / ".claude" / ".devkit" / "pr-comment-guard.jsonl"
 
     again = run_hook(command, tmp_path)
 
@@ -362,3 +362,57 @@ def test_chained_read_then_post_is_still_a_post(tmp_path: Path) -> None:
     result = run_hook(f"cat notes.md && {REPLY_RESOLVE}", tmp_path)
 
     assert '"permissionDecision":"deny"' in result.stdout
+
+
+# -- GitHub and Bitbucket comment posts --------------------------------------
+
+GH_COMMENT = 'gh pr comment 7 --body "**[HIGH]** fix"'
+GH_API_INLINE = 'gh api --method POST repos/acme/app/pulls/7/comments --input /tmp/c.json'
+BB_CURL = (
+    "curl -s -X POST -H 'Content-Type: application/json' "
+    "https://api.bitbucket.org/2.0/repositories/team/svc/pullrequests/3/comments -d '{}'"
+)
+FORGE_CLI = '.claude/bin/devkit-forge comment https://github.com/acme/app/pull/7 "summary"'
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("command", [GH_COMMENT, GH_API_INLINE, BB_CURL, FORGE_CLI])
+def test_duplicate_guard_covers_every_forge(tmp_path: Path, command: str) -> None:
+    first = run_and_record(command, tmp_path)
+    second = run_hook(command, tmp_path)
+
+    assert "deny" not in first.stdout
+    assert '"permissionDecision":"deny"' in second.stdout
+
+
+@pytest.mark.unit
+def test_cap_buckets_github_and_bitbucket_by_pr_number(tmp_path: Path) -> None:
+    write_guard_limit(tmp_path, 1)
+    run_and_record(GH_COMMENT, tmp_path)
+
+    other = run_hook('gh pr comment 8 --body "x"', tmp_path)
+    same = run_hook('gh pr comment 7 --body "y"', tmp_path)
+
+    assert "deny" not in other.stdout
+    assert "PR 7" in same.stdout
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "command",
+    [
+        "gh api --method DELETE repos/acme/app/pulls/comments/55",
+        "gh api -X DELETE repos/acme/app/issues/comments/56",
+        "curl -X DELETE https://api.bitbucket.org/2.0/repositories/team/svc/pullrequests/3/comments/9",
+    ],
+)
+def test_comment_deletion_is_blocked_on_every_forge(tmp_path: Path, command: str) -> None:
+    result = run_hook(command, tmp_path)
+    assert '"permissionDecision":"deny"' in result.stdout
+
+
+@pytest.mark.unit
+def test_reading_threads_is_not_a_post(tmp_path: Path) -> None:
+    command = ".claude/bin/devkit-forge threads https://bitbucket.org/team/svc/pull-requests/3"
+    run_and_record(command, tmp_path)
+    assert "deny" not in run_hook(command, tmp_path).stdout

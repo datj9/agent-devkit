@@ -84,7 +84,7 @@ Keep the title and MR description short and concise:
 
 Requirements:
 - Assignee set at creation — the MR author (the owner who clicks Merge)
-- At least 1 reviewer set at creation (enforced by the `validate-mr-create` hook); 2 assigned before merge
+- At least 1 reviewer set at creation (enforced by the `validate-pr-create` hook); 2 assigned before merge
 - At least 1 approval before merge
 - Owner clicks Merge (not reviewer)
 - Label: feat/fix/bugfix/test/chore/docs/devops/release

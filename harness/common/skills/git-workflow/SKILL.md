@@ -127,7 +127,7 @@ Generate:
 
 Follow `skills/_shared/forge-access.md` to authenticate.
 
-Resolve assignee + reviewers before creating — the `validate-mr-create` hook blocks MR
+Resolve assignee + reviewers before creating — the `validate-pr-create` hook blocks MR
 creation without both:
 1. Assignee = the MR author (the owner who clicks Merge). Default to the authenticated
    user: `--assignee @me` with glab, or the id from `GET /user` for the API path.
