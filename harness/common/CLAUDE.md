@@ -72,6 +72,7 @@ to the right skill.
 
 ### Standalone
 - /tdd                   — red-green-refactor TDD with tracer-bullet vertical slicing; behavior-over-implementation tests, deep modules, refactor only while GREEN
+- /book-pdf              — book-quality PDF from Markdown/HTML (cover, contents, running heads, footnotes) via WeasyPrint + a print stylesheet; renders pages to PNG for visual QA
 - /prototype             — throwaway prototype to answer a design question: terminal app for logic/state (backends) or toggleable UI variations (frontends)
 - /ui-design-director    — guided frontend design + implementation: plain-language style intake → design brief → implement with frontend guardrails (@ui/* wrappers, RTL-safe CSS, country-specific components)
 - /git-workflow          — guided branch → commit → MR creation

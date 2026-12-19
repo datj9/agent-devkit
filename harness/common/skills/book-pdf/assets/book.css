@@ -1,0 +1,182 @@
+/* ==========================================================================
+   book.css — book-quality print stylesheet for HTML → PDF (WeasyPrint)
+   Principles: one serif for reading, one sans for structure, a 4-step type
+   scale, generous margins, ~66 characters per line, one accent colour.
+   Change the variables below; leave the rest alone unless you must.
+   ========================================================================== */
+
+:root {
+  --serif: "Source Serif 4", "Source Serif Pro", "Crimson Text", "Lora",
+           "Noto Serif", "DejaVu Serif", Georgia, serif;
+  --sans:  "Inter", "Source Sans 3", "Source Sans Pro", "Noto Sans",
+           "DejaVu Sans", Helvetica, Arial, sans-serif;
+  --mono:  "JetBrains Mono", "Source Code Pro", "DejaVu Sans Mono", monospace;
+
+  --ink:     #1f2328;   /* body text: near-black, never pure #000 */
+  --ink-2:   #57606a;   /* secondary text: captions, running heads */
+  --rule:    #d8dee4;   /* hairlines */
+  --tint:    #f6f8fa;   /* code / table header background */
+  --accent:  #8a3b12;   /* ONE accent: headings numbers, links, rules */
+
+  --body-size: 10.5pt;
+  --leading:   1.5;
+}
+
+/* ---------- Page geometry ---------- */
+@page {
+  size: A4;                       /* or: Letter, A5, 6in 9in (trade book) */
+  margin: 25mm 24mm 27mm 24mm;
+  @top-center {
+    content: string(chapter);
+    font: 500 7.5pt var(--sans);
+    letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  @bottom-center {
+    content: counter(page);
+    font: 8.5pt var(--serif);
+    color: var(--ink-2);
+  }
+}
+@page :first { @top-center { content: none } @bottom-center { content: none } }
+@page cover  { margin: 0; @top-center { content: none } @bottom-center { content: none } }
+@page front  { @top-center { content: none } }
+@page chapter-start { @top-center { content: none } }
+
+/* ---------- Base text ---------- */
+html { font-family: var(--serif); font-size: var(--body-size);
+       line-height: var(--leading); color: var(--ink);
+       font-variant-numeric: oldstyle-nums proportional-nums;
+       font-kerning: normal; hyphens: auto; }
+body { margin: 0; }
+
+p { margin: 0 0 .7em; text-align: justify; orphans: 3; widows: 3; }
+/* Book convention: indent following paragraphs instead of spacing them.
+   Toggle by adding class="indent" to <body>. */
+body.indent p { margin: 0; }
+body.indent p + p { text-indent: 1.4em; }
+
+a { color: var(--accent); text-decoration: none; }
+strong { font-weight: 600; }
+em { font-style: italic; }
+small, .small { font-size: .85em; }
+
+/* ---------- Headings (sans for structure) ---------- */
+h1, h2, h3, h4 { font-family: var(--sans); color: var(--ink);
+                 font-variant-numeric: lining-nums; hyphens: manual;
+                 break-after: avoid; page-break-after: avoid;
+                 text-align: left; line-height: 1.25; }
+
+h1 { string-set: chapter content(); page: chapter-start;
+     break-before: page; font-size: 22pt; font-weight: 700;
+     letter-spacing: -.01em; margin: 18mm 0 10mm; }
+h1 .num, h1::before { color: var(--accent); }
+.chapter-label { display: block; font: 600 8pt var(--sans);
+                 letter-spacing: .14em; text-transform: uppercase;
+                 color: var(--accent); margin-bottom: 3mm; }
+
+h2 { font-size: 13.5pt; font-weight: 600; margin: 1.9em 0 .55em; }
+h3 { font-size: 11pt;   font-weight: 600; margin: 1.5em 0 .4em; }
+h4 { font-size: 9pt; font-weight: 600; letter-spacing: .06em;
+     text-transform: uppercase; color: var(--ink-2); margin: 1.3em 0 .3em; }
+h2 + p, h3 + p, h4 + p { text-indent: 0 !important; }
+
+.lead { font-size: 12.5pt; line-height: 1.45; color: var(--ink-2);
+        text-align: left; margin-bottom: 1.4em; }
+
+/* ---------- Lists ---------- */
+ul, ol { margin: 0 0 .8em; padding-left: 1.3em; }
+li { margin: .2em 0; text-align: left; }
+li::marker { color: var(--ink-2); }
+li > p { margin: 0; }
+
+/* ---------- Quotes & callouts ---------- */
+blockquote { margin: 1.1em 0; padding: 0 0 0 1.1em;
+             border-left: 2px solid var(--accent);
+             color: var(--ink-2); font-style: italic; }
+blockquote p { text-align: left; }
+
+.callout { break-inside: avoid; margin: 1.2em 0; padding: .8em 1em;
+           border: .6pt solid var(--rule); border-left: 3pt solid var(--accent);
+           border-radius: 2pt; background: #fbfaf8; font-size: .95em; }
+.callout > p:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font: 600 8pt var(--sans);
+           letter-spacing: .1em; text-transform: uppercase;
+           color: var(--accent); margin-bottom: .35em; }
+.callout.note    { --accent: #0b5cad; background: #f5f9fd; }
+.callout.tip     { --accent: #1a7f37; background: #f5fbf6; }
+.callout.warning { --accent: #9a6700; background: #fdfaf2; }
+.callout.danger  { --accent: #b42318; background: #fdf5f4; }
+.callout.note .callout-title, .callout.tip .callout-title,
+.callout.warning .callout-title, .callout.danger .callout-title { color: var(--accent); }
+.callout.note, .callout.tip, .callout.warning, .callout.danger { border-left-color: var(--accent); }
+
+/* ---------- Code ---------- */
+code { font-family: var(--mono); font-size: .86em;
+       background: var(--tint); padding: .08em .3em; border-radius: 2pt; }
+pre { font-family: var(--mono); font-size: 8.3pt; line-height: 1.5;
+      background: var(--tint); border: .6pt solid var(--rule);
+      border-radius: 3pt; padding: .8em 1em; margin: 1em 0;
+      white-space: pre-wrap; word-wrap: break-word; break-inside: avoid; }
+pre code { background: none; padding: 0; font-size: 1em; }
+
+/* ---------- Tables ---------- */
+table { width: 100%; border-collapse: collapse; margin: 1.2em 0;
+        font-family: var(--sans); font-size: 8.6pt; line-height: 1.4;
+        font-variant-numeric: lining-nums tabular-nums; break-inside: auto; }
+thead { display: table-header-group; }        /* repeat header on new page */
+tr { break-inside: avoid; }
+th { text-align: left; font-weight: 600; color: var(--ink);
+     border-bottom: 1pt solid var(--ink); padding: .45em .6em; }
+td { border-bottom: .5pt solid var(--rule); padding: .45em .6em;
+     vertical-align: top; }
+td.num, th.num { text-align: right; }
+caption, figcaption { caption-side: bottom; font: 8pt/1.4 var(--sans);
+     color: var(--ink-2); text-align: left; margin-top: .6em; }
+
+/* ---------- Figures ---------- */
+figure { margin: 1.4em 0; break-inside: avoid; }
+img, svg { max-width: 100%; height: auto; }
+
+hr { border: 0; text-align: center; margin: 1.8em 0; }
+hr::after { content: "* * *"; color: var(--ink-2); letter-spacing: .6em; }
+
+/* ---------- Footnotes (WeasyPrint native) ---------- */
+.footnote { float: footnote; font-size: 8pt; line-height: 1.4; text-align: left; }
+::footnote-call { content: counter(footnote); font-size: .7em;
+                  vertical-align: super; line-height: 0; color: var(--accent); }
+::footnote-marker { content: counter(footnote) ".  "; }
+/* No margin-top on @footnote: WeasyPrint then pushes notes to the next page. */
+@page { @footnote { border-top: .5pt solid var(--rule); padding-top: 2.5mm; } }
+
+/* ---------- Cover ---------- */
+.cover { page: cover; height: 297mm; box-sizing: border-box;
+         padding: 60mm 26mm 28mm; display: flex; flex-direction: column;
+         background: #faf8f4; border-top: 6mm solid var(--accent); }
+.cover .kicker { font: 600 8.5pt var(--sans); letter-spacing: .18em;
+                 text-transform: uppercase; color: var(--accent); }
+.cover h1.title { all: unset; display: block; font: 700 34pt/1.1 var(--sans);
+                  letter-spacing: -.02em; color: var(--ink); margin: 8mm 0 6mm; }
+.cover .subtitle { font: 400 14pt/1.4 var(--serif); color: var(--ink-2);
+                   max-width: 125mm; }
+.cover .meta { margin-top: auto; font: 9pt/1.6 var(--sans); color: var(--ink-2);
+               border-top: .6pt solid var(--rule); padding-top: 5mm; }
+.cover .meta strong { color: var(--ink); }
+
+/* ---------- Table of contents ---------- */
+.toc { page: front; break-before: page; }
+.toc h2 { font-size: 18pt; margin: 18mm 0 10mm; }
+.toc ol { list-style: none; padding: 0; margin: 0; }
+.toc li { margin: 0; font-family: var(--sans); }
+.toc li.l1 { font-weight: 600; font-size: 10pt; margin-top: .9em; }
+.toc li.l2 { font-size: 9pt; color: var(--ink-2); padding-left: 1.4em; margin-top: .3em; }
+.toc a { color: inherit; display: block; }
+.toc a::after { content: leader(dotted) " " target-counter(attr(href), page);
+                color: var(--ink-2); font-weight: 400;
+                font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---------- Utilities ---------- */
+.page-break { break-before: page; }
+.keep { break-inside: avoid; }
+.center { text-align: center; }
+.muted { color: var(--ink-2); }
