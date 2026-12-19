@@ -34,8 +34,8 @@
       "rule": "Infrastructure-as-code review. ISO 27001 A.9.4.1 (least privilege), A.10.1.1 (encryption).\n- No hardcoded credentials, connection strings, or account IDs — reference a secret manager.\n- No storage bucket, database, or queue exposed publicly (0.0.0.0/0, allUsers, public-read) without an explicit comment saying why.\n- Encryption at rest and in transit enabled on every data store.\n- IAM policies grant named actions, never `*` on both action and resource.\n- Deletion protection / retention set on anything holding customer or financial data."
     },
     {
-      "path": "**/{.gitlab-ci.yml,.gitlab-ci.yaml}",
-      "rule": "CI pipeline review.\n- No secrets inline — masked CI/CD variables only.\n- Jobs that can run on an MR from a fork do not receive protected variables.\n- Third-party actions/images are version-pinned.\n- The security and test gates cannot be skipped by an `allow_failure: true` added in this diff without a stated reason."
+      "path": "**/{.gitlab-ci.yml,.gitlab-ci.yaml,bitbucket-pipelines.yml,.github/workflows/*.yml,.github/workflows/*.yaml}",
+      "rule": "CI pipeline review.\n- No secrets inline - masked/secret CI variables only (GitHub Actions secrets, GitLab masked variables, Bitbucket secured variables).\n- Jobs that can run on a PR from a fork do not receive protected variables or secrets.\n- Third-party actions/images are version-pinned.\n- The security and test gates cannot be skipped by an `allow_failure: true` added in this diff without a stated reason."
     },
     {
       "path": "**/*.{sql,ddl}",
@@ -43,7 +43,7 @@
     },
     {
       "path": "**/*.{md,mdx}",
-      "rule": "Documentation review against .claude/rules/glossary.md.\n- Canonical terms only: MR (not PR / pull request), master (not main), qc / uat / training / prod (never 'staging' or 'production'), Beli, lowercase repo names (saturn, jupiter, regulus, alcor, phobos, ai-backoffice), engineer (not developer).\n- Ticket prefixes are exactly EP- / LT- / AI- / DO-. Any other prefix is invented — flag it.\n- Instructions are executable as written: commands runnable, paths real, no placeholder left unfilled.\nDo not rewrite quoted error messages, logs, or third-party text.\nReport findings here as `low` unless the drift would send a reader to the wrong branch, environment, or ticket."
+      "rule": "Documentation review against .claude/rules/glossary.md.\n- Canonical terms only: PR (\"MR\" only when quoting GitLab), forge, tracker, engineer (not developer); environment names, ticket prefixes and protected branches exactly as configured in .devkit/config.json.\n- When ticket_prefixes is configured, any other ticket prefix is invented - flag it.\n- Instructions are executable as written: commands runnable, paths real, no placeholder left unfilled.\nDo not rewrite quoted error messages, logs, or third-party text.\nReport findings here as `low` unless the drift would send a reader to the wrong branch, environment, or ticket."
     },
     {
       "path": "**/*",

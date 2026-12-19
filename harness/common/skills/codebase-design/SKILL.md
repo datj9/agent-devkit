@@ -18,7 +18,7 @@ Design **deep modules**: a lot of behaviour behind a small interface, placed at 
 
 Use these terms exactly — never substitute "component," "service," "API," or "boundary."
 
-**Module**: anything with an interface and an implementation. Scale-agnostic — a function, class, package, or tier-spanning slice (a saturn serverless handler, a jupiter component). _Avoid_: unit, component, service.
+**Module**: anything with an interface and an implementation. Scale-agnostic — a function, class, package, or tier-spanning slice (a node-api serverless handler, a web-app component). _Avoid_: unit, component, service.
 
 **Interface**: everything a caller must know to use the module correctly — type signature, invariants, ordering constraints, error modes, required config, performance characteristics. _Avoid_: API, signature (too narrow).
 
@@ -28,7 +28,7 @@ Use these terms exactly — never substitute "component," "service," "API," or "
 
 **Seam** _(Michael Feathers)_: where a module's interface lives — a place you can alter behaviour without editing there. Choosing the seam is its own design decision. _Avoid_: boundary (overloaded with DDD's bounded context).
 
-**Adapter**: a concrete thing satisfying an interface at a seam. Describes *role*, not substance. Cross-codebase calls (saturn -> bank partner, regulus -> phobos over MCP, ai-backoffice -> alcor over HTTP) are seams; two adapters (prod + in-memory test) make them real ones.
+**Adapter**: a concrete thing satisfying an interface at a seam. Describes *role*, not substance. Cross-codebase calls (node-api -> bank partner, django-api -> mcp-server over MCP, ai-backoffice -> agent-service over HTTP) are seams; two adapters (prod + in-memory test) make them real ones.
 
 **Leverage**: what callers get from depth — one implementation pays back across N call sites and M tests.
 
@@ -52,16 +52,16 @@ Ask: can I reduce the number of methods? simplify the parameters? hide more comp
 Accept dependencies, don't create them; return results, don't produce side effects; keep the surface small.
 
 ```typescript
-// saturn handler — testable: dependencies passed in, result returned
+// node-api handler — testable: dependencies passed in, result returned
 function processOrder(order: Order, paymentGateway: PaymentGateway): OrderResult { /* ... */ }
 ```
 
 ```python
-# regulus service — same shape: accept collaborators, return a value
+# django-api service — same shape: accept collaborators, return a value
 def process_order(order: Order, payment_gateway: PaymentGateway) -> OrderResult: ...
 ```
 
-For jupiter, prefer prop-driven components: pass effects in (handlers, fetchers) instead of reaching into singletons; RTL then exercises the component through user-visible interactions.
+For web-app, prefer prop-driven components: pass effects in (handlers, fetchers) instead of reaching into singletons; RTL then exercises the component through user-visible interactions.
 
 ## Relationships
 

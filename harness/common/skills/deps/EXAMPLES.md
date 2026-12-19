@@ -4,7 +4,7 @@ Worked runs of `/deps`. Workflow itself: `SKILL.md`.
 
 ## Single target, per-package
 
-`/deps DO-152` in saturn. Step 0: ticket present, tree clean, base = `develop`.
+`/deps DO-152` in node-api. Step 0: ticket present, tree clean, base = `develop`.
 Step 1 detects `yarn.lock` -> node/yarn Berry. Step 2 shows `axios 1.6.2 -> 1.7.9
 (minor)`, `lodash 4.17.20 -> 4.17.21 (patch, CVE-2021-23337 high, fixAvailable
 in-range)`, `jest 29 -> 30 (major)`. Step 3 proposes axios + lodash, holds jest.
@@ -20,7 +20,7 @@ Bare `/deps` in the same repo runs identically on branch `chore/deps`, committin
 
 ## Multi-target sync (develop + qc + uat)
 
-`/deps` in saturn, then "open MR to develop, qc, uat". develop is CVE-clean; qc
+`/deps` in node-api, then "open MR to develop, qc, uat". develop is CVE-clean; qc
 and uat both still resolve a vulnerable transitive pinned away on develop.
 
 - **develop** — scan finds 59 in-range bumps. Mode `per-package`: 55 KEPT (one

@@ -1,6 +1,6 @@
 ---
 name: team
-description: Manages the shared Team Members roster in Notion — register yourself, list teammates by role, look up who owns a project or who to assign a request to. Use when the user says "register me on the team", "who's on the team", "who is backend", "who owns saturn", "who should review this", "update my role", or another team-context skill needs a valid assignee.
+description: Manages the shared Team Members roster in Notion — register yourself, list teammates by role, look up who owns a project or who to assign a request to. Use when the user says "register me on the team", "who's on the team", "who is backend", "who owns node-api", "who should review this", "update my role", or another team-context skill needs a valid assignee.
 metadata:
   version: 1.0.0
   author: agent-devkit
@@ -59,8 +59,8 @@ Query Team Members (Status=`Active`), optional Role filter. Render:
 ```
 👥 Team (6 active)
   name            role                projects            last seen
-  dat.nguyen      backend             saturn, regulus     today
-  rina.s          frontend            jupiter             2d ago
+  dat.nguyen      backend             node-api, django-api     today
+  rina.s          frontend            web-app             2d ago
   budi.p          solution-architect  —                   5d ago
 ```
 

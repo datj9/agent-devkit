@@ -90,17 +90,17 @@ def _scope_globs(rule: Path) -> list[str]:
 
 
 @pytest.mark.unit
-def test_saturn_graphql_rule_does_not_match_jupiter_client_queries() -> None:
-    globs = _scope_globs(HARNESS / "typescript" / "rules" / "graphql-workflow.md")
-    assert globs, "graphql-workflow.md lost its paths: scope"
-    assert all(glob.startswith("src/") for glob in globs), f"jupiter has .gql under packages/, keep saturn-only globs: {globs}"
+def test_hasura_pack_rule_does_not_match_frontend_client_queries() -> None:
+    globs = _scope_globs(HARNESS / "packs" / "hasura" / "rules" / "hasura-graphql.md")
+    assert globs, "hasura-graphql.md lost its paths: scope"
+    assert all(glob.startswith("src/") for glob in globs), f"frontends keep .gql under packages/, keep backend-only globs: {globs}"
 
 
 @pytest.mark.unit
-def test_jupiter_test_location_matches_its_jest_test_match() -> None:
-    text = (HARNESS / "typescript" / "rules" / "testing.md").read_text()
-    location = text.split("## Test File Location", 1)[1].split("##", 1)[0]
-    assert "- jupiter: `test/" in location
+def test_react_antd_pack_pins_the_jest_test_location() -> None:
+    text = (HARNESS / "packs" / "react-antd" / "rules" / "react-antd.md").read_text()
+    location = text.split("## Tests", 1)[1].split("##", 1)[0]
+    assert "`test/<mirror of apps|packages path>" in location
 
 
 @pytest.mark.unit

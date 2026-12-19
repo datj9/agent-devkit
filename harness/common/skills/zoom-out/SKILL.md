@@ -1,6 +1,6 @@
 ---
 name: zoom-out
-description: Maps a codebase area at a higher level of abstraction — lists relevant modules, inbound callers, and outbound dependencies in glossary vocabulary so an engineer can build a mental model fast without deep-reading any single file. Use when user says "zoom out", "give me a map of X", "I don't know this code", "explain how X fits in", "where does X get called from", "what depends on this", or starts work in an unfamiliar area of saturn / jupiter / regulus / alcor / phobos / ai-backoffice.
+description: Maps a codebase area at a higher level of abstraction — lists relevant modules, inbound callers, and outbound dependencies in glossary vocabulary so an engineer can build a mental model fast without deep-reading any single file. Use when user says "zoom out", "give me a map of X", "I don't know this code", "explain how X fits in", "where does X get called from", "what depends on this", or starts work in an unfamiliar area of node-api / web-app / django-api / agent-service / mcp-server / ai-backoffice.
 metadata:
   version: 1.0.0
   author: agent-devkit
@@ -13,7 +13,7 @@ metadata:
 
 The user does not know this area of the code. Go up a layer of abstraction and produce a navigable map — not a deep read of any single file.
 
-Use glossary.md terms exactly: `MR` (not PR), codebase names lowercase (saturn, jupiter, regulus, alcor, phobos, ai-backoffice), environments (qc / uat / training / prod), ticket prefixes (EP- / LT- / AI- / DO-).
+Use glossary.md terms exactly: `MR` (not PR), codebase names lowercase (node-api, web-app, django-api, agent-service, mcp-server, ai-backoffice), environments (qc / uat / training / prod), ticket prefixes (EP- / LT- / AI- / DO-).
 
 ## Output shape
 
@@ -25,7 +25,7 @@ Describe the business capability in glossary vocabulary. Not "the FooHandler cla
 ### 2. Modules & files
 Bulleted list, ≤8 items. Each line: `path/to/file.ts` — one-clause summary of the module's responsibility.
 
-Skip generated code, fixtures, and tests unless the area is *primarily* test infrastructure. Mention but don't expand `index.base.tsx` / `index.sa.tsx` country variants — note their existence, not their internals.
+Skip generated code, fixtures, and tests unless the area is *primarily* test infrastructure. Mention but don't expand per-country / per-locale variant files — note their existence, not their internals.
 
 ### 3. Inbound callers (who uses this)
 Bulleted list of the call sites *outside* this area that depend on it. Use the Grep tool to enumerate. For each: `path/to/caller.ts` — what it calls and why.

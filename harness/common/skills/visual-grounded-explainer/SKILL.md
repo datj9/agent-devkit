@@ -16,7 +16,7 @@ visible, show where it lives in the real codebase, hand back an example they can
 mentally run.
 
 Use `.claude/rules/glossary.md` terms exactly: `MR` (not PR), codebase
-names lowercase (saturn, jupiter, regulus, alcor, phobos, ai-backoffice),
+names lowercase (node-api, web-app, django-api, agent-service, mcp-server, ai-backoffice),
 environments (qc / uat / training / prod), ticket prefixes (EP- / LT- / AI- / DO-).
 
 ## Workflow

@@ -33,7 +33,7 @@ Choose a balanced modern direction:
 - Glass only for layered surfaces such as nav, command bars, overlays, floating controls, or media captions.
 - Motion that feels responsive, mostly transform/opacity, with no attention-grabbing loops unless the surface is promotional.
 
-For jupiter specifically, default to **practical app-like** unless the surface is a marketing/landing page — most jupiter screens are product workflows where scan-friendliness beats expressiveness.
+For web-app specifically, default to **practical app-like** unless the surface is a marketing/landing page — most web-app screens are product workflows where scan-friendliness beats expressiveness.
 
 ## Convert Answers Into A Brief
 

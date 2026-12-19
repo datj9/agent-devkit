@@ -6,7 +6,7 @@ paths:
 
 # TypeScript Type Safety
 
-> Extends [common/rules/coding-style.md](../../common/rules/coding-style.md) for saturn (Node.js) and jupiter (React). See [common/rules/meaningful-names.md](../../common/rules/meaningful-names.md) for naming.
+> Extends [common/rules/coding-style.md](../../common/rules/coding-style.md) for TypeScript (Node.js and React). See [common/rules/meaningful-names.md](../../common/rules/meaningful-names.md) for naming.
 
 The point of TypeScript is the compiler catching mistakes you'd otherwise find at runtime. Every `any` is a hole in that net.
 

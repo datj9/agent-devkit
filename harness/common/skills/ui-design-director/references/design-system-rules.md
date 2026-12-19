@@ -23,7 +23,7 @@ For audiences born around 1990-2005, do not assume "young" means loud. Prefer cl
 - Cap long body text around 65-75 characters.
 - Create hierarchy through scale, weight, and spacing, not oversized headings alone.
 - Check labels and button text at mobile widths; text should fit without awkward clipping.
-- Check Arabic text rendering for Saudi surfaces — line height and font fallbacks behave differently from Latin scripts.
+- Check right-to-left script rendering (e.g. Arabic) on RTL surfaces — line height and font fallbacks behave differently from Latin scripts.
 
 ## Layout
 

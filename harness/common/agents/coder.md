@@ -35,9 +35,10 @@ STOP and request a spec amendment — do not guess and do not fill the gap with 
   [references/design-principles.md](../references/design-principles.md) and
   [references/paradigms.md](../references/paradigms.md)
 - Functions < 50 lines, files < 800 lines
-- Python: Ruff clean, get_settings() not os.getenv(), Pydantic for schemas
-- TypeScript: no `any`, UPPER_CASE enums, Yup for DTO validation
-- Django PII models: add `history = HistoricalRecords()`
+- Python: Ruff clean, settings through the project's accessor (not scattered os.getenv()), Pydantic for schemas
+- TypeScript: no `any`, UPPER_CASE enums, schema validation for DTOs
+- Models holding PII: keep an audit history (e.g. django-simple-history)
+- Apply any installed stack-pack rules under `.claude/rules/packs/`
 - Each commit: one logical change, conventional commit message
 - Run lint after each file edit (ruff check / npx eslint)
 

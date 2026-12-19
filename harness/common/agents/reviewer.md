@@ -36,18 +36,17 @@ All projects:
 - [ ] No premature abstraction, god class, or deep inheritance (see
   `.claude/references/design-principles.md`, `.claude/references/paradigms.md`)
 
-TypeScript (saturn/jupiter) — read `.claude/rules/typescript/type-safety.md`:
+TypeScript — read `.claude/rules/typescript/type-safety.md`:
 - [ ] No `any` types — explicit, generic constraint, or implicit. Flag `any[]`, `Record<string, any>`, `Map<string, any>`, function parameters/returns typed `any`. Prefer `unknown` + type guard, `<T>` generics, union types, discriminated unions, or `Record<string, unknown>`.
 - [ ] No `as any` casts. `as unknown as T` is acceptable only when narrowing is impossible upstream.
 - [ ] No `// @ts-ignore` — use `// @ts-expect-error` with a comment, or fix the type.
 - [ ] No `Function` as a type annotation — name the signature: `(arg: T) => U`.
 - [ ] Severity: MEDIUM by default; HIGH when the offender is in a public API (exported function, route handler, schema)
 - [ ] UPPER_CASE enum values
-- [ ] No direct antd imports in jupiter (use @ui/*)
-- [ ] RTL-safe CSS in jupiter (ms-X/me-X not ml-X/mr-X)
-- [ ] Yup ValidationError for DTO validation in saturn
+- [ ] External input validated with the repo's schema library at the boundary
+- [ ] Stack-pack rules installed under `.claude/rules/packs/` (if any) are applied to the files they scope
 
-Python (regulus/alcor/phobos/ai-backoffice) — read `.claude/rules/python/type-safety.md`:
+Python — read `.claude/rules/python/type-safety.md`:
 - [ ] No `Any` from typing — flag explicit annotations, return types, generic args (`list[Any]`, `dict[str, Any]`, `Callable[..., Any]`), and `**kwargs: Any`. Prefer `object` + narrowing, generics, `unknown`-equivalent (`object`), TypedDict, or Pydantic schema.
 - [ ] No bare `dict` / `list` / `tuple` (without parameters). Always specify element types: `dict[str, int]`, never `dict`.
 - [ ] No `# type: ignore` without an error code AND a written reason: `# type: ignore[no-untyped-call]  # reason`.
@@ -58,13 +57,10 @@ Python (regulus/alcor/phobos/ai-backoffice) — read `.claude/rules/python/type-
 - [ ] Pydantic v2 only — no v1 syntax (`@validator`, `Config` class, `parse_obj`, `dict()`).
 - [ ] Pydantic models at trust boundaries use `ConfigDict(strict=True, extra="forbid")`.
 - [ ] Discriminated unions use a literal `status`/`type` field + `match`/`assert_never`. No "one class with optional fields" for variant states.
-- [ ] Severity: MEDIUM by default; HIGH when offender is in a public API (DRF view, Pydantic schema, alcor agent type, phobos `en_*` tool, exported function).
-- [ ] get_settings() not os.getenv() directly
-- [ ] Pydantic schemas have no default=None on required fields (alcor)
-- [ ] Literal instead of Enum for string enums (alcor)
-- [ ] New agent types use @register_builder decorator (alcor)
-- [ ] MCP tool functions prefixed with en_ (phobos)
-- [ ] New Django models with PII have history = HistoricalRecords()
+- [ ] Severity: MEDIUM by default; HIGH when offender is in a public API (REST view, Pydantic schema, agent type, MCP tool, exported function).
+- [ ] Settings read through the project's settings accessor, not os.getenv() scattered through the code
+- [ ] Pydantic schemas have no default=None on required fields
+- [ ] Literal instead of Enum for small closed string sets
 
 ## Rules -- ISO 27001 Security
 

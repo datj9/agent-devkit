@@ -1,6 +1,6 @@
 #!/bin/bash
 # agent-devkit install script
-# Usage: ./install.sh <language...> [/path/to/project] [--project <name>] [--target claude|codex|deepseek|gemini|hermes] [--dry-run] [--beta]
+# Usage: ./install.sh <language...> [/path/to/project] [--project <name>] [--pack <name>]... [--target claude|codex|deepseek|gemini|hermes] [--dry-run] [--beta]
 #        ./install.sh --pet-only [/path/to/project]   (refresh the statusline pet only; default: current dir)
 #
 # Targets:
@@ -16,6 +16,11 @@
 #                     Values: any directory name under harness/projects/.
 #                     If omitted, auto-detected when the install dir's basename
 #                     matches a harness/projects/<name>/ directory. Flag wins.
+#
+# Stack packs (all targets):
+#   --pack <name>     adds harness/packs/<name>/ (stack-specific rules and review
+#                     rules, e.g. react-antd, hasura, django-drf). Repeatable.
+#                     Not installed by default; base language rules stay neutral.
 #
 # Statusline (Claude target):
 #   DEVKIT_STATUSLINE=global  keep your user-level ~/.claude/settings.json statusLine:
@@ -46,6 +51,7 @@ DRY_RUN=false
 INSTALL_BETA=0
 PET_ONLY=false
 PROJECT_SKILLS=""   # resolved harness/projects/<name> — via --project or auto-detect
+PACKS=()            # harness/packs/<name> stack packs, via --pack (repeatable)
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -55,6 +61,10 @@ while [ $# -gt 0 ]; do
       ;;
     --project)
       PROJECT_SKILLS="${2:-}"
+      shift 2
+      ;;
+    --pack)
+      PACKS+=("${2:-}")
       shift 2
       ;;
     --dry-run)
@@ -79,6 +89,8 @@ while [ $# -gt 0 ]; do
       echo "  --project <name>  Install project-specific skills from harness/projects/<name>/"
       echo "                    (any dir under harness/projects/). Auto-detected from"
       echo "                    the install dir's basename when omitted. Claude, Codex, and DeepSeek targets."
+      echo "  --pack <name>     Add an optional stack pack from harness/packs/<name>/ (repeatable)."
+      echo "                    Available: $(ls "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/harness/packs" 2>/dev/null | tr '\n' ' ')"
       echo "  --target <name>   Target tool (default: claude)"
       echo "  --dry-run         Preview what would be installed without writing"
       echo "  --beta            Also install skills marked status: beta"
@@ -161,6 +173,14 @@ if [ -n "$PROJECT_SKILLS" ] && [ ! -d "$SCRIPT_DIR/harness/projects/$PROJECT_SKI
   exit 1
 fi
 
+for pack in ${PACKS[@]+"${PACKS[@]}"}; do
+  if [ -z "$pack" ] || [ ! -d "$SCRIPT_DIR/harness/packs/$pack" ]; then
+    echo "Unknown --pack: ${pack:-<empty>} (no harness/packs/${pack}/ directory)"
+    echo "Available packs: $(ls "$SCRIPT_DIR/harness/packs" 2>/dev/null | tr '\n' ' ')"
+    exit 1
+  fi
+done
+
 LANG_LABEL=$(IFS='+'; echo "${LANGUAGES[*]}")
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
@@ -234,6 +254,19 @@ copy_skills() {
 
 # Persist the resolved project name into an installed devkit-plan.json. Hooks
 # read it at runtime to key per-project behaviour off the install.
+# Stack packs: copy harness/packs/<name>/rules/* to $1/packs/<name>/. The
+# whole packs/ dir is devkit-managed, so it is replaced on every install.
+copy_pack_rules() {
+  local rules_dir="$1" pack
+  run_or_preview "rm -rf $(basename "$(dirname "$rules_dir")")/rules/packs" "rm -rf \"$rules_dir/packs\""
+  for pack in ${PACKS[@]+"${PACKS[@]}"}; do
+    [ -d "$SCRIPT_DIR/harness/packs/$pack/rules" ] || continue
+    echo "-> $pack pack rules..."
+    run_or_preview "mkdir + cp harness/packs/$pack/rules/* -> rules/packs/$pack/" \
+      "mkdir -p \"$rules_dir/packs/$pack\" && cp \"$SCRIPT_DIR/harness/packs/$pack/rules/\"* \"$rules_dir/packs/$pack/\""
+  done
+}
+
 # Shared Python library (config loader + forge adapter) used by bin/, hooks/ and
 # skill scripts. Lands beside bin/ so `<harness>/hooks/../lib` resolves.
 copy_lib() {
@@ -297,6 +330,7 @@ remove_devkit_rules() {
   for lang in "${LANGUAGES[@]}"; do
     rm -rf "$rules_dir/$lang"
   done
+  rm -rf "$rules_dir/packs"
 }
 
 # Language rules link to common rules/references by their source-tree path
@@ -455,6 +489,23 @@ build_rules_bundle() {
       echo ""
       echo "<!-- $lang-specific: $bn -->"
       inline_rule "$f" "$install_dir/rules/$lang" "$bundle_dir"
+      echo ""
+    done
+  done
+
+  # Stack-pack rules: inline the always-on ones, index the path-scoped ones.
+  for pack in ${PACKS[@]+"${PACKS[@]}"}; do
+    for f in "$SCRIPT_DIR/harness/packs/$pack/rules/"*.md; do
+      [ -f "$f" ] || continue
+      bn="$(basename "$f")"
+      globs="$(rule_scope_globs "$f")"
+      if [ -n "$globs" ]; then
+        index_rows+=("| \`$install_dir/rules/packs/$pack/$bn\` | editing files matching $globs |")
+        continue
+      fi
+      echo ""
+      echo "<!-- $pack pack: $bn -->"
+      inline_rule "$f" "$install_dir/rules/packs/$pack" "$bundle_dir"
       echo ""
     done
   done
@@ -1033,6 +1084,7 @@ install_claude() {
         "mkdir -p \"$PROJECT/.claude/rules/$lang\" && cp \"$SCRIPT_DIR/harness/$lang/rules/\"* \"$PROJECT/.claude/rules/$lang/\""
     fi
   done
+  copy_pack_rules "$PROJECT/.claude/rules"
   rewrite_language_rule_links "$PROJECT/.claude/rules"
 
   echo "-> CLAUDE.md and settings.json..."
@@ -1207,6 +1259,7 @@ install_codex() {
         "mkdir -p \"$dest/rules/$lang\" && cp \"$SCRIPT_DIR/harness/$lang/rules/\"* \"$dest/rules/$lang/\""
     fi
   done
+  copy_pack_rules "$dest/rules"
   rewrite_language_rule_links "$dest/rules"
 
   echo "-> Skills..."
@@ -1339,6 +1392,7 @@ install_deepseek() {
         "mkdir -p \"$dest/rules/$lang\" && cp \"$SCRIPT_DIR/harness/$lang/rules/\"* \"$dest/rules/$lang/\""
     fi
   done
+  copy_pack_rules "$dest/rules"
   rewrite_language_rule_links "$dest/rules"
 
   echo "-> Skills..."
@@ -1469,6 +1523,7 @@ install_gemini() {
         "mkdir -p \"$dest/rules/$lang\" && cp \"$SCRIPT_DIR/harness/$lang/rules/\"* \"$dest/rules/$lang/\""
     fi
   done
+  copy_pack_rules "$dest/rules"
   rewrite_language_rule_links "$dest/rules"
   run_or_preview "cp harness/common/references/* -> .gemini/references/" \
     "cp \"$SCRIPT_DIR/harness/common/references/\"* \"$dest/references/\""
@@ -1526,6 +1581,7 @@ install_hermes() {
         "mkdir -p \"$dest/rules/$lang\" && cp \"$SCRIPT_DIR/harness/$lang/rules/\"* \"$dest/rules/$lang/\""
     fi
   done
+  copy_pack_rules "$dest/rules"
   rewrite_language_rule_links "$dest/rules"
 
   echo "-> On-demand references (indexed from AGENTS.md)..."
@@ -1686,7 +1742,12 @@ install_review_rule_pack() {
   # Language packs first, common last: rules are first-match-wins in declaration
   # order, so specific globs must precede the broad fallbacks.
   local packs=()
-  local lang
+  local lang pack
+  # Stack packs before language packs: they are the most specific layer.
+  for pack in ${PACKS[@]+"${PACKS[@]}"}; do
+    [ -f "$SCRIPT_DIR/harness/packs/$pack/opencodereview/rule.json" ] \
+      && packs+=("$SCRIPT_DIR/harness/packs/$pack/opencodereview/rule.json")
+  done
   for lang in "${LANGUAGES[@]}"; do
     [ -f "$SCRIPT_DIR/harness/$lang/opencodereview/rule.json" ] \
       && packs+=("$SCRIPT_DIR/harness/$lang/opencodereview/rule.json")
@@ -1702,7 +1763,7 @@ install_review_rule_pack() {
   mkdir -p "$dest"
 
   if command -v jq >/dev/null 2>&1; then
-    jq -s --arg note "GENERATED by agent-devkit install.sh — do not hand-edit. Edit harness/*/opencodereview/rule.json in the devkit and reinstall. Commit this file: the review standard only holds if every engineer and CI resolve the same rules." \
+    jq -s --arg note "GENERATED by agent-devkit install.sh — do not hand-edit. Edit harness/*/opencodereview/rule.json (or harness/packs/*/opencodereview/rule.json) in the devkit and reinstall. Commit this file: the review standard only holds if every engineer and CI resolve the same rules." \
       '{ _comment: $note,
          include: (map(.include // []) | add | unique),
          exclude: (map(.exclude // []) | add | unique),

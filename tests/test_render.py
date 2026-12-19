@@ -69,9 +69,9 @@ def test_render_report_pushes_synthetic_buckets_to_bottom():
         {"repo": "web", "5h": 0, "7d": 1_000_000, "30d": 1_000_000, "all": 1_000_000, "sessions": 1},
     ]
     output = render.render_report(rows)
-    saturn_pos = output.index("web")
+    web_pos = output.index("web")
     other_pos = output.index("(other)")
-    assert saturn_pos < other_pos
+    assert web_pos < other_pos
 
 
 @pytest.mark.unit

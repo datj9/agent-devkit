@@ -64,7 +64,7 @@ Ask targeted questions to fill all required sections. Do not proceed to writing 
 4. What does success look like? How do we measure it? (for Success Metric)
 5. Which platforms are affected? (API Product / AI Agent / Consumer Platform / CRM / Embedded Service / LOSv2 / Website)
 6. What is the complexity? (High / Medium / Low)
-7. What strategic goal does this serve? (RISA-NXT / OJK / Saudi Project / Australia Project / none)
+7. What strategic goal does this serve? (one of the workspace's configured strategic goals, or none)
 8. Is there a Figma link? (for Figma Link at top)
 9. Are there related documents? (for Related Documents Link)
 
@@ -110,7 +110,7 @@ Create the Epic in Notion using `notion-create-pages` in the Product Backlog dat
 | `Status` | `Requirement in Progress` |
 | `Platform` | Multi-select from: API Product, AI Agent, Consumer Platform, CRM, Embedded Service, LOSv2 - Phase 1, Website |
 | `Complexity` | High / Medium / Low |
-| `Strategic Goal` | Multi-select from: RISA-NXT, OJK, Saudi Project, Australia Project |
+| `Strategic Goal` | Multi-select from the workspace's configured options |
 | `Product PIC` | PM person |
 | `Feature Reviewer` | Reviewer person |
 | `Release Estimation` | Target date |

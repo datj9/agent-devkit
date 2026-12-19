@@ -1218,9 +1218,9 @@ def test_render_report_pushes_synthetic_buckets_to_bottom():
         {"repo": "web", "5h": 0, "7d": 1_000_000, "30d": 1_000_000, "all": 1_000_000, "sessions": 1},
     ]
     output = render.render_report(rows)
-    saturn_pos = output.index("web")
+    web_pos = output.index("web")
     other_pos = output.index("(other)")
-    assert saturn_pos < other_pos
+    assert web_pos < other_pos
 
 
 @pytest.mark.unit
@@ -1450,10 +1450,10 @@ def test_parent_registration_attributes_correctly(registry, transcripts, tmp_pat
     assert rc == 0, err
     assert "web" in out
     assert "mobile" in out
-    saturn_pos = out.index("web")
-    jupiter_pos = out.index("mobile")
+    web_pos = out.index("web")
+    mobile_pos = out.index("mobile")
     # web has more 7d tokens, sorts first
-    assert saturn_pos < jupiter_pos
+    assert web_pos < mobile_pos
 
 
 @pytest.mark.integration

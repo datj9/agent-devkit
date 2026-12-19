@@ -21,8 +21,7 @@ Write tests for the code changes in this workflow. Cover happy path, error cases
 - TypeScript: Jest with React Testing Library for components
 - Test file location:
   - Python: `tests/<mirror-src>/test_<name>.py`
-  - TypeScript saturn: `tests/unitTest/<mirror-src>/<name>.test.ts`
-  - TypeScript jupiter: `test/<mirror of apps|packages path>/<name>.test.tsx` (jest only runs `test/**`)
+  - TypeScript: wherever the runner's `testMatch` / `include` finds it (check the config first; a test outside it never runs). Stack packs under `.claude/rules/packs/` may pin a location.
 - Naming: `test_<action>_<condition>_<expected_result>`
 - Cover minimum: happy path, one error case, one edge case per function
 - Tests must be independent -- no shared mutable state

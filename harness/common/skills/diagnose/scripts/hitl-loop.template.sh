@@ -27,7 +27,7 @@ capture() {
 
 # --- edit below ---------------------------------------------------------
 
-step "Open jupiter at http://localhost:3000 and sign in as the test user."
+step "Open web-app at http://localhost:3000 and sign in as the test user."
 
 capture ERRORED "Click the action that triggers the bug. Did it fail? (y/n)"
 

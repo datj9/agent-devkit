@@ -1,6 +1,8 @@
 # TypeScript Coding Style
 
-> Extends common/rules/coding-style.md for saturn (Node.js) and jupiter (React).
+> Extends common/rules/coding-style.md for TypeScript (Node.js and React).
+> Stack-specific conventions (Ant Design wrappers, Serverless + Yup, Hasura) live in
+> optional packs: `./install.sh typescript --pack <name>`.
 
 ## Type Safety
 
@@ -11,22 +13,17 @@
 - UPPER_CASE enum values: `enum Status { PENDING = 'PENDING' }`
 - Prefer `interface` for object shapes; `type` for unions and aliases.
 
-## Imports (jupiter only)
-- NEVER import from `antd` directly — use `@ui/*` wrappers only.
-- RTL-safe CSS: use `ms-X`/`me-X` instead of `ml-X`/`mr-X`.
-- RTL-safe CSS: use `ps-X`/`pe-X` instead of `pl-X`/`pr-X`.
+## Imports
+- Import UI components from the project's own component layer when it has one,
+  rather than reaching past it into the underlying library.
 
-## Country-Specific Component Pattern (jupiter)
-- `index.tsx` — entry point
-- `index.base.tsx` — shared base
-- `index.sa.tsx` — Saudi Arabia override
+## Validation
+- Validate external input (DTOs, API responses, env) with the schema library the
+  repo already uses (Zod, Yup, ...) at the boundary; derive types from the schema.
 
-## saturn (Node.js)
-- Serverless handlers in `serverless/`
-- Unit tests in `tests/unitTest/` mirroring src
-- Use Yup ValidationError for DTO validation
-- Reuse the repo's shared helper module (e.g. `@utils/helper`) before inlining: `Helper.convertEnumValueToArray<T>(ENUM)` for enum or `as const` object values, not `Object.values(ENUM)`
+## Reuse
+- Reuse the repo's shared helpers before inlining a utility.
 
 ## Linting
 - ESLint with `--max-warnings 0`
-- After GraphQL schema changes: run `npm run codegen` in jupiter
+- After GraphQL schema changes, run the project's codegen and commit the result.

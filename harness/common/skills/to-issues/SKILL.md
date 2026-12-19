@@ -15,7 +15,7 @@ metadata:
 
 Decompose a plan, PRD, or design into vertical-slice tickets that engineers can grab independently. Each ticket cuts through ALL layers — schema, API, UI, tests — not horizontally across one layer.
 
-Use glossary.md for ticket prefixes (EP- / LT- / AI- / DO-) and codebase names (saturn / jupiter / regulus / alcor / phobos / ai-backoffice).
+Use glossary.md for ticket prefixes (EP- / LT- / AI- / DO-) and codebase names (node-api / web-app / django-api / agent-service / mcp-server / ai-backoffice).
 
 ## Process
 
@@ -33,10 +33,10 @@ If the user passes nothing, ask which of the three they have. Don't guess.
 
 Identify every layer the work touches. Use Grep / Read to confirm the layer inventory:
 
-- DB schema — regulus migrations, ai-backoffice tables
-- API surface — DRF views, saturn handlers, phobos `en_*` tools, GraphQL schema
-- Client — jupiter components, `@ui/*` wrappers, country variants (`index.sa.tsx`)
-- Tests — Jest (saturn `tests/unitTest/`, jupiter `test/`), pytest alongside module, Testmo cases (linked separately)
+- DB schema — migrations, tables
+- API surface — REST views / handlers, MCP tools, GraphQL schema
+- Client — components, the project's UI component layer, per-locale variants
+- Tests — unit/integration tests where the runner finds them, test-management cases if a tool is configured
 
 ### 3. Draft vertical slices
 
@@ -53,7 +53,7 @@ Each slice = one ticket. Rules:
 Present the proposed breakdown as a numbered list. For each slice show:
 
 - **Proposed title**: `[<LT|AI|DO>] <short summary>` — engineer assigns the real number when filing
-- **Codebase(s)**: saturn / jupiter / regulus / etc.
+- **Codebase(s)**: node-api / web-app / django-api / etc.
 - **Type**: HITL / AFK + one-line reason
 - **Blocked by**: which slice numbers in this list (or "none")
 - **User stories covered**: which ACs from the source PRD this addresses

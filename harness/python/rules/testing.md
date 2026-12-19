@@ -1,9 +1,9 @@
 # Python Testing
 
-> Extends common/rules/testing.md for regulus, alcor, and phobos.
+> Extends common/rules/testing.md for Python.
 
 ## Framework
-- pytest, pytest-django, pytest-cov
+- pytest, pytest-cov (plus the framework plugin the repo uses, e.g. pytest-django)
 
 ## Test Markers (required on every test)
 - `@pytest.mark.unit` — no database or network I/O
@@ -22,26 +22,16 @@ def test_calculate_interest_returns_correct_value():
 
 
 @pytest.mark.integration
-@pytest.mark.django_db
 def test_loan_endpoint_returns_401_for_unauthenticated(api_client):
     response = api_client.get('/api/v1/loans/')
     assert response.status_code == 401
 
 
 @pytest.mark.integration
-@pytest.mark.django_db
 def test_loan_endpoint_returns_200_for_authenticated(api_client, user):
     api_client.force_authenticate(user=user)
     response = api_client.get('/api/v1/loans/')
     assert response.status_code == 200
-```
-
-## Fixture Order (regulus)
-```python
-@pytest.fixture
-def full_fixture_set(db):
-    for fixture in ['ai_models', 'mcp_servers', 'skills', 'tools', 'agents', 'resources']:
-        call_command('loaddata', fixture)
 ```
 
 ## Coverage

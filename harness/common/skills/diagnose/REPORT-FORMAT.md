@@ -9,7 +9,7 @@ Written to `.devkit/diagnose.md` at the end of Phase 6 (or earlier if abandoning
 
 **Ticket:** EP-<n> / LT-<n> / AI-<n> / DO-<n> / PILLAR-<n> / IS-<n>  (or "ad-hoc" if no ticket yet)
 **Date:** YYYY-MM-DD
-**Codebase:** saturn / jupiter / regulus / alcor / phobos / ai-backoffice
+**Codebase:** node-api / web-app / django-api / agent-service / mcp-server / ai-backoffice
 **Environment reproduced:** local / qc / uat / training / prod
 **Severity:** CRITICAL / HIGH / MEDIUM / LOW
 

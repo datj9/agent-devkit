@@ -38,7 +38,7 @@ Finish an in-progress merge or rebase by intent, never by shortcut.
 - **Lockfiles** (`yarn.lock`, `uv.lock`, `poetry.lock`) — never hand-merge.
   Take one side, then regenerate with the package manager
   (`yarn install`, `uv lock`, `poetry lock`).
-- **Generated files** (`src/generatedTypes/*` in saturn) — regenerate with
+- **Generated files** (`src/generatedTypes/*` in node-api) — regenerate with
   `yarn codegen` rather than resolving the diff by hand.
 
 ## Never

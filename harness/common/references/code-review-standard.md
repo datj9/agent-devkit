@@ -70,8 +70,8 @@ Severity answers "does this block the merge", nothing else.
 | `low` | Style nits and optional suggestions. | Author's discretion |
 
 **Escalation rule.** A `medium` finding becomes `high` when it sits in a public
-API — a DRF view, a GraphQL schema or resolver, a phobos `en_*` tool, an
-exported function, or a Yup/Pydantic model at a trust boundary. Wrong contracts
+API — a REST view, a GraphQL schema or resolver, an MCP tool, an
+exported function, or a schema model (Zod/Yup/Pydantic) at a trust boundary. Wrong contracts
 there break callers who never see this MR.
 
 ## Category

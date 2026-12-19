@@ -2,13 +2,13 @@
 
 A tiny interactive terminal app that lets the user drive a state model by hand. Use this when the question is about **business logic, state transitions, or data shape** — the kind of thing that looks reasonable on paper but only feels wrong once you push it through real cases.
 
-Fits saturn handlers, regulus / phobos services, ai-backoffice flows, and alcor logic. For jupiter UI exploration use [UI.md](UI.md) instead.
+Fits node-api handlers, django-api / mcp-server services, ai-backoffice flows, and agent-service logic. For web-app UI exploration use [UI.md](UI.md) instead.
 
 ## When this is the right shape
 
 - "I'm not sure if this state machine handles the edge case where X then Y."
 - "Does this DTO shape actually let me represent a takeover-with-topup application that's missing a bank code?"
-- "I want to feel out what the saturn endpoint should look like before writing it."
+- "I want to feel out what the node-api endpoint should look like before writing it."
 - Anything where the user wants to **press buttons and watch state change**.
 
 If the question is "what should this look like" — wrong branch. Use [UI.md](UI.md).
@@ -23,8 +23,8 @@ Before writing code, write down the state model and the question being prototype
 
 Use whatever the host codebase uses:
 
-- **saturn / jupiter** → TypeScript via `npm` / `npx tsx <path>`
-- **regulus / phobos / ai-backoffice / alcor** → Python via `python <path>` or `pytest`
+- **node-api / web-app** → TypeScript via `npm` / `npx tsx <path>`
+- **django-api / mcp-server / ai-backoffice / agent-service** → Python via `python <path>` or `pytest`
 
 Match existing conventions for tooling — don't add a new package manager or runtime just for the prototype.
 
@@ -63,7 +63,7 @@ The whole frame fits on one screen.
 
 ### 5. One command to run
 
-Add a script to the codebase's existing task runner — `package.json` scripts for saturn / jupiter, `pyproject.toml` / `Makefile` / `justfile` for Python repos. The user runs `npm run prototype:<name>` or `python -m prototype.<name>` — never need to remember a path. If the host repo has no task runner, put the command at the top of the prototype's `NOTES.md`.
+Add a script to the codebase's existing task runner — `package.json` scripts for node-api / web-app, `pyproject.toml` / `Makefile` / `justfile` for Python repos. The user runs `npm run prototype:<name>` or `python -m prototype.<name>` — never need to remember a path. If the host repo has no task runner, put the command at the top of the prototype's `NOTES.md`.
 
 ### 6. Hand it over
 

@@ -1,0 +1,9 @@
+{
+  "_comment": "react-antd stack pack. Prepended before the language packs by install.sh --pack react-antd (first-match-wins), so it repeats the neutral React checks.",
+  "rules": [
+    {
+      "path": "**/*.{tsx,jsx}",
+      "rule": "React + Ant Design component review - see .claude/rules/packs/react-antd/react-antd.md.\n- NEVER import from `antd` directly - only `@ui/*` wrappers. Flag any direct antd import as `high`.\n- RTL-safe spacing only: `ms-*`/`me-*` instead of `ml-*`/`mr-*`, `ps-*`/`pe-*` instead of `pl-*`/`pr-*`. Flag every LTR-only utility class.\n- Country-specific components follow index.tsx / index.base.tsx / index.<country>.tsx - a country-only branch inlined with a conditional belongs in the override file.\n- XSS: no `dangerouslySetInnerHTML` without DOMPurify; no URL built from user input without validation.\n- No `any`, no `as any`, no `@ts-ignore`.\n- Hooks obey the rules of hooks; effects declare complete dependency arrays and clean up subscriptions.\n- Tests use React Testing Library, never Enzyme, and live under test/ (a co-located test never runs)."
+    }
+  ]
+}

@@ -31,7 +31,7 @@ Run ISO 27001 compliance checks and dependency vulnerability scan on code change
 
 ### A.12.4 Audit Trail
 - [ ] Data modifications logged: timestamp, user ID, action, resource ID
-- [ ] Django PII models have HistoricalRecords()
+- [ ] Models holding PII keep an audit history (e.g. django-simple-history)
 - [ ] Auth events logged with IP
 
 ### A.14.2 Secure Development

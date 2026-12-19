@@ -31,12 +31,12 @@ own wedges on top of the generic design-tree method.
 Walk these axes in order — each one is a wedge that flushes out a different class of ambiguity:
 
 1. **Glossary drift.** Does the user use any term in a way that conflicts with glossary.md? ("You said 'PR' — we use MR. Confirm?", "You said 'staging' — we have qc / uat / training / prod, no staging. Which one?", "You said 'auth' — authentication or authorization? They differ in this conversation.")
-2. **Scope of the slice.** Where does the work end? One MR, or three? Which codebase(s) — saturn, jupiter, regulus, alcor, phobos, ai-backoffice? Touching cross-codebase contracts (REST / MCP / GraphQL)?
+2. **Scope of the slice.** Where does the work end? One MR, or three? Which codebase(s) — node-api, web-app, django-api, agent-service, mcp-server, ai-backoffice? Touching cross-codebase contracts (REST / MCP / GraphQL)?
 3. **User stories & acceptance criteria.** For each user-visible behaviour, what is the testable acceptance criterion? Push until each AC could be turned into a Jest / pytest / Testmo case without further interpretation.
 4. **Edge cases & failure modes.** What happens when input is missing, malformed, or the downstream service is down? Which failures retry, which surface to the user, which page on-call?
 5. **Auth & PII.** Who can call this? What PII flows through it? Which ISO 27001 control covers it (A.9 access, A.10 crypto, A.12.4 logging, A.14.2 secure dev)? Will `/audit` need to run before merge?
-6. **Backwards compatibility.** Does this change a public API contract (DRF serializer, GraphQL schema, MCP `en_*` tool signature, Pydantic model at a trust boundary)? If yes, what is the migration story for existing callers?
-7. **Country variants (jupiter only).** If touching `index.tsx` / `index.base.tsx` / `index.sa.tsx`, does this need a Saudi Arabia override? RTL-safe CSS (`ms-X` / `me-X` not `ml-X` / `mr-X`)?
+6. **Backwards compatibility.** Does this change a public API contract (REST serializer, GraphQL schema, MCP tool signature, Pydantic model at a trust boundary)? If yes, what is the migration story for existing callers?
+7. **Country variants (web-app only).** If touching `index.tsx` / `index.base.tsx` / `index.sa.tsx`, does this need a Saudi Arabia override? RTL-safe CSS (`ms-X` / `me-X` not `ml-X` / `mr-X`)?
 8. **Rollout & feature flag.** Does this ship behind a flag? Who flips it? What is the rollback path if `qc` looks bad?
 9. **Done definition.** What artifact proves it shipped? Merged MR, deployed to qc, signed-off by QA in Testmo, demoed to product?
 

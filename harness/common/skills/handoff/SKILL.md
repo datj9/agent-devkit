@@ -44,7 +44,7 @@ skills) to that.
 
 ## Output
 
-Print the path you wrote to, e.g. `Handoff written to /tmp/handoff-saturn-20260924-1530.md`.
+Print the path you wrote to, e.g. `Handoff written to /tmp/handoff-node-api-20260924-1530.md`.
 
 ## Out of scope
 

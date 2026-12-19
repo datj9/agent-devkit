@@ -39,7 +39,7 @@ Resolve the temp dir from `$TMPDIR`, falling back to `/tmp` (or `%TEMP%` on Wind
 
 ## Header
 
-Repo name (use the glossary codebase name — `saturn`, `jupiter`, etc.), date, and a compact legend: solid box = module, dashed line = seam, red arrow = leakage, thick dark box = deep module. No introduction paragraph — straight into the candidates.
+Repo name (use the glossary codebase name — `node-api`, `web-app`, etc.), date, and a compact legend: solid box = module, dashed line = seam, red arrow = leakage, thick dark box = deep module. No introduction paragraph — straight into the candidates.
 
 ## Candidate card
 

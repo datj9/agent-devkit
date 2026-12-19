@@ -1,0 +1,9 @@
+{
+  "_comment": "python-ai stack pack. Prepended before the language packs by install.sh --pack python-ai (first-match-wins).",
+  "rules": [
+    {
+      "path": "**/{server,tools}{.py,/**/*.py}",
+      "rule": "MCP tool review - see .claude/rules/packs/python-ai/python-ai.md.\n- Tool functions carry the server's agreed prefix (e.g. `en_`) and are registered with `@mcp.tool()`.\n- Two-layer auth present on every tool: JWT validation plus middleware. A tool exposed without both is `critical`.\n- Tool inputs validated with Pydantic before execution - never trust the model's arguments.\n- Request bodies are not logged in full; PII fields redacted.\n- All outbound HTTP uses HTTPS.\n- Because these are a public API surface, escalate every convention finding here from medium to high."
+    }
+  ]
+}

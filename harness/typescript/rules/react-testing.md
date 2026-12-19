@@ -9,7 +9,7 @@ paths:
 
 # React Testing Guidelines
 
-> Extends [testing.md](./testing.md) for jupiter (React).
+> Extends [testing.md](./testing.md) for React.
 
 ## 1. Component Testing with React Testing Library (RTL)
 - Always render components wrapped in necessary providers (e.g., ThemeProvider, AuthProvider) using a custom `render` utility.
@@ -25,4 +25,4 @@ paths:
 - Example: "When the user clicks the 'Apply' button, a loading spinner should appear, and then the success message should be displayed."
 
 ## 4. Visual Regression
-- If the project already uses Storybook, add a story for new component variants; layer Chromatic on top for visual regression. Don't adopt either tool solely for one component — jupiter's default is Jest + RTL.
+- If the project already uses Storybook, add a story for new component variants; layer Chromatic on top for visual regression. Don't adopt either tool solely for one component — the default is Jest + RTL.

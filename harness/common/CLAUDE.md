@@ -73,7 +73,7 @@ to the right skill.
 ### Standalone
 - /tdd                   — red-green-refactor TDD with tracer-bullet vertical slicing; behavior-over-implementation tests, deep modules, refactor only while GREEN
 - /prototype             — throwaway prototype to answer a design question: terminal app for logic/state (backends) or toggleable UI variations (frontends)
-- /ui-design-director    — guided frontend design + implementation: plain-language style intake → design brief → implement with frontend guardrails (@ui/* wrappers, RTL-safe CSS, country-specific components)
+- /ui-design-director    — guided frontend design + implementation: plain-language style intake → design brief → implement with frontend guardrails (the project's component layer, accessibility, existing design tokens)
 - /git-workflow          — guided branch → commit → MR creation
 - /deps                  — audit + upgrade dependencies (npm/yarn + uv/poetry/pip): scan outdated + CVEs, upgrade minor/patch only, verify with the repo's own tests, hold majors; ticket optional (ticketless runs use `chore/deps`)
 - /ci-variables          — add / update / delete a GitLab CI variable or a DEPLOY_CONFIG entry across env scopes of any project; backup → reviewed plan → apply → verify, with restore
@@ -123,7 +123,7 @@ These run automatically — never bypass them:
 - On session start: team inbox nudge (reads cache from last /inbox run — never calls Notion)
 - On session start: gap-check nudge when interval/commit/churn thresholds exceeded since last /gap-check (config: devkit-plan.json → gap_check)
 - On session start: worktree harness check — reports git worktrees that have no `.claude/`, where every hook and the devkit statusline are silently inactive (config: devkit-plan.json → worktree_check)
-- On `git worktree add` (git `post-checkout` hook, installed by install.sh): copies the harness into the new worktree automatically. When another tool already generated that hook (pre-commit), install.sh chains `devkit-post-checkout` in at the top of it. Skipped only when the hooks directory is git-tracked (husky's `.husky/` — saturn, jupiter); there, create worktrees with `.claude/bin/devkit-worktree.sh add <path> -b <branch>` and repair existing ones with `devkit-worktree.sh sync <path>` (details: `.claude/references/worktree.md`)
+- On `git worktree add` (git `post-checkout` hook, installed by install.sh): copies the harness into the new worktree automatically. When another tool already generated that hook (pre-commit), install.sh chains `devkit-post-checkout` in at the top of it. Skipped only when the hooks directory is git-tracked (husky's `.husky/`); there, create worktrees with `.claude/bin/devkit-worktree.sh add <path> -b <branch>` and repair existing ones with `devkit-worktree.sh sync <path>` (details: `.claude/references/worktree.md`)
 
 ## Adding New Rules
 

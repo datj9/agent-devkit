@@ -96,10 +96,10 @@ def test_parent_registration_attributes_correctly(registry, transcripts, tmp_pat
     assert rc == 0, err
     assert "web" in out
     assert "mobile" in out
-    saturn_pos = out.index("web")
-    jupiter_pos = out.index("mobile")
+    web_pos = out.index("web")
+    mobile_pos = out.index("mobile")
     # web has more 7d tokens, sorts first
-    assert saturn_pos < jupiter_pos
+    assert web_pos < mobile_pos
 
 
 @pytest.mark.integration

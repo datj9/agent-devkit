@@ -122,7 +122,7 @@ These short, always-on rules ship to every target:
 | `dangerous-actions.md` | Blocked operations: `sudo`, `rm -rf`, force push, credential file edits |
 | `codegraph.md` | CodeGraph-first tool selection for structural code questions (when a `.codegraph/` index exists) |
 
-Language-specific rules extend these with framework-specific patterns (TypeScript: type safety, GraphQL workflow; Python: type hints, Pydantic). Most carry `paths:` frontmatter, so Claude Code loads each one only when the task reads or writes a matching file; `testing.md` stays always-on because where a new test file goes must be known before it is written (e.g. `typescript/graphql-workflow.md` only for GraphQL schema files). [evals/rule-loading](evals/rule-loading/README.md) pins this behaviour; [evals/](evals/README.md) also holds skill-routing evals — re-run both after a Claude Code upgrade.
+Language-specific rules extend these with stack-neutral patterns (TypeScript: type safety, React testing; Python: type hints, Pydantic). Most carry `paths:` frontmatter, so Claude Code loads each one only when the task reads or writes a matching file; `testing.md` stays always-on because where a new test file goes must be known before it is written (e.g. `typescript/react-testing.md` only for test files). [evals/rule-loading](evals/rule-loading/README.md) pins this behaviour; [evals/](evals/README.md) also holds skill-routing evals — re-run both after a Claude Code upgrade.
 
 ### On-demand references
 
@@ -140,6 +140,25 @@ Longer, task-specific standards live in `harness/common/references/` (installed 
 | `worktree.md` | Worktree harness hygiene (husky repos, `devkit-worktree.sh`) |
 
 Gemini and Hermes have no skills, so their instruction file gets the always-on rules in full plus a **rule index** for the rest: a trigger table (file globs / task keywords → file path) that tells the agent which file to open. How to write a new skill: [references/skill-authoring.md](references/skill-authoring.md).
+
+### Stack packs (optional, all targets)
+
+Stack-specific conventions are not installed by default. Add them with `--pack <name>`
+(repeatable); each pack ships path-scoped rules into `rules/packs/<name>/` and review
+rules that `install.sh` prepends to `.opencodereview/rule.json`.
+
+| Pack | For |
+|---|---|
+| `react-antd` | React apps wrapping Ant Design behind `@ui/*`, RTL-safe CSS, per-country component overrides |
+| `hasura` | Hasura GraphQL gateway with per-service Apollo remote schemas, codegen + `remote_schemas.yaml` workflow |
+| `serverless-yup` | Serverless Framework Node.js backends validating DTOs with Yup |
+| `django-drf` | Django + DRF: permission classes, simple-history audit trail, `/api/v1` + drf-spectacular |
+| `python-ai` | LangChain / LangGraph agent services and Python MCP tool servers |
+
+```bash
+./install.sh typescript --pack react-antd --pack hasura
+./install.sh python --pack django-drf
+```
 
 ### Project-specific skills (Claude and Codex targets)
 

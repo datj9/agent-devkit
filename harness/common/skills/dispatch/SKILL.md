@@ -46,8 +46,8 @@ there.
 
 For each slice, decide routing before creating anything:
 
-1. Codebase → role: saturn/regulus → `backend`, jupiter → `frontend`,
-   alcor/phobos/ai-backoffice → `ai`, infra → `devops`.
+1. Codebase → role: node-api/django-api → `backend`, web-app → `frontend`,
+   agent-service/mcp-server/ai-backoffice → `ai`, infra → `devops`.
 2. `/team who-owns <codebase>` → if exactly one active owner, propose them as
    named Assignee; if several, leave role-routed (first claim wins); if none,
    warn that the slice will sit unclaimed.
@@ -56,7 +56,7 @@ For each slice, decide routing before creating anything:
 ```
   # | Slice                          | Task → | Request → (route)        | HITL?
   1 | loans summary: schema+API+UI   | Tasks  | backend (role)           | AFK
-  2 | country variant SA screen      | Tasks  | rina.s (owns jupiter)    | AFK
+  2 | country variant SA screen      | Tasks  | rina.s (owns web-app)    | AFK
   3 | banking partner integration    | Tasks  | — (HITL: human assigns)  | HITL
 ```
 

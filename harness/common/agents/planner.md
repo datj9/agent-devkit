@@ -27,8 +27,8 @@ whole tree; do read the exact functions, schemas, and types a task modifies.
 ## Rules
 - Follow the team's coding conventions (immutability, <50 line functions, <800 line files)
 - Python projects: Ruff linting, Pydantic schemas, get_settings() not os.getenv()
-- TypeScript projects: no `any` types, UPPER_CASE enums, @ui/* imports in jupiter
-- Django models with PII must include `history = HistoricalRecords()`
+- TypeScript projects: no `any` types, UPPER_CASE enums, plus any installed stack-pack rules (`.claude/rules/packs/`)
+- Models with PII must keep an audit history (e.g. django-simple-history)
 - Every endpoint needs auth/authz
 - Plan must include test strategy per task
 

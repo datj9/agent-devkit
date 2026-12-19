@@ -5,12 +5,12 @@ keeps release branches in step with the primary base.
 
 ## The three modes
 
-Verification is the expensive half of `/deps`. On saturn one pass is
+Verification is the expensive half of `/deps`. On node-api one pass is
 `yarn codegen && yarn test && yarn lint` ≈ 3-7 minutes, so 59 packages verified
 individually is 3-7 hours. Pick the mode with the user in Step 3, before the loop
 starts — never switch silently mid-run.
 
-| Mode | What runs | Cost (59 pkgs, saturn) | Attribution on failure |
+| Mode | What runs | Cost (59 pkgs, node-api) | Attribution on failure |
 |---|---|---|---|
 | `per-package` (default) | Full verify after every package | ~3-7 h | Exact — the failing package is named |
 | `batched` | Full verify once per group | 3-7 min per group | Group-level, then bisect |

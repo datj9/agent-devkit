@@ -33,7 +33,7 @@ From args/conversation, fill these; ask only for what's missing:
 | Type | yes | `API Change` / `Code Review` / `Tech Decision` / `Other` |
 | Title | yes | one line, imperative |
 | Target | depends | named engineer (Assignee) or role (Target Role). Code Review **requires** a named reviewer. Defaults: API Change→backend, Tech Decision→solution-architect. Validate named assignees against the Team Members roster (`/team whois`); if unsure who, use `/team who-owns <project>` or `/team list <role>` to suggest candidates |
-| Project | yes | saturn / jupiter / regulus / … |
+| Project | yes | node-api / web-app / django-api / … |
 | Ticket | no | EP-/LT-/AI-/DO- id if one exists |
 | Link | no | MR URL, branch, related Notion task |
 | Context | yes | see per-type checklist below |
@@ -42,7 +42,7 @@ Per-type context checklist (this becomes the page body — write it so the
 handling agent can start cold):
 
 - **API Change**: endpoint + method, request/response payload shape, consumer
-  (which jupiter screen / which caller), validation rules, error cases,
+  (which web-app screen / which caller), validation rules, error cases,
   backward-compatibility constraints.
 - **Code Review**: MR URL, what changed and why, risk areas to focus on,
   whether auth/PII/financial paths are touched (reviewer will run `/audit`).
