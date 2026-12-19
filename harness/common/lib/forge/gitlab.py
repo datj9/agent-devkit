@@ -87,7 +87,14 @@ class GitLabForge(Forge):
         return Thread(
             id=str(discussion.get("id", "")),
             comments=tuple(
-                Comment(str(n.get("id", "")), str(n.get("body", "")), bool(n.get("position"))) for n in notes
+                Comment(
+                    str(n.get("id", "")),
+                    str(n.get("body", "")),
+                    bool(n.get("position")),
+                    (n.get("position") or {}).get("new_path"),
+                    (n.get("position") or {}).get("new_line"),
+                )
+                for n in notes
             ),
             resolvable=bool(resolvable),
             resolved=bool(resolvable) and all(n.get("resolved") for n in resolvable),

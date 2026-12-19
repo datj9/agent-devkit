@@ -13,7 +13,7 @@ metadata:
 
 Review code changes with deterministic scope and automatic security escalation.
 
-> GitLab access: Follow `skills/_shared/gitlab-access.md` for auth.
+> GitLab access: Follow `skills/_shared/forge-access.md` for auth.
 > Scope + checklist resolution: `skills/_shared/review-scope.md`.
 > CI security artifacts: `skills/_shared/ci-security-report.md`.
 > The process standard this implements: `references/code-review-standard.md`.
@@ -94,7 +94,7 @@ Print, in this order:
    coverage below 100%, otherwise PASS (with findings, if any).
 4. The scope line if the fallback path was used.
 
-If MR URL was provided, offer to post the review with `/post-gitlab-review`.
+If MR URL was provided, offer to post the review with `/post-review`.
 
 ## Common Rationalizations
 

@@ -15,6 +15,7 @@ CLI (for shell hooks):
   devkit_config.py lines <key>        one list item per line
   devkit_config.py enabled <name>     exit 0 when integrations.<name> is enabled
   devkit_config.py ticket-pattern     ERE for a ticket id
+  devkit_config.py protected-environments   one protected environment name per line
   devkit_config.py remote             forge, host and repo of origin (tab separated)
 Exit 2 on an invalid config, with the reason on stderr.
 """
@@ -295,6 +296,9 @@ def main(argv: list[str]) -> int:
                 print(item if isinstance(item, str) else item.get("name", ""))
         elif command == "enabled" and len(args) == 1:
             return 0 if integration_enabled(config, args[0]) else 1
+        elif command == "protected-environments":
+            for name in protected_environments(config):
+                print(name)
         elif command == "ticket-pattern":
             print(ticket_pattern(config))
         elif command == "remote":

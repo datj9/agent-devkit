@@ -136,3 +136,12 @@ def gl_meta():
     from forge.base import PRMeta
 
     return PRMeta(title="T", source_branch="s", target_branch="t", base_sha="b", start_sha="s", head_sha="h", url="u")
+
+
+@pytest.mark.unit
+def test_threads_expose_anchor_path_and_line() -> None:
+    gl, _ = forge({f"GET {MR}/discussions": [
+        {"id": "d1", "notes": [{"id": 1, "body": "x", "position": {"new_path": "a.py", "new_line": 7}}]},
+    ]})
+    comment = gl.list_threads(REF)[0].comments[0]
+    assert (comment.path, comment.line) == ("a.py", 7)

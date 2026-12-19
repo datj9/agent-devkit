@@ -3,7 +3,7 @@
 How to pull and read the `vulnerability_scan` (Trivy) artifacts for an MR.
 The *rule* — what a green job means, how to triage, how to suppress:
 [references/ci-security-triage.md](../../references/ci-security-triage.md).
-Auth: [gitlab-access.md](./gitlab-access.md).
+Auth: [forge-access.md](./forge-access.md).
 
 Examples use `glab api`; substitute the GitLab MCP equivalents where configured.
 `$PROJECT` is URL-encoded (`acme%2Fapp`).

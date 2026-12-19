@@ -45,11 +45,11 @@ Informal review while coding ───────→ /quick-review, /quick-audi
 Code works but is too complex ──────→ /code-simplification
 Branch / commit / MR mechanics ─────→ /git-workflow
 MR review-lifecycle etiquette ──────→ /git-collaboration
-Post findings to a GitLab MR ───────→ /post-gitlab-review
-Re-check fixes on a reviewed MR ────→ /reverify-mr
+Post findings to a GitLab MR ───────→ /post-review
+Re-check fixes on a reviewed MR ────→ /reverify
 Dependency audit / upgrade ─────────→ /deps
 PRD vs implementation drift ────────→ /gap-check
-Blocked, need to file an issue ─────→ /report-gitlab-issue
+Blocked, need to file an issue ─────→ /report-issue
 Team coordination ──────────────────→ /team, /inbox, /request, /claim
 ```
 

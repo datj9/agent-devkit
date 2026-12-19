@@ -18,7 +18,7 @@ THREADS = {
         "pageInfo": {"hasNextPage": False, "endCursor": None},
         "nodes": [{
             "id": "T1", "isResolved": False,
-            "comments": {"nodes": [{"databaseId": 11, "body": "finding", "line": 3}]},
+            "comments": {"nodes": [{"databaseId": 11, "body": "finding", "line": 3, "path": "a.py"}]},
         }],
     }}}}
 }
@@ -73,7 +73,7 @@ def test_list_threads_merges_review_threads_and_issue_comments() -> None:
     })
     threads = gh.list_threads(REF)
     assert threads[0].id == "T1" and threads[0].resolvable and not threads[0].resolved
-    assert threads[0].comments[0].anchored
+    assert threads[0].comments[0].anchored and threads[0].comments[0].path == "a.py"
     assert threads[1].comments[0].body == "summary" and not threads[1].resolvable
 
 

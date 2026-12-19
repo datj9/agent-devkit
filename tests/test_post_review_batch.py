@@ -7,13 +7,15 @@ from pathlib import Path
 
 import pytest
 
+from forge.base import Comment, FileDiff, ForgeError, PRMeta, PRRef
+
 
 SCRIPT_PATH = (
     Path(__file__).resolve().parents[1]
     / "harness"
     / "common"
     / "skills"
-    / "post-gitlab-review"
+    / "post-review"
     / "scripts"
     / "post-review.py"
 )
@@ -26,19 +28,20 @@ spec.loader.exec_module(post_review)
 
 
 @pytest.mark.unit
-def test_parse_mr_url_extracts_encoded_path_and_iid() -> None:
-    project, iid = post_review.parse_mr_url(
-        "https://gitlab.example.com/acme/app/-/merge_requests/42"
-    )
-
-    assert project == "acme%2Fapp"
-    assert iid == 42
+def test_pr_url_from_any_forge_is_accepted() -> None:
+    for url in (
+        "https://gitlab.example.com/acme/app/-/merge_requests/42",
+        "https://github.com/acme/app/pull/42",
+        "https://bitbucket.org/acme/app/pull-requests/42",
+    ):
+        assert post_review.parse_pr_url(url).number == 42
 
 
 @pytest.mark.unit
-def test_parse_mr_url_rejects_non_mr_url() -> None:
-    with pytest.raises(ValueError):
-        post_review.parse_mr_url("https://gitlab.example.com/acme/app/-/issues/7")
+def test_main_rejects_non_pr_url_with_exit_2(tmp_path: Path, capsys) -> None:
+    findings = write_findings(tmp_path, [{"severity": "HIGH", "body": "x"}])
+    assert post_review.main(["https://gitlab.example.com/acme/app/-/issues/7", findings]) == 2
+    assert "not a pull request URL" in capsys.readouterr().err
 
 
 def write_findings(tmp_path: Path, findings: object) -> str:
@@ -105,7 +108,7 @@ SAMPLE_DIFF = (
 
 @pytest.mark.unit
 def test_build_anchor_map_computes_add_and_context_lines() -> None:
-    anchors = post_review.build_anchor_map([{"new_path": "src/a.ts", "diff": SAMPLE_DIFF}])
+    anchors = post_review.build_anchor_map([FileDiff("src/a.ts", SAMPLE_DIFF)])
 
     assert anchors[("src/a.ts", 11)].old_line is None  # added line
     assert anchors[("src/a.ts", 12)].old_line is None  # added line
@@ -120,7 +123,7 @@ def make_finding(severity: str, body: str, file: str | None = None, line: int | 
 
 @pytest.mark.unit
 def test_build_plan_skips_existing_and_folds_unanchorable_into_note() -> None:
-    anchors = post_review.build_anchor_map([{"new_path": "src/a.ts", "diff": SAMPLE_DIFF}])
+    anchors = post_review.build_anchor_map([FileDiff("src/a.ts", SAMPLE_DIFF)])
     anchored = make_finding("HIGH", "fix this", "src/a.ts", 11)
     off_diff = make_finding("MEDIUM", "not in diff", "src/a.ts", 500)
     duplicate = make_finding("LOW", "already there", "src/a.ts", 12)
@@ -136,7 +139,7 @@ def test_build_plan_skips_existing_and_folds_unanchorable_into_note() -> None:
 @pytest.mark.unit
 def test_build_plan_demotes_medium_and_low_past_inline_cap() -> None:
     diff = "@@ -1,0 +1,30 @@\n" + "+line\n" * 30
-    anchors = post_review.build_anchor_map([{"new_path": "src/a.ts", "diff": diff}])
+    anchors = post_review.build_anchor_map([FileDiff("src/a.ts", diff)])
     findings = [make_finding("MEDIUM", f"issue {n}", "src/a.ts", n) for n in range(1, 17)]
     findings.append(make_finding("CRITICAL", "the real bug", "src/a.ts", 20))
 
@@ -151,7 +154,7 @@ def test_build_plan_caps_inline_even_when_every_finding_is_high() -> None:
     """Demoting MEDIUM/LOW is not a cap: 40 HIGH findings post 40 threads, and
     every one of them notifies the whole MR."""
     diff = "@@ -1,0 +1,40 @@\n" + "+line\n" * 40
-    anchors = post_review.build_anchor_map([{"new_path": "src/a.ts", "diff": diff}])
+    anchors = post_review.build_anchor_map([FileDiff("src/a.ts", diff)])
     findings = [make_finding("HIGH", f"issue {n}", "src/a.ts", n) for n in range(1, 41)]
 
     plan = post_review.build_plan(findings, anchors, set())
@@ -163,7 +166,7 @@ def test_build_plan_caps_inline_even_when_every_finding_is_high() -> None:
 @pytest.mark.unit
 def test_build_plan_keeps_the_worst_findings_inline_when_it_truncates() -> None:
     diff = "@@ -1,0 +1,20 @@\n" + "+line\n" * 20
-    anchors = post_review.build_anchor_map([{"new_path": "src/a.ts", "diff": diff}])
+    anchors = post_review.build_anchor_map([FileDiff("src/a.ts", diff)])
     findings = [make_finding("HIGH", f"high {n}", "src/a.ts", n) for n in range(1, 18)]
     findings.append(make_finding("CRITICAL", "the real bug", "src/a.ts", 18))
 
@@ -184,123 +187,85 @@ def test_general_note_body_lists_location_and_severity() -> None:
     )
 
     assert note.startswith("**Review findings (not line-anchored)**")
-    assert "- `src/a.ts:500` — **[MEDIUM]** not in diff" in note
+    assert "- `src/a.ts:500` - **[MEDIUM]** not in diff" in note
     assert "- **[Suggestion]** consider renaming" in note
 
 
-# ── a failed API call must never read as a successful empty one ─────────────
+# -- adapter-backed posting ---------------------------------------------------
+
+META = PRMeta(title="T", source_branch="s", target_branch="t", base_sha="b", start_sha="s", head_sha="h", url="u")
+REF = PRRef("gitlab", "gitlab.example.com", "g/p", 42)
 
 
-class FakeCompleted:
-    def __init__(self, returncode: int, stdout: str, stderr: str = "") -> None:
-        self.returncode = returncode
-        self.stdout = stdout
-        self.stderr = stderr
+class FakeBackend:
+    name = "fake"
 
+    def __init__(self, post=None, read_error: str | None = None) -> None:
+        self._post = post
+        self._read_error = read_error
+        self.comments: list[str] = []
 
-@pytest.mark.unit
-def test_glab_json_raises_when_glab_fails_despite_a_parseable_body(monkeypatch) -> None:
-    """`glab api` prints its error as JSON on stdout, so parsing alone succeeds.
-    Only the exit code distinguishes a 403 from a real response."""
-    monkeypatch.setattr(
-        post_review.subprocess,
-        "run",
-        lambda *a, **k: FakeCompleted(1, '{"message":"403 Forbidden"}'),
-    )
+    def pr_meta(self, ref):
+        if self._read_error:
+            raise ForgeError(self._read_error)
+        return META
 
-    with pytest.raises(RuntimeError, match="403 Forbidden"):
-        post_review.glab_json("projects/1/merge_requests/2/discussions")
+    def pr_diffs(self, ref):
+        return [FileDiff("src/a.ts", SAMPLE_DIFF)]
 
+    def list_threads(self, ref):
+        return []
 
-@pytest.mark.unit
-def test_fetch_paginated_does_not_turn_a_failed_read_into_an_empty_list(monkeypatch) -> None:
-    """An empty discussions list silently disables the read-before-write dedupe,
-    so the next run duplicates every comment."""
-    monkeypatch.setattr(
-        post_review.subprocess,
-        "run",
-        lambda *a, **k: FakeCompleted(1, '{"message":"403 Forbidden"}'),
-    )
+    def post_inline(self, ref, meta, path, anchor, body):
+        return self._post(path, anchor, body)
 
-    with pytest.raises(RuntimeError):
-        post_review.fetch_paginated("proj", 42, "discussions")
+    def post_comment(self, ref, body):
+        self.comments.append(body)
 
 
 @pytest.mark.unit
-def test_main_exits_2_when_the_preflight_read_fails(tmp_path: Path, capsys, monkeypatch) -> None:
-    """Exit 1 means 'some posts failed' — reporting that when nothing was even
+def test_main_exits_2_when_the_preflight_read_fails(tmp_path: Path, capsys) -> None:
+    """Exit 1 means 'some posts failed' - reporting that when nothing was even
     read would tell the user comments partially landed."""
     findings = write_findings(tmp_path, [{"severity": "HIGH", "body": "x"}])
+    backend = FakeBackend(read_error="glab api GET ... exited 1: token expired")
 
-    def boom(*args, **kwargs):
-        raise RuntimeError("glab api GET ... exited 1: token expired")
-
-    monkeypatch.setattr(post_review, "glab_json", boom)
-
-    code = post_review.main(["https://git.example.com/g/p/-/merge_requests/42", findings])
+    code = post_review.main(["https://git.example.com/g/p/-/merge_requests/42", findings], backend=backend)
 
     assert code == 2
     assert "Nothing was posted" in capsys.readouterr().err
 
 
-# ── inline position and write-failure reporting ─────────────────────────────
+@pytest.mark.unit
+def test_main_posts_inline_and_one_summary_note(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(post_review.time, "sleep", lambda _s: None)
+    findings = write_findings(tmp_path, [
+        {"file": "src/a.ts", "line": 11, "severity": "HIGH", "body": "fix"},
+        {"severity": "LOW", "body": "rename"},
+    ])
+    backend = FakeBackend(post=lambda path, anchor, body: Comment("1", body, True))
 
-REFS = {
-    "base_sha": "b" * 40,
-    "start_sha": "s" * 40,
-    "head_sha": "h" * 40,
-}
+    assert post_review.main(["https://github.com/g/p/pull/42", findings], backend=backend) == 0
+    assert len(backend.comments) == 1 and "rename" in backend.comments[0]
 
 
 @pytest.mark.unit
-def test_post_inline_sends_start_sha_not_base_sha(monkeypatch) -> None:
-    """start_sha diverges from base_sha the moment the target branch moves, and a
-    position carrying the wrong one is rejected or silently un-anchored."""
-    captured: dict[str, object] = {}
-
-    def fake_post(project, mr_iid, resource, payload):
-        captured.update(payload)
-        return {"notes": [{"id": 1, "position": payload["position"]}]}
-
-    monkeypatch.setattr(post_review, "post_json", fake_post)
-    finding = make_finding("HIGH", "fix", "src/a.ts", 11)
-
-    assert post_review.post_inline("proj", 42, REFS, finding, post_review.Anchor(11, None))
-    assert captured["position"]["start_sha"] == "s" * 40
-    assert captured["position"]["base_sha"] == "b" * 40
-
-
-@pytest.mark.unit
-def test_post_inline_reports_a_rejected_write_as_fail_not_nopos(monkeypatch, capsys) -> None:
-    """'landed unanchored — do NOT repost' is a claim about a comment that exists.
+def test_post_inline_reports_a_rejected_write_as_fail_not_nopos(capsys) -> None:
+    """'landed unanchored - do NOT repost' is a claim about a comment that exists.
     Saying it about a write that was refused loses the finding."""
-    def fake_post(*args, **kwargs):
-        raise RuntimeError("glab api POST ... exited 1: 400 Bad Request")
+    def refuse(*_args):
+        raise ForgeError("POST exited 1: 400 Bad Request")
 
-    monkeypatch.setattr(post_review, "post_json", fake_post)
     finding = make_finding("HIGH", "fix", "src/a.ts", 11)
-
-    assert not post_review.post_inline("proj", 42, REFS, finding, post_review.Anchor(11, None))
+    assert not post_review.post_inline(FakeBackend(post=refuse), REF, META, finding, post_review.Anchor(11, None))
     err = capsys.readouterr().err
     assert "FAIL" in err and "NOPOS" not in err
 
 
 @pytest.mark.unit
-def test_post_inline_reports_a_non_discussion_response_as_fail(monkeypatch, capsys) -> None:
-    monkeypatch.setattr(post_review, "post_json", lambda *a, **k: {"message": "403 Forbidden"})
+def test_post_inline_still_reports_nopos_for_a_real_unanchored_comment(capsys) -> None:
+    backend = FakeBackend(post=lambda path, anchor, body: Comment("5", body, False))
     finding = make_finding("HIGH", "fix", "src/a.ts", 11)
 
-    assert not post_review.post_inline("proj", 42, REFS, finding, post_review.Anchor(11, None))
-    err = capsys.readouterr().err
-    assert "FAIL" in err and "NOPOS" not in err
-
-
-@pytest.mark.unit
-def test_post_inline_still_reports_nopos_for_a_real_unanchored_note(monkeypatch, capsys) -> None:
-    monkeypatch.setattr(
-        post_review, "post_json", lambda *a, **k: {"notes": [{"id": 5, "position": None}]}
-    )
-    finding = make_finding("HIGH", "fix", "src/a.ts", 11)
-
-    assert not post_review.post_inline("proj", 42, REFS, finding, post_review.Anchor(11, None))
+    assert not post_review.post_inline(backend, REF, META, finding, post_review.Anchor(11, None))
     assert "NOPOS" in capsys.readouterr().err

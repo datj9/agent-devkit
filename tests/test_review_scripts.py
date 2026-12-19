@@ -1,6 +1,8 @@
-"""Duplicate-safety tests for the GitLab review helper scripts.
+"""Duplicate-safety tests for the review helper scripts, driven against GitLab.
 
-Both helpers write to a GitLab MR and then verify the write. The failure these
+Both helpers write to a pull request (MR on GitLab) through the forge adapter
+and then verify the write. The forge-neutral rules are unit-tested per backend
+in test_forge_*.py; this file pins them end to end through the shell wrappers. The failure these
 tests pin: when the verify step cannot read the response (stderr mixed into the
 JSON, a truncated body), the helper must NOT re-POST — a second POST creates a
 duplicate comment that a human then has to clean up by hand.
@@ -18,11 +20,12 @@ import pytest
 
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "harness" / "common" / "skills"
-REPLY_RESOLVE = SCRIPTS / "reverify-mr" / "scripts" / "reply-resolve.sh"
-POST_INLINE = SCRIPTS / "post-gitlab-review" / "scripts" / "post-inline.sh"
+REPLY_RESOLVE = SCRIPTS / "reverify" / "scripts" / "reply-resolve.sh"
+POST_INLINE = SCRIPTS / "post-review" / "scripts" / "post-inline.sh"
 
 PROJECT = "acme%2Fapi"
 MR_IID = "299"
+PR_URL = "https://gitlab.example.com/acme/api/-/merge_requests/299"
 DISCUSSION_ID = "abc123"
 BASE_SHA = "b" * 40
 HEAD_SHA = "h" * 40
@@ -77,6 +80,10 @@ def fail(message, code=1):
 if method == "GET":
     if scenario.get("read_fails"):
         fail("Unauthenticated.", 1)
+    if url.endswith("/merge_requests/299"):
+        emit({"title": "T", "source_branch": "feat", "target_branch": "main", "web_url": "u",
+              "diff_refs": {"base_sha": "b" * 40, "head_sha": "h" * 40,
+                            "start_sha": scenario.get("start_sha", "b" * 40)}})
     if "/diffs" in url:
         if scenario.get("diffs_fail"):
             fail("403 Forbidden", 1)
@@ -188,14 +195,14 @@ def _resolved_thread(with_reply: str | None = None) -> dict[str, object]:
 
 def _run_reply(env: dict[str, str], body: str, mode: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["bash", str(REPLY_RESOLVE), PROJECT, MR_IID, DISCUSSION_ID, body, mode],
+        ["bash", str(REPLY_RESOLVE), PR_URL, DISCUSSION_ID, body, mode],
         text=True, capture_output=True, check=False, env=env,
     )
 
 
 def _run_inline(env: dict[str, str], body: str, line: str = "42") -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["bash", str(POST_INLINE), PROJECT, MR_IID, BASE_SHA, HEAD_SHA, FILE_PATH, line, body],
+        ["bash", str(POST_INLINE), PR_URL, FILE_PATH, line, body],
         text=True, capture_output=True, check=False, env=env,
     )
 
@@ -528,8 +535,7 @@ def test_inline_fails_closed_when_the_diff_cannot_be_read(tmp_path: Path) -> Non
 
 @pytest.mark.integration
 def test_inline_sends_start_sha_when_it_differs_from_base_sha(tmp_path: Path) -> None:
-    env = _make_fake_glab(tmp_path, {})
-    env["START_SHA"] = "s" * 40
+    env = _make_fake_glab(tmp_path, {"start_sha": "s" * 40})
 
     _run_inline(env, "**[HIGH]** something is wrong")
 

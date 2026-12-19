@@ -29,8 +29,8 @@ You don't remember every skill, so ask `/ask-devkit`.
 3. `/implement` drives `/tdd` internally at each seam, then runs `/review` on
    the diff before committing.
 4. Ship: `/review` (auto-runs a security check if it flags auth/PII/financial code) ->
-   `/git-workflow` opens the MR -> `/post-gitlab-review` posts findings ->
-   `/reverify-mr` re-checks fix commits.
+   `/git-workflow` opens the MR -> `/post-review` posts findings ->
+   `/reverify` re-checks fix commits.
 
 ## On-ramps
 
@@ -86,7 +86,7 @@ the words, not the process, are the problem.
 - `/token-report` — per-repo Claude token usage.
 - `/prd-authoring`, `/prd-review`, `/test-plan-generator` — author a PRD in
   Notion, gate it for quality, then generate its Testmo test cases.
-- `/report-gitlab-issue` — files a classified issue for a real blocker.
+- `/report-issue` — files a classified issue for a real blocker.
 
 ## Phase boundaries
 

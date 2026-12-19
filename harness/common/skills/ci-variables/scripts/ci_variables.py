@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Backup -> plan -> apply -> verify for GitLab CI/CD variables.
+"""Backup -> plan -> apply -> verify for CI/CD variables on any forge.
+
+Forges (through the devkit forge adapter): GitLab CI/CD variables (scope =
+environment_scope), GitHub Actions variables/secrets (scope "*" = repository,
+else the environment name), Bitbucket Pipelines variables (scope "*" =
+repository, else the deployment environment name). The forge and host come
+from .devkit/config.json or the origin remote; --forge / --host override.
 
 Two targets:
   * entry mode (--entry NAME): one NAME=VALUE line inside a dotenv-style
@@ -7,10 +13,11 @@ Two targets:
   * variable mode (no --entry): the CI variable itself, per scope.
 
 Operations: add | update | delete. `plan` always writes a backup first; nothing
-is written to GitLab until `apply` runs on a plan the engineer reviewed.
+is written to the forge until `apply` runs on a plan the engineer reviewed.
 Values never reach stdout except the new value the engineer supplied and old
-values whose name does not look secret. Masked variables and values carrying
-URL credentials are always redacted, old and new.
+values whose name does not look secret. Masked/secured variables and values
+carrying URL credentials are always redacted, old and new. Write-only secrets
+(GitHub) cannot be read back, so they verify by existence only.
 """
 
 from __future__ import annotations
@@ -19,15 +26,34 @@ import argparse
 import json
 import os
 import re
-import subprocess
 import sys
-import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import quote
 
-DEFAULT_HOST = "gitlab.com"
+
+def _add_devkit_lib() -> None:
+    """Put <harness>/lib (config loader + forge adapter) on sys.path."""
+    harness = Path(__file__).resolve().parents[3]
+    candidates = [harness / "lib", harness.parent / ".codex" / "lib", harness.parent / ".claude" / "lib"]
+    if os.environ.get("AGENT_DEVKIT_LIB"):
+        candidates.insert(0, Path(os.environ["AGENT_DEVKIT_LIB"]))
+    for candidate in candidates:
+        if (candidate / "forge" / "__init__.py").is_file():
+            sys.path.insert(0, str(candidate))
+            return
+    raise SystemExit("error: devkit lib not found (<harness>/lib/forge); reinstall agent-devkit or set AGENT_DEVKIT_LIB")
+
+
+_add_devkit_lib()
+
+import devkit_config  # noqa: E402
+from forge import get_forge  # noqa: E402
+from forge.base import ForgeError, RepoRef, parse_json_pages  # noqa: E402,F401 - parse_json_pages re-exported
+
 SCOPE_PLACEHOLDER = "${env}"
+# Plans and backups written before the forge adapter existed carry no "forge"
+# key; they were all GitLab.
+LEGACY_FORGE = "gitlab"
 SECRET_NAME = re.compile(
     r"(?i)(TOKEN|SECRET|PASS|AUTH|PRIVATE|CREDENTIAL|_KEY$|^KEY$|API_KEY|DSN|CONN|_URI$|_URL$)"
 )
@@ -41,86 +67,49 @@ class CiVariableError(Exception):
     pass
 
 
-# --- GitLab access ---------------------------------------------------------
+# --- forge access (adapter) --------------------------------------------------
 
 
-def glab(
-    host: str, method: str, url: str, body: dict | None = None, paginate: bool = False
-) -> object:
-    command = ["glab", "api", "--hostname", host, "-X", method, url]
-    if paginate:
-        command.append("--paginate")
-    body_path = None
-    if body is not None:
-        handle, body_path = tempfile.mkstemp(suffix=".json")
-        with os.fdopen(handle, "w") as body_file:
-            json.dump(body, body_file)
-        command += ["--input", body_path, "-H", "Content-Type: application/json"]
+def backend_for(forge_name: str, host: str):
     try:
-        result = subprocess.run(command, capture_output=True, text=True, check=False)
-    finally:
-        if body_path:
-            os.unlink(body_path)
-    if result.returncode != 0:
-        # stderr can echo the request; keep only the first line.
-        first_line = (result.stderr or result.stdout).strip().splitlines()[:1]
-        raise CiVariableError(
-            f"glab {method} {url.split('?')[0]} failed: {' '.join(first_line)}"
-        )
-    return parse_json_pages(result.stdout) if result.stdout.strip() else None
+        return get_forge(forge_name, host)
+    except ForgeError as exc:
+        raise CiVariableError(str(exc)) from exc
 
 
-def parse_json_pages(text: str) -> object:
-    """--paginate concatenates one JSON array per page; merge them."""
-    decoder = json.JSONDecoder()
-    pages, position = [], 0
-    while position < len(text):
-        if text[position].isspace():
-            position += 1
-            continue
-        page, position = decoder.raw_decode(text, position)
-        pages.append(page)
-    if len(pages) == 1:
-        return pages[0]
-    return [item for page in pages for item in page]
+def resolve_target(args: argparse.Namespace) -> tuple[str, str, str]:
+    """(forge, host, full repo path) from flags, config and the origin remote."""
+    remote = None
+    if not (args.forge and args.host and "/" in args.project):
+        try:
+            remote = devkit_config.resolve_remote(devkit_config.load_config())
+        except devkit_config.ConfigError as exc:
+            if not args.forge:
+                raise CiVariableError(f"{exc} (or pass --forge)") from exc
+    forge_name = args.forge or remote.forge
+    host = args.host or config_host(forge_name, remote.host if remote else "")
+    project = args.project
+    if "/" not in project:
+        namespace = remote.repo.rsplit("/", 1)[0] if remote and "/" in remote.repo else ""
+        if not namespace:
+            raise CiVariableError(f"project '{project}' has no namespace; pass the full path (owner/{project})")
+        project = f"{namespace}/{project}"
+    return str(forge_name), host, project
 
 
-def resolve_project(host: str, project: str) -> str:
-    if "/" in project:
-        return project
-    candidates = (
-        glab(host, "GET", f"projects?search={quote(project)}&simple=true&per_page=50")
-        or []
-    )
-    matches = [
-        c["path_with_namespace"]
-        for c in candidates
-        if c["path"].lower() == project.lower()
-    ]
-    if len(matches) != 1:
-        raise CiVariableError(
-            f"project '{project}' matched {matches or 'nothing'}; pass the full path"
-        )
-    return matches[0]
+def config_host(forge_name: str | None, remote_host: str) -> str:
+    if forge_name == "gitlab" and os.environ.get("GITLAB_HOST"):
+        return os.environ["GITLAB_HOST"]
+    return remote_host
 
 
-def variables_url(
-    project_path: str, key: str | None = None, scope: str | None = None
-) -> str:
-    url = f"projects/{quote(project_path, safe='')}/variables"
-    if key:
-        url += f"/{quote(key, safe='')}"
-    if scope is not None:
-        url += f"?filter%5Benvironment_scope%5D={quote(scope, safe='')}"
-    return url
-
-
-def fetch_key(host: str, project_path: str, key: str) -> dict[str, dict]:
-    variables = (
-        glab(host, "GET", variables_url(project_path) + "?per_page=100", paginate=True)
-        or []
-    )
-    return {v["environment_scope"]: v for v in variables if v["key"] == key}
+def fetch_key(plan: dict, key: str | None = None) -> dict[str, dict]:
+    backend = backend_for(plan.get("forge", LEGACY_FORGE), plan["host"])
+    repo = RepoRef(backend.name, plan["host"], plan["project"])
+    try:
+        return backend.ci_variables(repo, key or plan["key"])
+    except ForgeError as exc:
+        raise CiVariableError(str(exc)) from exc
 
 
 # --- dotenv entries --------------------------------------------------------
@@ -260,8 +249,9 @@ def command_plan(args: argparse.Namespace) -> int:
         raise CiVariableError(f"{args.operation} needs --value")
     if args.entry is not None and not ENTRY_NAME.match(args.entry):
         raise CiVariableError(f"invalid entry name: {args.entry}")
-    project_path = resolve_project(args.host, args.project)
-    existing = fetch_key(args.host, project_path, args.key)
+    forge_name, host, project_path = resolve_target(args)
+    target = {"forge": forge_name, "host": host, "project": project_path, "key": args.key}
+    existing = fetch_key(target)
     planned = [
         plan_target(s, existing.get(s), args)
         for s in select_scopes(existing, args.scope, args)
@@ -278,7 +268,8 @@ def command_plan(args: argparse.Namespace) -> int:
     write_private(
         backup_path,
         {
-            "host": args.host,
+            "forge": forge_name,
+            "host": host,
             "project": project_path,
             "key": args.key,
             "variables": list(existing.values()),
@@ -286,7 +277,8 @@ def command_plan(args: argparse.Namespace) -> int:
     )
     plan_path = directory / f"{args.key}-{stamp}.plan.json"
     plan = {
-        "host": args.host,
+        "forge": forge_name,
+        "host": host,
         "project": project_path,
         "key": args.key,
         "entry": args.entry,
@@ -326,7 +318,7 @@ def render_target(plan: dict, target: dict) -> str:
     else:
         before, after = target["before"], target["after"]
     is_masked = bool(target.get("masked"))
-    # The engineer supplied the new value, so it is shown unless GitLab masks the
+    # The engineer supplied the new value, so it is shown unless the forge masks the
     # variable or the value carries URL credentials.
     shows_new_value = (
         after is not None and not is_masked and not CREDENTIAL_URL.search(after)
@@ -349,20 +341,20 @@ def write_target(
     method: str,
     value: str | None,
     attributes: dict | None = None,
+    masked: bool = False,
 ) -> None:
-    host, project, key = plan["host"], plan["project"], plan["key"]
-    if method == "POST":
-        body = {
-            "key": key,
-            "value": value,
-            "environment_scope": scope,
-            **(attributes or {}),
-        }
-        glab(host, "POST", variables_url(project), body)
-    elif method == "PUT":
-        glab(host, "PUT", variables_url(project, key, scope), {"value": value})
-    else:
-        glab(host, "DELETE", variables_url(project, key, scope))
+    backend = backend_for(plan.get("forge", LEGACY_FORGE), plan["host"])
+    repo = RepoRef(backend.name, plan["host"], plan["project"])
+    key = plan["key"]
+    try:
+        if method == "POST":
+            backend.ci_create(repo, key, value or "", scope, dict(attributes or {}))
+        elif method == "PUT":
+            backend.ci_update(repo, key, scope, value or "", masked=masked)
+        else:
+            backend.ci_delete(repo, key, scope, masked=masked)
+    except ForgeError as exc:
+        raise CiVariableError(f"{method} {key} [{scope}] failed: {exc}") from exc
 
 
 def load_backup(plan: dict) -> dict:
@@ -386,7 +378,7 @@ def restore_command(plan: dict) -> str:
 
 def command_apply(args: argparse.Namespace) -> int:
     plan = load_plan(args.plan)
-    live = fetch_key(plan["host"], plan["project"], plan["key"])
+    live = fetch_key(plan)
     drifted = drifted_scopes(load_backup(plan), live)
     if drifted:
         raise CiVariableError(
@@ -401,6 +393,7 @@ def command_apply(args: argparse.Namespace) -> int:
                 target["method"],
                 target["after"],
                 target.get("attributes"),
+                masked=bool(target.get("masked")),
             )
             written_scopes.append(target["scope"])
             print(f"  [{target['scope']}] {target['method']} done")
@@ -416,12 +409,20 @@ def verify(plan: dict) -> int:
     backup = load_backup(plan)
     expected = {v["environment_scope"]: v["value"] for v in backup["variables"]}
     expected.update({t["scope"]: t["after"] for t in plan["targets"]})
-    live = fetch_key(plan["host"], plan["project"], plan["key"])
+    live = fetch_key(plan)
     targeted = {t["scope"] for t in plan["targets"]}
     mismatches = 0
     for scope in sorted(set(expected) | set(live)):
-        actual = (live.get(scope) or {}).get("value")
-        is_match = actual == expected.get(scope)
+        record = live.get(scope) or {}
+        actual = record.get("value")
+        if record.get("write_only"):
+            # Write-only secret: the forge never returns the value, so the best
+            # verification is that it exists exactly where it should.
+            is_match = expected.get(scope) is not None or scope in {
+                v["environment_scope"] for v in backup["variables"]
+            }
+        else:
+            is_match = actual == expected.get(scope)
         mismatches += 0 if is_match else 1
         role = "changed" if scope in targeted else "untouched"
         print(f"  [{scope}] {'MATCH' if is_match else 'MISMATCH'} ({role})")
@@ -439,15 +440,18 @@ def command_verify(args: argparse.Namespace) -> int:
 
 def command_restore(args: argparse.Namespace) -> int:
     backup = json.loads(Path(args.backup).read_text())
-    host, project, key = backup["host"], backup["project"], backup["key"]
+    plan = {key: backup[key] for key in ("host", "project", "key")}
+    plan["forge"] = backup.get("forge", LEGACY_FORGE)
     original = {v["environment_scope"]: v for v in backup["variables"]}
-    live = fetch_key(host, project, key)
+    live = fetch_key(plan)
     scopes = args.scope or sorted(set(original) | set(live))
-    plan = {"host": host, "project": project, "key": key}
     for scope in scopes:
         before, now = original.get(scope), live.get(scope)
+        if before is not None and before.get("value") is None:
+            print(f"  [{scope}] cannot restore: the backup holds no value (secret/secured); set it by hand")
+            continue
         if before is None and now is not None:
-            write_target(plan, scope, "DELETE", None)
+            write_target(plan, scope, "DELETE", None, masked=bool(now.get("masked")))
         elif before is not None and now is None:
             write_target(
                 plan,
@@ -461,7 +465,7 @@ def command_restore(args: argparse.Namespace) -> int:
         else:
             continue
         print(f"  [{scope}] restored")
-    restored = fetch_key(host, project, key)
+    restored = fetch_key(plan)
     failed = [
         s
         for s in scopes
@@ -478,15 +482,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--host", default=os.environ.get("GITLAB_HOST", DEFAULT_HOST))
+    parser.add_argument(
+        "--forge", choices=["github", "gitlab", "bitbucket"],
+        help="default: .devkit/config.json forge, else detected from the origin remote",
+    )
+    parser.add_argument("--host", help="forge host; default from config / origin remote")
     commands = parser.add_subparsers(dest="command", required=True)
 
     plan = commands.add_parser(
-        "plan", help="back up, then write a reviewable plan (no GitLab writes)"
+        "plan", help="back up, then write a reviewable plan (no forge writes)"
     )
     plan.add_argument("operation", choices=["add", "update", "delete"])
     plan.add_argument(
-        "--project", required=True, help="full path (acme/billing) or bare repo name"
+        "--project", required=True,
+        help="full path (acme/billing), or a bare repo name resolved in the origin remote's namespace",
     )
     plan.add_argument(
         "--key", default="DEPLOY_CONFIG", help="CI variable key (default DEPLOY_CONFIG)"
@@ -513,7 +522,7 @@ def build_parser() -> argparse.ArgumentParser:
     apply.set_defaults(handler=command_apply)
 
     verify_parser = commands.add_parser(
-        "verify", help="re-read GitLab and compare with the plan"
+        "verify", help="re-read the forge and compare with the plan"
     )
     verify_parser.add_argument("plan")
     verify_parser.set_defaults(handler=command_verify)

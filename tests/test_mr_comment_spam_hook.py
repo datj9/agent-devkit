@@ -141,7 +141,7 @@ def test_inline_skip_env_bypasses_guard(tmp_path: Path) -> None:
     assert "deny" not in bypassed.stdout
 
 
-BATCH_POST = 'python3 skills/post-gitlab-review/scripts/post-review.py "https://git.example.com/g/p/-/merge_requests/42" findings.json'
+BATCH_POST = 'python3 skills/post-review/scripts/post-review.py "https://git.example.com/g/p/-/merge_requests/42" findings.json'
 
 
 @pytest.mark.unit
@@ -289,11 +289,11 @@ def test_dry_run_does_not_smuggle_a_post_past_the_cap(tmp_path: Path) -> None:
 # ── the per-MR cap has to know which MR ─────────────────────────────────────
 
 REPLY_RESOLVE = (
-    'bash "$DIR/skills/reverify-mr/scripts/reply-resolve.sh" '
+    'bash "$DIR/skills/reverify/scripts/reply-resolve.sh" '
     'acme%2Fapp 100 disc1 "verified fixed" resolve'
 )
 POST_INLINE = (
-    'bash "$DIR/skills/post-gitlab-review/scripts/post-inline.sh" '
+    'bash "$DIR/skills/post-review/scripts/post-inline.sh" '
     'acme%2Fapp 200 basesha headsha src/a.ts 42 "**[HIGH]** guard this"'
 )
 
@@ -323,7 +323,7 @@ def test_helper_script_cap_still_applies_within_one_mr(tmp_path: Path) -> None:
     assert "MR 100" in third.stdout
 
 
-HELPER_PATH = "harness/common/skills/reverify-mr/scripts/reply-resolve.sh"
+HELPER_PATH = "harness/common/skills/reverify/scripts/reply-resolve.sh"
 
 
 @pytest.mark.unit

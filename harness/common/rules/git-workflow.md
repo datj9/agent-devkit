@@ -10,7 +10,7 @@ Default ticket prefixes (see [glossary.md](./glossary.md)):
 - `AI-<n>` — AI team tasks
 - `DO-<n>` — devops tasks
 - `PILLAR-<n>` — PILLAR product feedback/bugs (Notion "Feedback for PILLAR Systems" board)
-- `IS-<n>` — GitLab issue `#<n>` in the repo (e.g. filed by `/report-gitlab-issue`)
+- `IS-<n>` — GitLab issue `#<n>` in the repo (e.g. filed by `/report-issue`)
 
 Examples: `feat/EP-754`, `fix/LT-8451`, `chore/DO-152`, `feat/AI-269`.
 Override branch types, ticket pattern, and examples in `.claude/devkit-plan.json` under `git_workflow`.

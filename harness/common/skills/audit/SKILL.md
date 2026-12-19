@@ -14,7 +14,7 @@ metadata:
 
 Run ISO 27001 security checks and package vulnerability scan.
 
-> GitLab access: Follow `skills/_shared/gitlab-access.md` for auth.
+> GitLab access: Follow `skills/_shared/forge-access.md` for auth.
 > Scope + checklist resolution: `skills/_shared/review-scope.md`.
 > Severity, coverage, and verdict rules: `references/code-review-standard.md`.
 > CI security artifacts: `skills/_shared/ci-security-report.md`.

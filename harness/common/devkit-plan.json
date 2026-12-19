@@ -48,9 +48,8 @@
     ]
   },
 
-  "_wayfinder_comment": "Tracker used by /wayfinder for the map issue + its child tickets. tracker: gitlab (default, glab CLI, native blocking links) or local (.devkit/wayfinder/<slug>/ markdown, fallback when glab is missing/unauthenticated or the user opts out). notion_pointer: ask (default, once per map) | always | never — whether to create a single Notion Task linking the map URL; tickets themselves are never mirrored into Notion.",
+  "_wayfinder_comment": "Wayfinder files its map + tickets in the tracker named by .devkit/config.json (tracker; default the forge's own issues, none = local markdown under .devkit/wayfinder/). notion_pointer: ask (default, once per map) | always | never - whether to create a single Notion Task linking the map URL; only used when integrations.notion is enabled in .devkit/config.json. Tickets themselves are never mirrored into Notion.",
   "wayfinder": {
-    "tracker": "gitlab",
     "notion_pointer": "ask"
   }
 }

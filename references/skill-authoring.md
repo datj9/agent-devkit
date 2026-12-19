@@ -15,7 +15,7 @@ skills/<skill-name>/
 
 - Directory name = skill name = filename slug used by the slash command.
 - File is **`SKILL.md`** (uppercase, exact name) — the loader matches on it.
-- Sibling reference files use **ALL-CAPS conventional names**: `LANGUAGE.md`, `EXAMPLES.md`, `REPORT-FORMAT.md`, `CHECKLIST.md`, `OUT-OF-SCOPE.md`. Lowercase descriptive names are also fine for skill-specific files (`gitlab-access.md`).
+- Sibling reference files use **ALL-CAPS conventional names**: `LANGUAGE.md`, `EXAMPLES.md`, `REPORT-FORMAT.md`, `CHECKLIST.md`, `OUT-OF-SCOPE.md`. Lowercase descriptive names are also fine for skill-specific files (`forge-access.md`).
 
 ## Frontmatter
 
@@ -164,7 +164,7 @@ lookup table (CLAUDE.md, AGENTS.md, GEMINI.md) from it.
 
 - **Skill name** = lowercase kebab-case, ≤3 words: `audit`, `git-workflow`, `prd-authoring`. Avoid `do-`, `run-`, `check-` prefixes — the slash itself implies action.
 - **Slash command** = same as skill name: `/audit`, `/git-workflow`.
-- **Reference files** = ALL-CAPS for conventional ones (`EXAMPLES.md`), lowercase descriptive for skill-specific (`gitlab-access.md`).
+- **Reference files** = ALL-CAPS for conventional ones (`EXAMPLES.md`), lowercase descriptive for skill-specific (`forge-access.md`).
 
 ## Terminology
 

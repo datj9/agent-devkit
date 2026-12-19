@@ -17,8 +17,8 @@ Finish an in-progress merge or rebase by intent, never by shortcut.
 1. **See the current state.** `git status`, `git log --merge`, and list the
    conflicted files.
 2. **Find the primary source for each side.** Read the commit messages, the
-   linked ticket ids (`LT-`/`EP-`/`AI-`/`DO-`), `glab mr view <iid>` for the
-   branch's MR if one exists, or the Notion ticket. Understand why each
+   linked ticket ids (e.g. `PROJ-123`), `devkit-forge meta <pr-url>` for the
+   branch's PR if one exists, or the ticket in the configured tracker. Understand why each
    change was made before touching a hunk.
 3. **Resolve each hunk.** Preserve both intents where they can coexist. Where
    they conflict, keep the change that matches the merge's stated goal and

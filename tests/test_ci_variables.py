@@ -1,7 +1,9 @@
 """Tests for the /ci-variables helper (backup -> plan -> apply -> verify).
 
-`glab` is replaced by a fake on PATH that serves an in-memory variables store,
-so the tests assert on the resulting GitLab state and on the write calls made.
+Driven against the GitLab backend of the forge adapter: `glab` is replaced by
+a fake on PATH that serves an in-memory variables store, and the tests run in a
+scratch repo whose origin is on a GitLab host (auto-detected, no config). The
+other backends' CI variable calls are unit-tested in test_forge_*.py.
 """
 
 import json
@@ -32,7 +34,7 @@ from urllib.parse import unquote, urlparse, parse_qs
 state_path = os.environ["FAKE_GLAB_STATE"]
 state = json.load(open(state_path))
 argv = sys.argv[1:]
-method = argv[argv.index("-X") + 1]
+method = argv[argv.index("--method") + 1]
 url = next(a for a in argv if a.startswith("projects"))
 body = json.load(open(argv[argv.index("--input") + 1])) if "--input" in argv else None
 with open(os.environ["FAKE_GLAB_LOG"], "a") as log:
@@ -101,6 +103,16 @@ def gitlab(tmp_path, monkeypatch):
     monkeypatch.setenv("FAKE_GLAB_STATE", str(state_path))
     monkeypatch.setenv("FAKE_GLAB_LOG", str(tmp_path / "calls.log"))
     monkeypatch.setenv("CI_VARIABLES_BACKUP_DIR", str(tmp_path / "backups"))
+    monkeypatch.delenv("GITLAB_HOST", raising=False)
+    repo = tmp_path / "checkout"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    subprocess.run(
+        ["git", "-C", str(repo), "remote", "add", "origin", "git@gitlab.example.com:acme/web.git"],
+        check=True,
+    )
+    monkeypatch.chdir(repo)
+    monkeypatch.delenv("CLAUDE_PROJECT_DIR", raising=False)
 
     class Store:
         def variables(self):
@@ -657,3 +669,38 @@ def test_plan_entry_on_hidden_value_exits_cleanly(gitlab, capsys):
 
     assert exit_code == 2
     assert "value is hidden in scope 'dev'" in capsys.readouterr().err
+
+
+@pytest.mark.integration
+def test_plan_and_apply_on_github_go_through_the_adapter(tmp_path, monkeypatch, capsys):
+    from forge.github import GitHubForge
+
+    from .forge_fakes import FakeCli
+
+    store = {"*": "old"}
+
+    def list_vars(call):
+        return {"variables": [{"name": "FEATURE", "value": store["*"]}]}
+
+    def patch_var(call):
+        store["*"] = call["body"]["value"]
+        return {}
+
+    cli = FakeCli({
+        "GET repos/acme/app/environments": {"environments": []},
+        "GET repos/acme/app/actions/variables": list_vars,
+        "GET repos/acme/app/actions/secrets": {"secrets": []},
+        "PATCH repos/acme/app/actions/variables/FEATURE": patch_var,
+    })
+    monkeypatch.setattr(ci_variables, "get_forge", lambda name, host: GitHubForge(host=host, cli=cli))
+    monkeypatch.setenv("CI_VARIABLES_BACKUP_DIR", str(tmp_path / "backups"))
+
+    assert ci_variables.main([
+        "--forge", "github", "--host", "github.com", "plan", "update",
+        "--project", "acme/app", "--key", "FEATURE", "--value", "new",
+    ]) == 0
+    plan_path = next(line.split()[1] for line in capsys.readouterr().out.splitlines() if line.startswith("Plan:"))
+    assert json.loads(Path(plan_path).read_text())["forge"] == "github"
+    assert ci_variables.main(["apply", plan_path]) == 0
+    assert store["*"] == "new"
+    assert "Verify: PASS" in capsys.readouterr().out

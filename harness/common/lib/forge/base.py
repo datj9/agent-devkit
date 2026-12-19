@@ -71,6 +71,8 @@ class Comment:
     id: str
     body: str
     anchored: bool
+    path: str | None = None  # file the comment is anchored to, when anchored
+    line: int | None = None  # new-side line, when anchored
 
 
 @dataclass(frozen=True)

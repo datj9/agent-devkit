@@ -70,7 +70,7 @@ Every ticket carries a `wayfinder:<type>` label, one of:
   be made — nothing to decide, prototype, or research, but the discussion is
   blocked until it's done (provisioning access, signing up for a service, a
   human step). May call the Skill tool with "wizard" when a human must
-  provision something (AWS/GCP/GitLab CI/CD variables). Resolved when the
+  provision something (AWS/GCP secrets, CI/CD variables). Resolved when the
   work is done; the answer records what was done and any resulting facts
   later tickets depend on.
 

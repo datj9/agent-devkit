@@ -112,7 +112,7 @@ Coverage: 12/12 files reviewed (100%), 0 skipped
 |---|---|
 | `/review`, `/audit` in an engineer's session | Enforced — scope, rule packs, coverage, verdict |
 | `/feature`, `/bugfix` (they compose `/review`) | Enforced by composition |
-| `/post-gitlab-review`, `/reverify-mr` | Enforced — they consume `/review` output |
+| `/post-review`, `/reverify` | Enforced — they consume `/review` output |
 | GitLab CI | **Not enforced.** Delegation mode needs an agent in the job, which CI does not run yet. |
 
 The CI gap is deliberate, not an oversight. `ocr`'s own CI templates use its

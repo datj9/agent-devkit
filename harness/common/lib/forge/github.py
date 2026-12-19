@@ -34,7 +34,7 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
     pullRequest(number: $number) {
       reviewThreads(first: 100, after: $after) {
         pageInfo { hasNextPage endCursor }
-        nodes { id isResolved comments(first: 100) { nodes { databaseId body line } } }
+        nodes { id isResolved comments(first: 100) { nodes { databaseId body line path } } }
       }
     }
   }
@@ -43,7 +43,7 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
 _THREAD_QUERY = """
 query($id: ID!) {
   node(id: $id) {
-    ... on PullRequestReviewThread { id isResolved comments(first: 100) { nodes { databaseId body line } } }
+    ... on PullRequestReviewThread { id isResolved comments(first: 100) { nodes { databaseId body line path } } }
   }
 }"""
 
@@ -130,7 +130,13 @@ class GitHubForge(Forge):
         return Thread(
             id=str(node.get("id", "")),
             comments=tuple(
-                Comment(str(c.get("databaseId", "")), str(c.get("body", "")), c.get("line") is not None)
+                Comment(
+                    str(c.get("databaseId", "")),
+                    str(c.get("body", "")),
+                    c.get("line") is not None,
+                    c.get("path"),
+                    c.get("line"),
+                )
                 for c in comments
             ),
             resolvable=True,

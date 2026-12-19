@@ -64,4 +64,4 @@ Print the created page URL and who will see it ("routed to role `backend`" or
 ## Out of scope
 
 - This skill does not implement anything — it hands context to another agent.
-- For GitLab-blocker issues (CI broken, repo access), use `/report-gitlab-issue`.
+- For GitLab-blocker issues (CI broken, repo access), use `/report-issue`.

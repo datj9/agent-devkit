@@ -25,10 +25,10 @@ TOTAL_STAGES=0
 _STAGE_INDEX=0
 ENV_FILE="${ENV_FILE:-.env}"
 WRITTEN_ENV=()      # KEYs written to ENV_FILE this run
-WRITTEN_GITLAB=()   # GitLab CI/CD variable NAMEs set this run
+WRITTEN_CI=()       # CI/CD variable NAMEs set this run (any forge)
 WRITTEN_AWS=()      # AWS SSM parameter NAMEs set this run
 WRITTEN_GCP=()       # GCP secret NAMEs set this run
-SKIPPED=()          # things we couldn't do (e.g. glab missing)
+SKIPPED=()          # things we couldn't do (e.g. forge CLI missing)
 
 # _clear wipes the terminal so only the current step is on screen. No-op when
 # output isn't a terminal, so piped logs stay readable.
@@ -90,37 +90,59 @@ confirm() {
   [[ "$reply" =~ ^[Yy] ]]
 }
 
-# require_env_scope SCOPE validates SCOPE is one of qc|uat|training|prod and,
-# for prod, requires the human to type "prod" to continue. Only call this
-# inside a boolean context (`if require_env_scope ...; then`, or
-# `require_env_scope ... || return` inside a function) - never as a bare
-# statement, since this script runs under `set -e` and a bare non-zero return
-# would abort the whole wizard instead of just skipping the current stage. On
-# decline this records the miss in SKIPPED and returns non-zero; it never
-# exits the script itself.
-require_env_scope() {
-  local scope="$1"
-  case "$scope" in
-    qc|uat|training)
+# _devkit_lib prints the agent-devkit lib dir (config loader + forge adapter):
+# $AGENT_DEVKIT_LIB, else <repo>/.claude/lib, .codex/lib or .agents/lib.
+_devkit_lib() {
+  local root candidate
+  root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+  for candidate in "${AGENT_DEVKIT_LIB:-}" "$root/.claude/lib" "$root/.codex/lib" "$root/.agents/lib"; do
+    if [[ -n "$candidate" && -f "$candidate/devkit_config.py" ]]; then
+      printf '%s' "$candidate"
       return 0
-      ;;
-    prod)
-      local reply=""
-      printf '  %s? Type "prod" to confirm this targets prod:%s ' "$YELLOW" "$RESET"
-      read -r reply || true
-      if [[ "$reply" == "prod" ]]; then
-        return 0
-      fi
-      SKIPPED+=("stage skipped: prod confirmation declined")
-      warn "confirmation didn't match; skipping this stage"
-      return 1
-      ;;
-    *)
-      SKIPPED+=("stage skipped: unknown environment scope $scope")
-      warn "unknown environment scope: $scope (expected qc|uat|training|prod)"
-      return 1
-      ;;
-  esac
+    fi
+  done
+  return 1
+}
+
+# _config_lines ARGS... runs the devkit config loader (.devkit/config.json);
+# prints nothing when the devkit lib or python3 is unavailable.
+_config_lines() {
+  local lib
+  lib="$(_devkit_lib)" || return 0
+  command -v python3 >/dev/null 2>&1 || return 0
+  python3 "$lib/devkit_config.py" "$@" 2>/dev/null || true
+}
+
+# require_env_scope SCOPE checks SCOPE against `environments` in
+# .devkit/config.json. With no environments configured every scope is
+# accepted (no environment-specific behaviour). With a list, SCOPE must be in
+# it (or be "*"), and an environment marked {"protected": true} requires the
+# human to type its name to continue. Only call this inside a boolean context
+# (`if require_env_scope ...; then`, or `require_env_scope ... || return`
+# inside a function) - never as a bare statement, since this script runs under
+# `set -e` and a bare non-zero return would abort the whole wizard instead of
+# just skipping the current stage. On decline this records the miss in SKIPPED
+# and returns non-zero; it never exits the script itself.
+require_env_scope() {
+  local scope="$1" known protected reply=""
+  known="$(_config_lines lines environments)"
+  protected="$(_config_lines protected-environments)"
+  if [[ -n "$known" && "$scope" != "*" ]] && ! grep -qxF -- "$scope" <<<"$known"; then
+    SKIPPED+=("stage skipped: unknown environment scope $scope")
+    warn "unknown environment scope: $scope (configured: $(tr '\n' ' ' <<<"$known"))"
+    return 1
+  fi
+  if [[ -n "$protected" ]] && grep -qxF -- "$scope" <<<"$protected"; then
+    printf '  %s? Type "%s" to confirm this targets %s:%s ' "$YELLOW" "$scope" "$scope" "$RESET"
+    read -r reply || true
+    if [[ "$reply" == "$scope" ]]; then
+      return 0
+    fi
+    SKIPPED+=("stage skipped: $scope confirmation declined")
+    warn "confirmation didn't match; skipping this stage"
+    return 1
+  fi
+  return 0
 }
 
 # _existing KEY: current value of KEY in ENV_FILE, if any.
@@ -179,24 +201,29 @@ write_env() {
   printf '  %sOK wrote%s %s -> %s\n' "$GREEN" "$RESET" "$key" "$ENV_FILE"
 }
 
-# set_gitlab_var NAME VALUE ENV_SCOPE [MASKED]
-# Sets a GitLab CI/CD variable via glab. ENV_SCOPE is qc|uat|training|prod (or
-# any scope glab accepts); prod and uat are set --protected. MASKED=1 requests
-# --masked; if the value is unmaskable (shorter than 8 chars, or contains
-# whitespace) this warns and asks before falling back to unmasked. The value
-# is piped to glab on stdin - never placed in argv, where it would leak via
-# `ps` or shell history. Falls back to `glab variable update` if `set` fails
-# because the variable already exists, so re-runs are idempotent.
-set_gitlab_var() {
-  local name="$1" value="$2" env_scope="$3" masked="${4:-0}"
-  if ! command -v glab >/dev/null 2>&1; then
-    SKIPPED+=("GitLab variable $name (scope $env_scope): glab not installed")
-    warn "skipped GitLab variable $name: glab not installed; set it later"
+# set_ci_var NAME VALUE ENV_SCOPE [MASKED]
+# Sets a CI/CD variable on this repo's forge (whichever one .devkit/config.json
+# or the origin remote names) through the devkit forge adapter. ENV_SCOPE is an environment name or "*"
+# for repo-wide. MASKED=1 stores it masked/secret; a value shorter than 8
+# characters or containing whitespace cannot be masked everywhere, so this
+# warns and asks before falling back to unmasked. The value is piped on stdin
+# - never placed in argv, where it would leak via `ps` or shell history.
+# Create-or-update, so re-runs are idempotent.
+# DEVKIT_FORGE overrides the adapter command (tests).
+set_ci_var() {
+  local name="$1" value="$2" env_scope="$3" masked="${4:-0}" lib forge_cmd
+  if [[ -n "${DEVKIT_FORGE:-}" ]]; then
+    forge_cmd="$DEVKIT_FORGE"
+  elif lib="$(_devkit_lib)" && command -v python3 >/dev/null 2>&1; then
+    forge_cmd="python3 $lib/forge/cli.py"
+  else
+    SKIPPED+=("CI variable $name (scope $env_scope): agent-devkit forge adapter not found")
+    warn "skipped CI variable $name: agent-devkit lib not installed; set it later"
     return
   fi
 
   if ! require_env_scope "$env_scope"; then
-    SKIPPED+=("GitLab variable $name (scope $env_scope): environment confirmation declined")
+    SKIPPED+=("CI variable $name (scope $env_scope): environment confirmation declined")
     return
   fi
 
@@ -207,26 +234,23 @@ set_gitlab_var() {
       if confirm "Set $name unmasked instead?"; then
         use_masked=0
       else
-        SKIPPED+=("GitLab variable $name: needs masking, value unsuitable")
-        warn "skipped GitLab variable $name; set it manually"
+        SKIPPED+=("CI variable $name: needs masking, value unsuitable")
+        warn "skipped CI variable $name; set it manually"
         return
       fi
     fi
   fi
 
-  local args=("$name" --scope "$env_scope" --raw)
-  [[ "$env_scope" == "prod" || "$env_scope" == "uat" ]] && args+=(--protected)
+  local args=(ci-var set "$name" --scope "$env_scope")
   [[ "$use_masked" == "1" ]] && args+=(--masked)
 
-  if printf '%s' "$value" | glab variable set "${args[@]}" >/dev/null 2>&1; then
-    WRITTEN_GITLAB+=("$name")
-    printf '  %sOK set%s GitLab variable %s (%s)\n' "$GREEN" "$RESET" "$name" "$env_scope"
-  elif printf '%s' "$value" | glab variable update "${args[@]}" >/dev/null 2>&1; then
-    WRITTEN_GITLAB+=("$name")
-    printf '  %sOK set%s GitLab variable %s (%s, already existed)\n' "$GREEN" "$RESET" "$name" "$env_scope"
+  # shellcheck disable=SC2086 # forge_cmd is "python3 <path>" by design
+  if printf '%s' "$value" | $forge_cmd "${args[@]}" >/dev/null 2>&1; then
+    WRITTEN_CI+=("$name")
+    printf '  %sOK set%s CI variable %s (%s)\n' "$GREEN" "$RESET" "$name" "$env_scope"
   else
-    SKIPPED+=("GitLab variable $name (scope $env_scope)")
-    warn "failed to set GitLab variable $name; set it manually"
+    SKIPPED+=("CI variable $name (scope $env_scope)")
+    warn "failed to set CI variable $name; set it manually"
   fi
 }
 
@@ -236,8 +260,8 @@ set_gitlab_var() {
 # (--overwrite). The value never appears in argv: it's written to a
 # mode-0600 temp file and passed as --value file://<path>, removed via a
 # RETURN trap (plus an INT/TERM trap) so it's cleaned up on success, failure,
-# and Ctrl-C. A parameter name containing /prod/ requires the same typed-"prod"
-# confirmation as a GitLab prod variable.
+# and Ctrl-C. A parameter path containing a protected environment name as a
+# segment (/<env>/) requires the same typed confirmation as require_env_scope.
 set_aws_ssm() {
   local name="$1" value="$2" profile="$3"
   if ! command -v aws >/dev/null 2>&1; then
@@ -246,10 +270,14 @@ set_aws_ssm() {
     return
   fi
 
-  if [[ "$name" == */prod/* ]] && ! require_env_scope prod; then
-    SKIPPED+=("AWS SSM parameter $name: prod confirmation declined")
-    return
-  fi
+  local env_name
+  while IFS= read -r env_name; do
+    [[ -n "$env_name" && "$name" == */"$env_name"/* ]] || continue
+    if ! require_env_scope "$env_name"; then
+      SKIPPED+=("AWS SSM parameter $name: $env_name confirmation declined")
+      return
+    fi
+  done <<<"$(_config_lines protected-environments)"
 
   if ! aws sts get-caller-identity --profile "$profile" >/dev/null 2>&1; then
     warn "AWS profile $profile isn't authenticated"
@@ -312,7 +340,7 @@ finish() {
   _clear
   printf '\n%s%s  OK Setup complete%s\n' "$BOLD" "$GREEN" "$RESET"
   (( ${#WRITTEN_ENV[@]} ))    && note "wrote ${#WRITTEN_ENV[@]} value(s) to $ENV_FILE: ${WRITTEN_ENV[*]}"
-  (( ${#WRITTEN_GITLAB[@]} )) && note "set ${#WRITTEN_GITLAB[@]} GitLab variable(s): ${WRITTEN_GITLAB[*]}"
+  (( ${#WRITTEN_CI[@]} ))     && note "set ${#WRITTEN_CI[@]} CI variable(s): ${WRITTEN_CI[*]}"
   (( ${#WRITTEN_AWS[@]} ))    && note "set ${#WRITTEN_AWS[@]} AWS SSM parameter(s): ${WRITTEN_AWS[*]}"
   (( ${#WRITTEN_GCP[@]} ))    && note "set ${#WRITTEN_GCP[@]} GCP secret(s): ${WRITTEN_GCP[*]}"
   if (( ${#SKIPPED[@]} )); then
@@ -329,19 +357,20 @@ finish() {
 
 TOTAL_STAGES=2
 
-banner "Mailgun setup (qc)"
+banner "Mailgun setup (staging)"
 
 # -- Example stage 1: replace with your real steps -------------------------
 stage "Mailgun: API key"
 # require_env_scope always runs inside an `if` - a bare call would abort the
-# whole wizard under `set -e` if the human declined a prod confirmation.
-if require_env_scope qc; then
-  say "We'll grab the Mailgun API key and store it for local dev + web qc."
+# whole wizard under `set -e` if the human declined a protected-environment
+# confirmation.
+if require_env_scope staging; then
+  say "We'll grab the Mailgun API key and store it for local dev + staging."
   open_url "https://app.mailgun.com/app/account/security/api_keys"
   step "Copy the Private API key."
   ask_secret MAILGUN_API_KEY "Paste the Mailgun API key:"
   write_env MAILGUN_API_KEY "$MAILGUN_API_KEY"
-  set_aws_ssm /web/qc/MAILGUN_API_KEY "$MAILGUN_API_KEY" acme-qc
+  set_aws_ssm /web/staging/MAILGUN_API_KEY "$MAILGUN_API_KEY" example-staging
 fi
 # --------------------------------------------------------------------------
 
@@ -350,7 +379,7 @@ stage "Mailgun: sending domain"
 say "The sending domain is public config, not a secret."
 ask MAILGUN_DOMAIN "Mailgun sending domain (e.g. mg.example.com):"
 write_env MAILGUN_DOMAIN "$MAILGUN_DOMAIN"
-set_gitlab_var MAILGUN_DOMAIN "$MAILGUN_DOMAIN" qc 0
+set_ci_var MAILGUN_DOMAIN "$MAILGUN_DOMAIN" staging 0
 # --------------------------------------------------------------------------
 
 finish

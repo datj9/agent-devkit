@@ -1,6 +1,6 @@
 ---
 name: wayfinder
-description: Plan a huge, foggy effort (more than one session) as a map of decision tickets on GitLab issues, resolved one per session until the way is clear.
+description: Plan a huge, foggy effort (more than one session) as a map of decision tickets in the repo's issue tracker, resolved one per session until the way is clear.
 disable-model-invocation: true
 metadata:
   version: 1.0.0
@@ -40,13 +40,13 @@ an index: it gists and links each closed ticket, never restates the decision.
 Map body, ticket body, ticket types (research/prototype/grilling/task), and
 the fog-of-war / out-of-scope rules: see `MAP-FORMAT.md`.
 
-Tracker: `wayfinder.tracker` in `.claude/devkit-plan.json` — `gitlab`
-(default) or `local`. `glab` missing, or `glab auth status` fails -> offer
-`local`, don't fail. Full tracker operations: `TRACKERS.md`.
+Tracker: `tracker` in `.devkit/config.json` (default: the forge's own issues;
+`none` -> local markdown). Forge access missing or failing -> offer local,
+don't fail. Full tracker operations: `TRACKERS.md`.
 
-Notion Task pointer: per `wayfinder.notion_pointer` (`ask`/`always`/`never`),
-one Task on the board linking the map URL, created via the Notion MCP per
-`skills/_shared/team-context.md` — never mirror tickets into Notion.
+Notion Task pointer: only when `integrations.notion` is enabled - then per
+`wayfinder.notion_pointer` (`ask`/`always`/`never`), one Task linking the map
+URL. Never mirror tickets into Notion.
 
 ## Invocation
 
@@ -92,10 +92,10 @@ When the map clears, tell the user to run `/to-issues`, then `/feature` or
 
 ## Worked example
 
-`/wayfinder migrate saturn notifications from SNS to EventBridge`. Chart:
+`/wayfinder migrate notifications from SNS to EventBridge`. Chart:
 destination "a spec for the EventBridge migration ready for /to-issues". Map
-"Wayfinder: EventBridge migration spec". Tickets: research "Which saturn
-Lambdas publish to SNS today?"; grilling "Keep SNS fan-out during cutover?",
+"Wayfinder: EventBridge migration spec". Tickets: research "Which Lambdas
+publish to SNS today?"; grilling "Keep SNS fan-out during cutover?",
 blocked by the research ticket. Next session: frontier is the research
-ticket (unblocked) — claim, resolve, close, map gets `- [Which saturn
-Lambdas publish to SNS today?](url): 7 handlers in dione+mimas`.
+ticket (unblocked) - claim, resolve, close, map gets `- [Which Lambdas
+publish to SNS today?](url): 7 handlers in the billing and orders services`.

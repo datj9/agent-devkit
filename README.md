@@ -83,9 +83,9 @@ No AI tool ships with any of this. That's why you need it.
 | /git-workflow | Guided branch → commit → MR |
 | /deps | Audit + upgrade dependencies (npm/yarn + uv/poetry/pip): scan outdated + CVEs, upgrade minor/patch only, verify with the repo's own tests, hold majors; ticket optional (ticketless runs use `chore/deps`) |
 | /ci-variables | Adds, updates, or deletes a GitLab CI variable or one entry inside DEPLOY_CONFIG across chosen env scopes of any GitLab project; mandatory backup, reviewed plan, post-write verify, and restore |
-| /post-gitlab-review | Posts review findings to a GitLab MR as inline threads anchored to the exact line that needs changing; consumes /review output |
-| /reverify-mr | Re-verifies an MR after fix commits — confirms each prior finding fixed, delta-reviews the new commits, replies "✅ Verified fixed" and resolves the discussion threads; composes /review + /post-gitlab-review |
-| /report-gitlab-issue | Files a classified GitLab issue for a real blocker hit while working; tags an engineer to decide when label / severity / owner is unclear |
+| /post-review | Posts review findings to a GitLab MR as inline threads anchored to the exact line that needs changing; consumes /review output |
+| /reverify | Re-verifies an MR after fix commits — confirms each prior finding fixed, delta-reviews the new commits, replies "✅ Verified fixed" and resolves the discussion threads; composes /review + /post-review |
+| /report-issue | Files a classified GitLab issue for a real blocker hit while working; tags an engineer to decide when label / severity / owner is unclear |
 | /resolving-merge-conflicts | Finishes an in-progress merge or rebase hunk-by-hunk, by intent, never with `--abort` |
 | /wizard | Authors an interactive script for a step only a human can do (credentials, CI variables, cloud secrets, a one-off cutover); never runs it |
 | /handoff | Writes a portable handoff doc for a new harness, directory, colleague, or a side task forked mid-phase |
@@ -605,14 +605,14 @@ Change a CI/CD variable or a DEPLOY_CONFIG entry, per environment scope:
 
 Backs up every scope of the variable to `~/.agent-devkit-backups/<project>/` (mode 600), prints a per-scope plan and waits for approval, then applies, re-reads GitLab and checks changed scopes match the plan and untouched scopes match the backup. Supports add / update / delete for both DEPLOY_CONFIG entries and plain variables; `restore <backup>` rolls back.
 
-### /reverify-mr
+### /reverify
 
 Re-verify an MR after the author pushed fixes:
 ```
-/reverify-mr https://gitlab.example.com/acme/app/-/merge_requests/5352
+/reverify https://gitlab.example.com/acme/app/-/merge_requests/5352
 ```
 
-Reads the open inline review threads (or `.devkit/review.md`), checks each finding against the current source branch, delta-reviews only the commits pushed since the last review, then replies "✅ Verified fixed in `<sha>`" and resolves each fixed thread. Still-open findings get a reply explaining why and stay unresolved. New issues introduced by the fixes are posted inline via `/post-gitlab-review`. Assumes `glab` is authenticated — see `skills/_shared/gitlab-access.md`.
+Reads the open inline review threads (or `.devkit/review.md`), checks each finding against the current source branch, delta-reviews only the commits pushed since the last review, then replies "✅ Verified fixed in `<sha>`" and resolves each fixed thread. Still-open findings get a reply explaining why and stay unresolved. New issues introduced by the fixes are posted inline via `/post-review`. Assumes `glab` is authenticated — see `skills/_shared/forge-access.md`.
 
 ### /visual-grounded-explainer
 
@@ -957,7 +957,7 @@ To add a compliance standard to the harness (e.g. ISO 9001):
 
 ## MCP Setup
 
-- **GitLab MCP** (code review, MR access): see `setup/gitlab-mcp-setup.md`
+- **GitLab MCP** (code review, MR access): see `setup/forge-gitlab.md`
 - **Notion MCP** (PRD skills): see `setup/notion-mcp-setup.md`
 - **Testmo MCP** (test-plan-generator): see `setup/testmo-mcp-setup.md`
 

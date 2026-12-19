@@ -67,6 +67,7 @@ def test_threads_group_replies_under_root_and_follow_next_pages() -> None:
     assert [t.id for t in threads] == ["11", "12"]
     assert [c.body for c in threads[0].comments] == ["finding", "reply"]
     assert threads[0].comments[0].anchored and not threads[0].resolved
+    assert (threads[0].comments[0].path, threads[0].comments[0].line) == ("a.py", 3)
     assert threads[1].resolved and threads[1].resolvable
     assert bb.get_thread(REF, "11").comments[1].body == "reply"
 

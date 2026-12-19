@@ -77,9 +77,9 @@ to the right skill.
 - /git-workflow          — guided branch → commit → MR creation
 - /deps                  — audit + upgrade dependencies (npm/yarn + uv/poetry/pip): scan outdated + CVEs, upgrade minor/patch only, verify with the repo's own tests, hold majors; ticket optional (ticketless runs use `chore/deps`)
 - /ci-variables          — add / update / delete a GitLab CI variable or a DEPLOY_CONFIG entry across env scopes of any project; backup → reviewed plan → apply → verify, with restore
-- /post-gitlab-review    — posts review findings to a GitLab MR as inline threads anchored to the exact line; consumes /review output
-- /reverify-mr           — re-verifies an MR after fix commits: confirms each prior finding fixed, delta-reviews the new commits, replies "✅ Verified fixed" and resolves the threads; composes /review + /post-gitlab-review
-- /report-gitlab-issue   — files a classified GitLab issue for a real blocker hit while working; tags an engineer to decide when label/severity/owner is unclear instead of guessing
+- /post-review    — posts review findings to a GitLab MR as inline threads anchored to the exact line; consumes /review output
+- /reverify           — re-verifies an MR after fix commits: confirms each prior finding fixed, delta-reviews the new commits, replies "✅ Verified fixed" and resolves the threads; composes /review + /post-review
+- /report-issue   — files a classified GitLab issue for a real blocker hit while working; tags an engineer to decide when label/severity/owner is unclear instead of guessing
 - /resolving-merge-conflicts — finishes an in-progress merge or rebase hunk-by-hunk, by intent, never with `--abort`
 - /wizard                — authors an interactive script for a step only a human can do (credentials, CI variables, cloud secrets, a one-off cutover); never runs it
 - /handoff                — writes a portable handoff doc for a new harness, directory, colleague, or a side task forked mid-phase

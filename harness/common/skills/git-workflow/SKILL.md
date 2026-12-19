@@ -12,7 +12,7 @@ metadata:
 # Git Workflow Guide
 
 > Language rule: All PR titles, commit messages, and descriptions must be in English.
-> GitLab access: Follow `skills/_shared/gitlab-access.md` for auth discovery, token handling, and memory persistence.
+> GitLab access: Follow `skills/_shared/forge-access.md` for auth discovery, token handling, and memory persistence.
 > Ticket format: Read `.claude/devkit-plan.json` `git_workflow` block first. It defines `branch_types`, `commit_types`, `ticket_pattern` (ERE regex), `ticket_examples`, `branch_examples`, `commit_examples`, `ticket_prefixes_doc`, `default_base_branch`, and `ask_base_branch_types`. Use those exact values in prompts and validation. Fall back to the built-in defaults (EP/LT/AI/DO, `default_base_branch: develop`, `ask_base_branch_types: [release]`) only when the config is missing.
 
 ## Step 1 — Determine Action
@@ -125,7 +125,7 @@ Generate:
 
 ## Step 2D — Create GitLab MR
 
-Follow `skills/_shared/gitlab-access.md` to authenticate.
+Follow `skills/_shared/forge-access.md` to authenticate.
 
 Resolve assignee + reviewers before creating — the `validate-mr-create` hook blocks MR
 creation without both:

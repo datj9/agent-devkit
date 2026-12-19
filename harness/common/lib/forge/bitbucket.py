@@ -123,7 +123,8 @@ class BitbucketForge(Forge):
 
         def as_comment(item: dict[str, Any]) -> Comment:
             body = str((item.get("content") or {}).get("raw", ""))
-            return Comment(str(item.get("id", "")), body, bool(item.get("inline")))
+            inline = item.get("inline") or {}
+            return Comment(str(item.get("id", "")), body, bool(inline), inline.get("path"), inline.get("to"))
 
         return [
             Thread(
