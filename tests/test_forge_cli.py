@@ -105,3 +105,28 @@ def test_unknown_host_without_config_fails_with_actionable_message(tmp_path: Pat
     result = subprocess.run([str(BIN), "remote"], cwd=repo, text=True, capture_output=True, check=False)
     assert result.returncode == 2
     assert ".devkit/config.json" in result.stderr
+
+
+POST_INLINE = Path(__file__).resolve().parents[1] / "harness" / "common" / "skills" / "post-review" / "scripts" / "post-inline.sh"
+
+
+@pytest.mark.integration
+def test_post_inline_end_to_end_on_github_without_config(github_repo) -> None:
+    repo, env = github_repo
+    routes = {
+        "POST graphql": {"data": {"repository": {"pullRequest": {"reviewThreads": {
+            "pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []}}}}},
+        "GET repos/acme/app/issues/7/comments": [],
+        "GET repos/acme/app/pulls/7/files": [{"filename": "a.py", "patch": "@@ -1,1 +1,2 @@\n a\n+b\n"}],
+        "GET repos/acme/app/pulls/7": {"title": "T", "html_url": "u", "head": {"ref": "f", "sha": "h"}, "base": {"ref": "main", "sha": "b"}},
+        "POST repos/acme/app/pulls/7/comments": {"id": 5, "line": 2, "body": "x"},
+    }
+    Path(env["FAKE_GH_ROUTES"]).write_text(json.dumps(routes))
+    result = subprocess.run(
+        ["bash", str(POST_INLINE), "https://github.com/acme/app/pull/7", "a.py", "2", "**[HIGH]** x"],
+        cwd=repo, env=env, text=True, capture_output=True, check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout.startswith("OK")
+    posts = [c for c in _log(env) if "--method" in c["argv"] and c["argv"][c["argv"].index("--method") + 1] == "POST" and c["argv"][-1].endswith("/comments")]
+    assert len(posts) == 1
