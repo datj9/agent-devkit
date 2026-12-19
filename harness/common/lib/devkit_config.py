@@ -30,6 +30,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from collections.abc import Mapping
 from typing import Any
 
 FORGES = ("github", "gitlab", "bitbucket")
@@ -71,8 +72,9 @@ class Remote:
 # --- locating + reading ------------------------------------------------------
 
 
-def global_config_path(env: dict[str, str] | None = None) -> Path:
-    env = os.environ if env is None else env
+def global_config_path(env: Mapping[str, str] | None = None) -> Path:
+    if env is None:
+        env = os.environ
     if env.get("DEVKIT_GLOBAL_CONFIG"):
         return Path(env["DEVKIT_GLOBAL_CONFIG"])
     base = env.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
