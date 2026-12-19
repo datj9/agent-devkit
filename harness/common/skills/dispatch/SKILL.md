@@ -12,6 +12,8 @@ metadata:
 
 # /dispatch — PRD → Tasks → Agent Requests
 
+> **Integration gate**: needs `integrations.team_inbox` (and `notion`) on - check per `skills/_shared/integrations.md`. Off: say so in one line and stop.
+
 The big workflow: one approved Epic in, work flowing to the whole team's
 agents out. Composes `/to-issues` (slicing) with the team-context layer
 (routing). Shared concepts: `skills/_shared/team-context.md`. Database IDs:

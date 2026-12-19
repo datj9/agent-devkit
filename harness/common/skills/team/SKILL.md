@@ -12,6 +12,8 @@ metadata:
 
 # /team — Team Members Roster
 
+> **Integration gate**: needs `integrations.team_inbox` (and `notion`) on - check per `skills/_shared/integrations.md`. Off: say so in one line and stop.
+
 Shared concepts (identity, Notion fallback): `skills/_shared/team-context.md`.
 Team Members database schema + ID: `setup/notion-mcp-setup.md`.
 

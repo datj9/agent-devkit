@@ -18,6 +18,13 @@ emit() {
   printf '{\n  "hookSpecificOutput": {\n    "hookEventName": "SessionStart",\n    "additionalContext": "%s"\n  }\n}\n' "$msg"
 }
 
+# The team inbox is an optional integration, off unless
+# integrations.team_inbox is enabled in .devkit/config.json.
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=_lib.sh
+. "$SCRIPT_DIR/_lib.sh"
+devkit_config enabled team_inbox >/dev/null 2>&1 || exit 0
+
 # No identity configured -> team-context not in use; stay silent.
 [ -f "$IDENTITY_FILE" ] || exit 0
 

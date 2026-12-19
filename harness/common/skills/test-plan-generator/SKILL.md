@@ -12,6 +12,8 @@ metadata:
 
 # Test Plan Generator
 
+> **Integration gate**: Notion and Testmo are optional (`skills/_shared/integrations.md`). With `integrations.notion` off, read the PRD from the tracker or a local file; with `integrations.testmo` off, write the cases to `.devkit/test-plans/<slug>.md` instead of creating them in Testmo. Note each skipped step in one line.
+
 Read an Epic from Notion, derive test cases from acceptance criteria, and push them to Testmo.
 
 > **Language rule**: All test case titles, steps, and expected results must be written in English.

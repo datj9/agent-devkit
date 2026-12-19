@@ -11,6 +11,8 @@ metadata:
 
 # To Issues
 
+> **Integration gate**: tickets go to the configured `tracker` (`.devkit/config.json`; default the forge's issues via `devkit-forge create-issue`, `none` = `.devkit/issues/`). Reading a Notion PRD needs `integrations.notion` on (`skills/_shared/integrations.md`); otherwise take the PRD from the tracker or a local file.
+
 Decompose a plan, PRD, or design into vertical-slice tickets that engineers can grab independently. Each ticket cuts through ALL layers — schema, API, UI, tests — not horizontally across one layer.
 
 Use glossary.md for ticket prefixes (EP- / LT- / AI- / DO-) and codebase names (saturn / jupiter / regulus / alcor / phobos / ai-backoffice).

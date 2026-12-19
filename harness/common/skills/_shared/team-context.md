@@ -1,5 +1,8 @@
 # Team Context — Shared Working Context Between Engineers' Agents
 
+> Optional: active only with `integrations.team_inbox` (and `notion`) enabled in
+> `.devkit/config.json` - see `skills/_shared/integrations.md`. Off by default.
+
 Common reference for `/inbox`, `/request`, and `/claim`. These skills let every
 engineer's main agent share working context through Notion: route cross-role
 requests, show who owns which task, and target specific people (reviewer,

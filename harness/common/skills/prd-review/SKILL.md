@@ -12,6 +12,8 @@ metadata:
 
 # PRD Review
 
+> **Integration gate**: Notion is optional (`skills/_shared/integrations.md`). With `integrations.notion` off, review a PRD given as a tracker issue or a local file (`.devkit/prd/<slug>.md`) and write the report to `.devkit/prd/<slug>.review.md` instead of posting a Notion comment.
+
 Quality gate for draft Epics before they move to "Requirement Finalized".
 
 > **Language rule**: All review feedback must be written in English.

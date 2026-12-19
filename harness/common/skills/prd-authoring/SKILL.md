@@ -12,6 +12,8 @@ metadata:
 
 # PRD Authoring Assistant
 
+> **Integration gate**: Notion is optional (`skills/_shared/integrations.md`). With `integrations.notion` off, write the Epic to the configured `tracker` (as an epic / parent issue) or to `.devkit/prd/<slug>.md` using the same template, and skip the Notion-only steps with a one-line note.
+
 Help PMs write structured, implementation-ready Epics in the Product Backlog.
 
 > **Language rule**: All PRD content written to Notion **must be in English** — Background, Goal, Success Metric, User Stories, Acceptance Criteria, Impact Analysis, Risk Assessment. The only exception is **Trigger Examples** in AI PRDs, which should reflect the actual language end-users speak (e.g. Bahasa Indonesia for ID users, Arabic for SA users), as these are sample user utterances, not documentation.
@@ -24,8 +26,7 @@ claude mcp add notion --url https://mcp.notion.com/mcp
 claude mcp login notion
 ```
 
-Product Backlog database: set `NOTION_PRODUCT_BACKLOG_URL` (your workspace's Product Backlog database URL); if unset, ask the user for it.
-Data source: `collection://cc477810-e934-412f-b99b-16f4029fba6c`
+Product Backlog database: `integrations.notion.product_backlog` in `.devkit/config.json`, else `NOTION_PRODUCT_BACKLOG_URL`; if neither is set, ask the user for it.
 
 ---
 
@@ -98,7 +99,7 @@ Ask targeted questions to fill all required sections. Do not proceed to writing 
 
 ## Step 4 — Write the Epic
 
-Create the Epic in Notion using `notion-create-pages` in database `collection://cc477810-e934-412f-b99b-16f4029fba6c`.
+Create the Epic in Notion using `notion-create-pages` in the Product Backlog database (`integrations.notion.product_backlog` in `.devkit/config.json`, else `NOTION_PRODUCT_BACKLOG_URL`; if neither is set, ask the user).
 
 ### Page Properties
 

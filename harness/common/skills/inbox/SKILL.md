@@ -12,6 +12,8 @@ metadata:
 
 # /inbox — Triage Incoming Requests & My Tasks
 
+> **Integration gate**: needs `integrations.team_inbox` (and `notion`) on - check per `skills/_shared/integrations.md`. Off: say so in one line and stop.
+
 Shared concepts (identity, schema, routing, lifecycle): `skills/_shared/team-context.md`.
 
 ## Step 1 — Verify prerequisites

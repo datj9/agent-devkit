@@ -12,6 +12,8 @@ metadata:
 
 # /gap-check — PRD ↔ Implementation Drift Audit
 
+> **Integration gate**: Notion is optional (`skills/_shared/integrations.md`). With `integrations.notion` off, read the PRD from the tracker or `.devkit/prd/<slug>.md` and write findings to `.devkit/prd/<slug>.review.md`.
+
 Answers: *does the code still do what the Epic says?* Three drift classes:
 
 | Class | Meaning |

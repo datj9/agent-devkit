@@ -12,6 +12,8 @@ metadata:
 
 # /claim — Task Ownership on the Notion Board
 
+> **Integration gate**: needs `integrations.team_inbox` (and `notion`) on - check per `skills/_shared/integrations.md`. Off: say so in one line and stop.
+
 Shared concepts (identity, schema): `skills/_shared/team-context.md`.
 Tasks database ID: `setup/notion-mcp-setup.md`.
 
