@@ -55,6 +55,7 @@ to the right skill.
 - /test-driven-development — test-after checklist for adding coverage to existing code; not test-first (`/tdd`)
 - /git-collaboration      — MR review-lifecycle etiquette (responding to comments, rebase, conflicts); not branch/commit/MR creation (`/git-workflow`)
 - /code-simplification    — reduces complexity in code that already works, preserving behavior exactly; not the formal review gate (`/review`)
+- /no-comments            — Comment Sicko pass: deletes comments, flags the code they excuse, encodes real constraints as types/tests/lints
 
 ### Investigation & planning discipline
 - /diagnose    — six-phase debugging loop (feedback loop → reproduce → hypothesise → instrument → fix + regression test → cleanup); writes `.devkit/diagnose.md` consumed by /bugfix
@@ -64,6 +65,10 @@ to the right skill.
 - /to-issues   — breaks an EP- PRD into vertical-slice LT- / AI- / DO- tickets (HITL vs AFK); writes `.devkit/issues.md`
 - /improve-codebase-architecture — finds shallow modules and proposes deepening opportunities; HTML report with before/after diagrams, then grills the chosen candidate into a concrete interface
 - /wayfinder   — charts a huge, foggy, multi-session effort as a map of decision tickets on GitLab issues, resolved one per session; hands off to /to-issues when the fog clears
+
+### Verification harness
+- /create-verification-skill — generates a project-local `verify-<app>` skill that drives the real app like a user and captures evidence, then proves it by running it once
+- /create-formal-verification-skill — formally verifies one high-cost property (TLA+, SMT verifier, proof) and leaves a project-local skill that rechecks it
 
 ### Vocabulary layer (model-invoked, run beneath other skills)
 - /domain-modeling — build and sharpen a project's domain terms, `CONTEXT.md`, and ADRs

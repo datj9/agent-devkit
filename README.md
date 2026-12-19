@@ -64,6 +64,7 @@ No AI tool ships with any of this. That's why you need it.
 | /test-driven-development | Test-after checklist for adding coverage to existing code — not test-first (`/tdd`) |
 | /git-collaboration | MR review-lifecycle etiquette — responding to comments, rebase, conflicts — not branch/commit/MR creation (`/git-workflow`) |
 | /code-simplification | Reduces complexity in code that already works, preserving behavior exactly — not the formal review gate (`/review`) |
+| /no-comments | Comment Sicko pass (adapted from pstack): deletes comments, flags the code they excuse, encodes real constraints as types/tests/lints |
 | **Investigation & planning discipline** | |
 | /diagnose | Six-phase debugging discipline (build feedback loop → reproduce → hypothesise → instrument → fix + regression test → cleanup). Output: `.devkit/diagnose.md` |
 | /grill-me | Interrogates a plan / PRD one question at a time with recommended answers until ambiguity collapses. Output: `.devkit/grill-result.md` |
@@ -72,6 +73,9 @@ No AI tool ships with any of this. That's why you need it.
 | /to-issues | Breaks an EP- PRD into vertical-slice LT- / AI- / DO- tickets (HITL vs AFK). Output: `.devkit/issues.md` |
 | /improve-codebase-architecture | Finds shallow modules, proposes deepening opportunities. Output: self-contained HTML report in `$TMPDIR` with before/after diagrams |
 | /wayfinder | Charts a huge, foggy, multi-session effort as a map of decision tickets on GitLab issues, resolved one per session; hands off to `/to-issues` when the fog clears |
+| **Verification harness (adapted from pstack)** | |
+| /create-verification-skill | Generates a project-local `verify-<app>` skill that drives the real app like a user and captures evidence, proven by one end-to-end run |
+| /create-formal-verification-skill | Formally verifies one high-cost property (TLA+, SMT verifier, proof) and leaves a project-local skill that rechecks it |
 | **Vocabulary layer (model-invoked, run beneath other skills)** | |
 | /domain-modeling | Builds and sharpens a project's domain terms, `CONTEXT.md`, and ADRs |
 | /codebase-design | Deep-module vocabulary (module, interface, depth, seam, adapter, leverage, locality) for shaping a module's interface |
