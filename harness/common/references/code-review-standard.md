@@ -22,7 +22,7 @@ to open and which rules to recall. This standard closes both gaps.
    the standard is a PR, not a prompt.
 3. **Coverage accounting.** Every in-scope file ends the review either
    `reviewed` or `skipped` with a written reason. A review that silently omits
-   files is not evidence of anything (ISO 27001 A.14.2).
+   files is not evidence of anything.
 4. **Fixed severity taxonomy.** Findings carry a severity and a category from
    the closed sets below — never free-form adjectives.
 
@@ -43,7 +43,7 @@ acceptable mode here:
 
 - **No private source reaches a third-party model endpoint.** Default mode ships
   changed files to whatever LLM URL is configured; that is a new data processor
-  and needs approval we do not have (A.10.1.1, A.13.2.1).
+  and needs approval we do not have (Data Protection).
 - **No second API key** to provision, rotate, or leak in CI.
 - Review quality stays at the session model's level instead of whatever endpoint
   someone configured once.
@@ -78,7 +78,7 @@ there break callers who never see this PR.
 
 `bug`, `security`, `performance`, `maintainability`, `test`, `style`,
 `documentation`, `other`. One per finding. `security` findings additionally
-carry the ISO 27001 control from [security.md](../rules/security.md) (e.g. `A.9.4.2`).
+carry the security category from [security.md](../rules/security.md) (and the control id when a compliance pack is installed).
 
 ## CI security reports
 

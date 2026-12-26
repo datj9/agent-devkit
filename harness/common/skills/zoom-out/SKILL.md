@@ -1,6 +1,6 @@
 ---
 name: zoom-out
-description: Maps a codebase area at a higher level of abstraction — lists relevant modules, inbound callers, and outbound dependencies in glossary vocabulary so an engineer can build a mental model fast without deep-reading any single file. Use when user says "zoom out", "give me a map of X", "I don't know this code", "explain how X fits in", "where does X get called from", "what depends on this", or starts work in an unfamiliar area of node-api / web-app / django-api / agent-service / mcp-server / ai-backoffice.
+description: Maps a codebase area at a higher level of abstraction — lists relevant modules, inbound callers, and outbound dependencies in glossary vocabulary so an engineer can build a mental model fast without deep-reading any single file. Use when user says "zoom out", "give me a map of X", "I don't know this code", "explain how X fits in", "where does X get called from", "what depends on this", or starts work in an unfamiliar area of node-api / web-app / django-api / agent-service / mcp-server / ai-service.
 metadata:
   version: 1.0.0
   author: agent-devkit

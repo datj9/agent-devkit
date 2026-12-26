@@ -47,7 +47,7 @@ there.
 For each slice, decide routing before creating anything:
 
 1. Codebase → role: node-api/django-api → `backend`, web-app → `frontend`,
-   agent-service/mcp-server/ai-backoffice → `ai`, infra → `devops`.
+   agent-service/mcp-server/ai-service → `ai`, infra → `devops`.
 2. `/team who-owns <codebase>` → if exactly one active owner, propose them as
    named Assignee; if several, leave role-routed (first claim wins); if none,
    warn that the slice will sit unclaimed.

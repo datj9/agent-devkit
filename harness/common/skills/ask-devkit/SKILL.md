@@ -86,7 +86,7 @@ the words, not the process, are the problem.
 - `/quick-review`, `/quick-audit` — informal in-the-moment checks, not the
   formal `/review` / `/audit` gates.
 - `/security-audit` — coverage-led vulnerability hunt with adversarial verify
-  and `findings.json`; not the ISO 27001 `/audit` gate.
+  and `findings.json`; not the security baseline `/audit` gate.
 - `/token-report` — per-repo Claude token usage.
 - `/prd-authoring`, `/prd-review`, `/test-plan-generator` — author a PRD in
   Notion, gate it for quality, then generate its Testmo test cases.

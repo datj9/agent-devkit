@@ -7,7 +7,7 @@ product repos.
 
 | Skill | Job |
 | --- | --- |
-| `/audit` | ISO 27001 control PASS/FAIL + dependency CVE scan -> `.devkit/security-audit.md` |
+| `/audit` | security baseline category PASS/FAIL + dependency CVE scan -> `.devkit/security-audit.md` |
 | `/quick-audit` | Informal OWASP self-check while coding |
 | `/security-audit` | Multi-phase vuln hunt with coverage ledger + adversarial verification |
 

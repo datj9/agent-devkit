@@ -48,7 +48,7 @@ skip_warning_for() {
     coder)    echo "No auto-code — engineer will implement manually." ;;
     tester)   echo "No tests generated. Coverage may drop below 80%." ;;
     reviewer) echo "Code not reviewed against team conventions." ;;
-    security) echo "ISO 27001 compliance not checked. Required for auth/PII changes." ;;
+    security) echo "Security baseline not checked. Required for auth/PII changes." ;;
     diagnose) echo "No root cause analysis — proceeding without diagnosis." ;;
     *)        echo "" ;;
   esac

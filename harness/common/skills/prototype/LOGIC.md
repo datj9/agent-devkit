@@ -2,7 +2,7 @@
 
 A tiny interactive terminal app that lets the user drive a state model by hand. Use this when the question is about **business logic, state transitions, or data shape** — the kind of thing that looks reasonable on paper but only feels wrong once you push it through real cases.
 
-Fits node-api handlers, django-api / mcp-server services, ai-backoffice flows, and agent-service logic. For web-app UI exploration use [UI.md](UI.md) instead.
+Fits node-api handlers, django-api / mcp-server services, ai-service flows, and agent-service logic. For web-app UI exploration use [UI.md](UI.md) instead.
 
 ## When this is the right shape
 
@@ -24,7 +24,7 @@ Before writing code, write down the state model and the question being prototype
 Use whatever the host codebase uses:
 
 - **node-api / web-app** → TypeScript via `npm` / `npx tsx <path>`
-- **django-api / mcp-server / ai-backoffice / agent-service** → Python via `python <path>` or `pytest`
+- **django-api / mcp-server / ai-service / agent-service** → Python via `python <path>` or `pytest`
 
 Match existing conventions for tooling — don't add a new package manager or runtime just for the prototype.
 

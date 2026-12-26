@@ -7,7 +7,7 @@
 This is not a replacement for Claude Code's built-in skills, agents, or context management. Those are general-purpose and work great out of the box. **agent-devkit adds the team layer on top:**
 
 - **Team conventions** — git branch format (`feat/PROJ-123`), commit style, PR requirements, configurable ticket prefixes, environments and protected branches (`.devkit/config.json`), glossary terms
-- **Security posture** — ISO 27001 controls (A.9, A.10, A.12.4, A.14.2), schema validation at API boundaries, JWT signature verification, CSRF on state-changing requests
+- **Security posture** — security baseline controls (access control, data protection, audit logging, secure development), schema validation at API boundaries, JWT signature verification, CSRF on state-changing requests
 - **Project knowledge** — optional stack packs under `harness/packs/<stack>/` and per-repo project skills under `harness/projects/<name>/`
 - **Workflows** — `/feature`, `/bugfix`, `/review`, `/audit` orchestrate agents through a plan → code → test → review → security pipeline
 - **Guard rails** — block pushes to protected branches (`main`/`master` by default), enforce branch naming, scan for hardcoded secrets before commit
@@ -55,12 +55,12 @@ No AI tool ships with any of this. That's why you need it.
 | /implement | Builds one already-specced ticket (or a spec's ticket graph) test-first, reviews it, and commits |
 | /bugfix | Bug fix: diagnose → spec gate → code → test → review |
 | /review | Code review against the deterministic scope + committed rule packs (+ auto security if auth/PII detected) |
-| /audit | ISO 27001 security audit + dependency CVE scan, using the security-only rule pack |
-| /security-audit | Coverage-led vulnerability hunt (vendored Cloudflare workflow) with adversarial verify and `findings.json` — not the ISO 27001 gate (`/audit`) |
+| /audit | Security baseline audit + dependency CVE scan, using the security-only rule pack |
+| /security-audit | Coverage-led vulnerability hunt (vendored Cloudflare workflow) with adversarial verify and `findings.json` — not the security baseline gate (`/audit`) |
 | **Quick checks (informal, in-the-moment)** | |
 | /quick-review | Fast persona-driven critique while actively coding — not the PR gate (`/review`) |
 | /debugging | First-look triage (reproduce → hypothesize → eliminate) before escalating to `/diagnose` |
-| /quick-audit | Quick OWASP self-check on code just written — not the ISO 27001 gate (`/audit`) |
+| /quick-audit | Quick OWASP self-check on code just written — not the security baseline gate (`/audit`) |
 | /test-driven-development | Test-after checklist for adding coverage to existing code — not test-first (`/tdd`) |
 | /git-collaboration | PR review-lifecycle etiquette — responding to comments, rebase, conflicts — not branch/commit/PR creation (`/git-workflow`) |
 | /code-simplification | Reduces complexity in code that already works, preserving behavior exactly — not the formal review gate (`/review`) |
@@ -119,7 +119,7 @@ These short, always-on rules ship to every target:
 | `coding-style.md` | Immutability, file organization (<800 lines), error handling, input validation |
 | `meaningful-names.md` | No `tmp`/`val`/`data`/single letters, booleans prefixed `is`/`has`, collections plural |
 | `agent-behavior.md` | Think before coding, surgical changes (minimal diffs), goal-driven execution |
-| `security.md` | ISO 27001 controls, no hardcoded secrets, input validation, XSS/CSRF/injection prevention |
+| `security.md` | Security baseline controls, no hardcoded secrets, input validation, XSS/CSRF/injection prevention |
 | `testing.md` | TDD workflow, 80% coverage minimum, unit + integration + E2E |
 | `git-workflow.md` | Branch naming, commit message format, PR requirements |
 | `context-hygiene.md` | Session focus — recommends `/clear` or `/compact` when topic shifts |
@@ -159,10 +159,12 @@ rules that `install.sh` prepends to `.opencodereview/rule.json`.
 | `serverless-yup` | Serverless Framework Node.js backends validating DTOs with Yup |
 | `django-drf` | Django + DRF: permission classes, simple-history audit trail, `/api/v1` + drf-spectacular |
 | `python-ai` | LangChain / LangGraph agent services and Python MCP tool servers |
+| `iso27001` | Optional compliance pack: ISO 27001 control mapping (Access Control → A.9.4.1/A.9.4.2, Data Protection → A.10.1.1, Audit Logging → A.12.4.1, Secure Development → A.14.2.5); tells `/audit` and `/review` to cite the control id on every security finding |
 
 ```bash
 ./install.sh typescript --pack react-antd --pack hasura
 ./install.sh python --pack django-drf
+./install.sh typescript --pack iso27001
 ```
 
 ### Project-specific skills (Claude and Codex targets)
@@ -390,7 +392,7 @@ Typical daily workflow:
 2. Write code          → hooks auto-lint on every save
 3. /feature            → full feature: plan → code → test → review → security
 4. /review             → code review (+ auto security if auth/PII detected)
-5. /audit              → ISO 27001 audit + dependency CVE scan
+5. /audit              → security baseline audit + dependency CVE scan
 6. /git-workflow       → commit and create PR
 ```
 
@@ -590,13 +592,13 @@ Reviews code against team conventions. Automatically triggers security review if
 
 ### /audit
 
-ISO 27001 security audit + dependency CVE scan:
+Security baseline audit + dependency CVE scan:
 ```
 /audit
 /audit https://github.com/acme/app/pull/23
 ```
 
-Per-control (A.9, A.10, A.12.4, A.14.2) PASS/FAIL with findings. Auto-detects package manager and scans for CVEs. Can post to Notion task or PR comment.
+Per-category (access control, data protection, audit logging, secure development) PASS/FAIL with findings. Auto-detects package manager and scans for CVEs. Can post to Notion task or PR comment.
 
 ---
 
@@ -984,8 +986,8 @@ To point at additional stores, set `DEVKIT_TRANSCRIPT_PATHS` (colon-separated ab
 
 Drop any `.md` file into `.claude/rules/` in a Claude project, `.codex/rules/` in a Codex project, or `.agents/rules/` in a DeepSeek Harness project. Re-run the tool from the project root so the root instructions can point the agent at the new rule.
 
-To add a compliance standard to the harness (e.g. ISO 9001):
-1. Create `harness/iso9001/rules/` with rule files
+To add a compliance standard to the harness (e.g. SOC 2):
+1. Create `harness/soc2/rules/` with rule files
 2. Update `install.sh` to accept the new flag
 3. Engineers re-run `install.sh`
 

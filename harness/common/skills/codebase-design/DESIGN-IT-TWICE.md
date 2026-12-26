@@ -16,7 +16,7 @@ Before spawning sub-agents, write a user-facing explanation of the problem space
 
 - The constraints any new interface would need to satisfy
 - The dependencies it would rely on, and which category they fall into (see [DEEPENING.md](DEEPENING.md))
-- A rough illustrative code sketch in TypeScript (node-api / web-app) or Python (django-api / mcp-server / ai-backoffice / agent-service) to ground the constraints — not a proposal, just a way to make the constraints concrete
+- A rough illustrative code sketch in TypeScript (node-api / web-app) or Python (django-api / mcp-server / ai-service / agent-service) to ground the constraints — not a proposal, just a way to make the constraints concrete
 
 Show this to the user, then immediately proceed to Step 2. The user reads and thinks while the sub-agents work in parallel.
 

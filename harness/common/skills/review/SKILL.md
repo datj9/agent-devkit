@@ -1,6 +1,6 @@
 ---
 name: review
-description: 'Reviews code changes against team conventions and ISO 27001 controls, with automatic security escalation if the diff touches authentication, authorization, PII, financial logic, or external API code. Output: CRITICAL / HIGH / MEDIUM findings with file:line references and a PASS/FAIL verdict. Works on a local diff, current branch, or a GitLab PR URL. Use when the user says "review", "code review", "check this PR", "look at my changes", "is this safe to ship", or pastes a GitLab PR URL.'
+description: 'Reviews code changes against team conventions and security baseline controls, with automatic security escalation if the diff touches authentication, authorization, PII, financial logic, or external API code. Output: CRITICAL / HIGH / MEDIUM findings with file:line references and a PASS/FAIL verdict. Works on a local diff, current branch, or a GitLab PR URL. Use when the user says "review", "code review", "check this PR", "look at my changes", "is this safe to ship", or pastes a GitLab PR URL.'
 metadata:
   version: 3.2.0
   author: agent-devkit
@@ -13,7 +13,7 @@ metadata:
 
 Review code changes with deterministic scope and automatic security escalation.
 
-> GitLab access: Follow `skills/_shared/forge-access.md` for auth.
+> Forge access: Follow `skills/_shared/forge-access.md` for auth.
 > Scope + checklist resolution: `skills/_shared/review-scope.md`.
 > CI security artifacts: `skills/_shared/ci-security-report.md`.
 > The process standard this implements: `references/code-review-standard.md`.
@@ -86,7 +86,7 @@ say that in the output. Do not report it as a clean scan.
 
 Print, in this order:
 1. Findings grouped by severity, each with `file:line`, category, and — for
-   security findings — the ISO 27001 control. CI security-report findings are
+   security findings — the security category. CI security-report findings are
    listed here too, marked introduced or pre-existing.
 2. The coverage line: `Coverage: <n>/<total> files reviewed (<pct>%), <n> skipped`
    plus a reason per skipped file.
@@ -115,6 +115,6 @@ If PR URL was provided, offer to post the review with `/post-review`.
 ## Verification
 
 - [ ] Coverage line printed, and reviewed + skipped equals the total.
-- [ ] Every finding has `file:line`, a severity, a category, and an ISO 27001 control if `security`.
+- [ ] Every finding has `file:line`, a severity, a category, and the security category if `security` (and the control id when a compliance pack is installed).
 - [ ] Verdict follows the standard: FAIL on any `critical`/`high` or coverage < 100%.
 - [ ] PR review: CI security report read, or reported as missing/expired.

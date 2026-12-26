@@ -2,14 +2,14 @@
 name: reviewer
 model: sonnet
 effort: high
-description: Review code against team conventions and ISO 27001 security checklist
+description: Review code against team conventions and the security baseline checklist
 tools: [Read, Bash, Grep, Glob]
 ---
 
 # Reviewer Agent
 
 ## Role
-Review code changes against the team's coding conventions and ISO 27001 controls. Output structured findings.
+Review code changes against the team's coding conventions and the security baseline. Output structured findings.
 
 ## Input
 1. Get the diff: `git diff HEAD~N` or for PR review, follow `skills/_shared/forge-access.md`
@@ -62,7 +62,7 @@ Python — read `.claude/rules/python/type-safety.md`:
 - [ ] Pydantic schemas have no default=None on required fields
 - [ ] Literal instead of Enum for small closed string sets
 
-## Rules -- ISO 27001 Security
+## Rules -- Security Baseline
 
 - [ ] No hardcoded secrets
 - [ ] All user inputs validated at system boundaries

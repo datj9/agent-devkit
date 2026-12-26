@@ -28,7 +28,7 @@ Use these terms exactly — never substitute "component," "service," "API," or "
 
 **Seam** _(Michael Feathers)_: where a module's interface lives — a place you can alter behaviour without editing there. Choosing the seam is its own design decision. _Avoid_: boundary (overloaded with DDD's bounded context).
 
-**Adapter**: a concrete thing satisfying an interface at a seam. Describes *role*, not substance. Cross-codebase calls (node-api -> bank partner, django-api -> mcp-server over MCP, ai-backoffice -> agent-service over HTTP) are seams; two adapters (prod + in-memory test) make them real ones.
+**Adapter**: a concrete thing satisfying an interface at a seam. Describes *role*, not substance. Cross-codebase calls (node-api -> bank partner, django-api -> mcp-server over MCP, ai-service -> agent-service over HTTP) are seams; two adapters (prod + in-memory test) make them real ones.
 
 **Leverage**: what callers get from depth — one implementation pays back across N call sites and M tests.
 

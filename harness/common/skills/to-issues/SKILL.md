@@ -15,7 +15,7 @@ metadata:
 
 Decompose a plan, PRD, or design into vertical-slice tickets that engineers can grab independently. Each ticket cuts through ALL layers — schema, API, UI, tests — not horizontally across one layer.
 
-Use glossary.md for ticket prefixes (configured) and codebase names (node-api / web-app / django-api / agent-service / mcp-server / ai-backoffice).
+Use glossary.md for ticket prefixes (configured) and codebase names (node-api / web-app / django-api / agent-service / mcp-server / ai-service).
 
 ## Process
 

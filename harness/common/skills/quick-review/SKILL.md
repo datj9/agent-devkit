@@ -1,6 +1,6 @@
 ---
 name: quick-review
-description: Gives a fast, persona-driven critique of the code you're actively writing — a gut-check before you commit, not a substitute for the formal PR gate. Use when the user says "does this look right", "critique this", "sanity check this code", "quick review before I commit", or wants informal feedback on a function/file they just wrote. For the deterministic PR-scoped review with ISO 27001 escalation and coverage tracking, use `/review` instead.
+description: Gives a fast, persona-driven critique of the code you're actively writing — a gut-check before you commit, not a substitute for the formal PR gate. Use when the user says "does this look right", "critique this", "sanity check this code", "quick review before I commit", or wants informal feedback on a function/file they just wrote. For the deterministic PR-scoped review with security baseline escalation and coverage tracking, use `/review` instead.
 metadata:
   version: 1.0.0
   author: agent-devkit

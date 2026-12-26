@@ -1,4 +1,4 @@
-# Security — ISO 27001 Controls
+# Security — Baseline Controls
 
 ## Mandatory Checks Before Every Commit
 - [ ] No hardcoded secrets (API keys, passwords, tokens, private keys)
@@ -9,17 +9,19 @@
 - [ ] Sensitive data not written to logs
 - [ ] Rate limiting considered for public-facing endpoints
 
-## ISO 27001 Control Mapping
+## Baseline Control Mapping
 
-| OWASP Risk | ISO 27001 Control | Requirement |
-|------------|-------------------|-------------|
-| Injection | A.14.2.5 | Parameterized queries; never string-concat SQL |
-| Broken Auth | A.9.4.2 | JWT/session validation on all protected routes |
-| Sensitive Data | A.10.1.1 | Encrypt PII at rest and in transit (HTTPS always) |
-| Access Control | A.9.4.1 | Principle of least privilege on all resources |
-| Logging | A.12.4.1 | Audit trail for all data modification events |
+| OWASP Risk | Requirement |
+|------------|-------------|
+| Injection | Parameterized queries; never string-concat SQL |
+| Broken Auth | JWT/session validation on all protected routes |
+| Sensitive Data | Encrypt PII at rest and in transit (HTTPS always) |
+| Access Control | Principle of least privilege on all resources |
+| Logging | Audit trail for all data modification events |
 
-## Audit Trail (A.12.4)
+If your organisation tracks a compliance framework (e.g. SOC 2), install the matching optional pack (`--pack <name>`) and cite the control id alongside each finding.
+
+## Audit Trail
 Log for every data modification: timestamp, user ID, action, resource ID.
 Logs must be retained and not deletable by the application.
 

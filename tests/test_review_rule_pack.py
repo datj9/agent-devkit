@@ -127,10 +127,13 @@ def test_install_writes_security_pack_verbatim(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_security_pack_cites_every_mandatory_iso_control() -> None:
+def test_security_pack_covers_every_security_category() -> None:
     rule_text = json.loads(SECURITY_PACK.read_text())["rules"][0]["rule"]
+    for category in ["Access Control", "Data Protection", "Audit Logging", "Secure Development"]:
+        assert category in rule_text, f"security pack does not cover {category}"
     for control in ["A.9.4.1", "A.9.4.2", "A.10.1.1", "A.12.4.1", "A.14.2.5"]:
-        assert control in rule_text, f"security pack does not cite {control}"
+        assert control not in rule_text, f"security pack must not cite {control}"
+    assert "ISO 27001" not in rule_text, "security pack must not mention ISO 27001"
 
 
 @pytest.mark.unit

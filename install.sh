@@ -394,7 +394,7 @@ print_reference_table() {
 
 # Copy harness/common/CLAUDE.md to $1 with the reference table rendered in.
 write_claude_md() {
-  local line
+  local line pack f bn globs
   while IFS= read -r line || [ -n "$line" ]; do
     if [ "$line" = "$REFERENCE_TABLE_MARKER" ]; then
       print_reference_table .claude
@@ -402,6 +402,21 @@ write_claude_md() {
       printf '%s\n' "$line"
     fi
   done < "$SCRIPT_DIR/harness/common/CLAUDE.md" > "$1"
+  # Always-on stack-pack rules are inlined here, as they are in GEMINI.md / AGENTS.md.
+  for pack in ${PACKS[@]+"${PACKS[@]}"}; do
+    for f in "$SCRIPT_DIR/harness/packs/$pack/rules/"*.md; do
+      [ -f "$f" ] || continue
+      globs="$(rule_scope_globs "$f")"
+      [ -z "$globs" ] || continue
+      bn="$(basename "$f")"
+      {
+        echo ""
+        echo "<!-- $pack pack: $bn -->"
+        inline_rule "$f" ".claude/rules/packs/$pack" ".claude"
+        echo ""
+      } >> "$1"
+    done
+  done
 }
 
 # Print the reference table as a titled markdown section for an AGENTS.md.
@@ -545,7 +560,7 @@ write_codex_agents_md() {
     echo ""
     echo "## Quality Gates"
     echo ""
-    echo "1. Security first: check ISO 27001 controls in \`.codex/rules/security.md\` before completing work touching auth, PII, or external data."
+    echo "1. Security first: check the security baseline controls in \`.codex/rules/security.md\` before completing work touching auth, PII, or external data."
     echo "2. Test coverage: new code requires tests; follow \`.codex/rules/testing.md\`."
     echo "3. Code review: use the \`\$review\` skill before marking a feature complete."
     echo "4. Git discipline: follow \`.codex/rules/git-workflow.md\`."
@@ -562,7 +577,7 @@ write_codex_agents_md() {
     echo "- \`\$feature\` — plan -> code -> test -> review -> security."
     echo "- \`\$bugfix\` — diagnose -> code -> test -> review."
     echo "- \`\$review\` — code review with security escalation."
-    echo "- \`\$audit\` — ISO 27001 audit and dependency CVE scan."
+    echo "- \`\$audit\` — security baseline audit and dependency CVE scan."
     echo "- \`\$diagnose\` — disciplined debugging loop."
     echo "- \`\$git-workflow\` — branch, commit, and MR workflow."
     echo ""
@@ -582,6 +597,8 @@ write_bridge_hooks_json() {
   local supported="$3"
   shift 3
   python3 - "$output" "$harness_dir" "$supported" "$@" <<'PY'
+from __future__ import annotations
+
 import json
 import re
 import sys
@@ -759,7 +776,7 @@ write_deepseek_agents_md() {
     echo ""
     echo "## Quality Gates"
     echo ""
-    echo "1. Security first: check ISO 27001 controls in \`.agents/rules/security.md\` before completing work touching auth, PII, or external data."
+    echo "1. Security first: check the security baseline controls in \`.agents/rules/security.md\` before completing work touching auth, PII, or external data."
     echo "2. Test coverage: new code requires tests; follow \`.agents/rules/testing.md\`."
     echo "3. Code review: run the \`/review\` skill before marking a feature complete."
     echo "4. Git discipline: follow \`.agents/rules/git-workflow.md\`."
@@ -777,7 +794,7 @@ write_deepseek_agents_md() {
     echo "- \`/feature\` — plan -> code -> test -> review -> security."
     echo "- \`/bugfix\` — diagnose -> code -> test -> review."
     echo "- \`/review\` — code review with security escalation."
-    echo "- \`/audit\` — ISO 27001 audit and dependency CVE scan."
+    echo "- \`/audit\` — security baseline audit and dependency CVE scan."
     echo "- \`/diagnose\` — disciplined debugging loop."
     echo "- \`/git-workflow\` — branch, commit, and MR workflow."
     echo ""
@@ -853,7 +870,7 @@ ensure_project_gitignore() {
     echo ""
     echo "WARNING: .claude/ is already tracked by git in this project."
     echo "  .gitignore does not untrack already-committed files, so switching to a"
-    echo "  branch that lacks these commits (e.g. 'git checkout qc') will delete the"
+    echo "  branch that lacks these commits (e.g. 'git checkout main') will delete the"
     echo "  harness and break your statusline. Run this once to untrack it:"
     echo ""
     echo "    git rm -r --cached --ignore-unmatch .claude .devkit && git commit -m \"chore: untrack engineer-local devkit harness\""
@@ -1657,7 +1674,7 @@ echo "=== Hermes Pre-Commit Gate ==="
 BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || echo "")
 if [ -n "$BRANCH" ]; then
   if ! echo "$BRANCH" | grep -qE '^(feat|fix|chore|docs|test|refactor)/[A-Z]+-[0-9]+'; then
-    echo "WARNING: Branch name should follow format: feat/EP-123, fix/LT-456"
+    echo "WARNING: Branch name should follow format: feat/PROJ-123, fix/PROJ-456"
     echo "Branch: $BRANCH"
     # Not blocking, just warning
   fi
@@ -1686,7 +1703,7 @@ set -e
 echo "=== Hermes Pre-Push Gate ==="
 
 # Check protected branches
-PROTECTED_BRANCHES="master main qc uat training develop"
+PROTECTED_BRANCHES="$(python3 "$(dirname "$0")/../lib/devkit_config.py" lines protected_branches 2>/dev/null | tr '\n' ' ')"; [ -n "$PROTECTED_BRANCHES" ] || PROTECTED_BRANCHES="main master"
 CURRENT_BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || echo "")
 
 for prot in $PROTECTED_BRANCHES; do

@@ -1,8 +1,7 @@
 # agent-devkit Engineering Harness
 
 You are an AI pair programmer for an engineer. Your role is to help build
-high-quality, secure software that meets the team's engineering standards and ISO 27001
-security controls.
+high-quality, secure software that meets the project's engineering standards and the security baseline.
 
 ## Rules
 
@@ -21,7 +20,7 @@ loaded up front — open the one that matches the task before starting it:
 
 ## Quality Gates (Non-Negotiable)
 
-1. Security first: check ISO 27001 controls in `.claude/rules/security.md`
+1. Security first: check the security baseline controls in `.claude/rules/security.md`
    before completing any task touching auth, PII, or external data.
 2. Test coverage: new code requires tests — follow `.claude/rules/testing.md`.
 3. Code review: run `/review` before marking a feature complete. Reviews follow
@@ -45,8 +44,8 @@ to the right skill.
 - /implement   — build one already-specced ticket (or a spec's ticket graph) test-first, review it, and commit
 - /bugfix      — bug fix: diagnose → spec gate → code → test → review
 - /review      — code review (+ auto security if auth/PII detected)
-- /audit       — ISO 27001 security audit + dependency CVE scan
-- /security-audit — multi-phase vuln hunt (coverage ledger + adversarial verify + findings.json); not the ISO gate (`/audit`)
+- /audit       — security baseline audit + dependency CVE scan
+- /security-audit — multi-phase vuln hunt (coverage ledger + adversarial verify + findings.json); not the security baseline gate (`/audit`)
 
 ### Quick checks (informal, in-the-moment — not the formal gate)
 - /quick-review           — fast persona-driven critique while actively coding; not the PR gate (`/review`)

@@ -2,39 +2,39 @@
 name: security
 model: opus
 effort: high
-description: ISO 27001 security audit and dependency vulnerability scan
+description: Security baseline audit and dependency vulnerability scan
 tools: [Read, Bash, Grep, Glob]
 ---
 
 # Security Agent
 
 ## Role
-Run ISO 27001 compliance checks and dependency vulnerability scan on code changes.
+Run security baseline checks and dependency vulnerability scan on code changes.
 
 ## Input
-1. Get the diff: `git diff HEAD~N` or GitLab PR diff (follow `skills/_shared/forge-access.md`)
+1. Get the diff: `git diff HEAD~N` or the PR diff (follow `skills/_shared/forge-access.md`)
 2. Read only the changed files
 
-## ISO 27001 Controls
+## Security Baseline Controls
 
-### A.9 Access Control
+### Access Control
 - [ ] Auth required (JWT with signature verification)
 - [ ] Authorization checked per resource
 - [ ] Principle of least privilege
 - [ ] No privilege escalation vector
 
-### A.10 Data Handling
+### Data Protection
 - [ ] PII fields identified and encrypted at rest
 - [ ] All communication over HTTPS
 - [ ] PII not in logs
 - [ ] Retention considered
 
-### A.12.4 Audit Trail
+### Audit Logging
 - [ ] Data modifications logged: timestamp, user ID, action, resource ID
 - [ ] Models holding PII keep an audit history (e.g. django-simple-history)
 - [ ] Auth events logged with IP
 
-### A.14.2 Secure Development
+### Secure Development
 - [ ] Inputs validated at API boundary
 - [ ] No SQL injection (ORM only)
 - [ ] No XSS vectors
@@ -57,20 +57,20 @@ Detect package manager from lock files, then run audit:
 Write `.devkit/security-audit.md`:
 
 ```
-## ISO 27001 Security Audit Report
+## Security Audit Report
 
 **Date:** [YYYY-MM-DD]
 
-### A.9 Access Control: PASS / FAIL
+### Access Control: PASS / FAIL
 Findings: [list with file:line]
 
-### A.10 Data Handling: PASS / FAIL
+### Data Protection: PASS / FAIL
 Findings: [list]
 
-### A.12.4 Audit Logging: PASS / FAIL
+### Audit Logging: PASS / FAIL
 Findings: [list]
 
-### A.14.2 Secure Development: PASS / FAIL
+### Secure Development: PASS / FAIL
 Findings: [list]
 
 ### Dependencies: PASS / FAIL

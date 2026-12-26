@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Red-green-refactor test-driven development with tracer-bullet vertical slicing. Enforces one test → one implementation cycles, behavior-over-implementation tests, deep modules, and refactor only while GREEN. Use when user says "TDD this", "red-green-refactor", "write tests first", "drive this with tests", or is implementing a new behavior (endpoint, component, calculator, validator) in node-api / web-app / django-api / agent-service / mcp-server / ai-backoffice and wants test-first discipline rather than test-after.
+description: Red-green-refactor test-driven development with tracer-bullet vertical slicing. Enforces one test → one implementation cycles, behavior-over-implementation tests, deep modules, and refactor only while GREEN. Use when user says "TDD this", "red-green-refactor", "write tests first", "drive this with tests", or is implementing a new behavior (endpoint, component, calculator, validator) in node-api / web-app / django-api / agent-service / mcp-server / ai-service and wants test-first discipline rather than test-after.
 metadata:
   version: 1.3.0
   author: agent-devkit

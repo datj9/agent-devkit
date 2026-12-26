@@ -9,7 +9,7 @@ Written to `.devkit/diagnose.md` at the end of Phase 6 (or earlier if abandoning
 
 **Ticket:** <ticket-id>  (or "ad-hoc" if no ticket yet)
 **Date:** YYYY-MM-DD
-**Codebase:** node-api / web-app / django-api / agent-service / mcp-server / ai-backoffice
+**Codebase:** node-api / web-app / django-api / agent-service / mcp-server / ai-service
 **Environment reproduced:** local / <environment name from `.devkit/config.json`>
 **Severity:** CRITICAL / HIGH / MEDIUM / LOW
 

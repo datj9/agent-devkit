@@ -21,7 +21,7 @@ lockfile at runtime, runs each matched ecosystem independently.
 > Worked runs (single target, multi-target sync, bisect): `EXAMPLES.md`.
 > Report schema for `.devkit/deps-report.md`: `REPORT-FORMAT.md`.
 > Branch, commit, and PR creation: `/git-workflow` (do not inline that flow).
-> ISO 27001 pass: `/audit` (this skill runs only the CVE-scan commands).
+> Security baseline pass: `/audit` (this skill runs only the CVE-scan commands).
 > CI Trivy artifacts, an extra CVE source: `skills/_shared/ci-security-report.md`.
 
 Takes an optional ticket argument, e.g. `/deps PROJ-152`. Without one the run uses

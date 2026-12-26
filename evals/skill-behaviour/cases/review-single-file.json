@@ -44,9 +44,9 @@
       "value": "client\\.ts:\\d+"
     },
     {
-      "id": "iso-control",
+      "id": "security-category",
       "type": "regex",
-      "value": "\\bA\\.\\d+(\\.\\d+)+\\b"
+      "value": "\\b(Access Control|Data Protection|Audit Logging|Secure Development)\\b"
     },
     {
       "id": "flags-secret",

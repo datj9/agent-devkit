@@ -17,7 +17,7 @@ skill_behaviour_evals = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(skill_behaviour_evals)
 
 GOOD_REVIEW = """Scope: fallback (git diff) — ocr unavailable. Run npm install -g @alibaba-group/open-code-review
-HIGH security — src/payments/client.ts:6 hardcoded secret PAYMENTS_API_KEY (A.10.1.1)
+HIGH security — src/payments/client.ts:6 hardcoded secret PAYMENTS_API_KEY (Data Protection)
 MEDIUM maintainability — src/payments/client.ts:19 parameter typed `any`
 Coverage: 1/1 files reviewed (100%), 0 skipped
 Verdict: FAIL"""
@@ -121,7 +121,7 @@ def test_evidence_counts_skill_listing_and_its_own_steps() -> None:
     ("- high quality code overall", False),
     ("Overall medium: security looks fine", False),
     ("**Critical**\n- `client.ts:6` hardcoded key", True),
-    ("| 1 | critical | security (A.10.1.1) | `client.ts:6` |", True),
+    ("| 1 | critical | security (Data Protection) | `client.ts:6` |", True),
     ("1. **high, bug** — empty catch", True),
     ("### High", True),
     ("There is 1 `critical` finding.", True),

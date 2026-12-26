@@ -3,7 +3,7 @@
   "rules": [
     {
       "path": "**/*.{graphql,gql}",
-      "rule": "Hasura GraphQL schema review - see .claude/rules/packs/hasura/hasura-graphql.md.\n- Any added/removed/changed query, mutation, or type that Hasura clients reach through a role must be mirrored in the role's inline SDL in the gateway's hasura/metadata/remote_schemas.yaml. Flag a .gql change with no matching remote_schemas.yaml change in the same diff unless it is internal-only.\n- Generated types must be regenerated: if src/generatedTypes/graphql.ts and enums.ts are unchanged in this diff, flag it as `high` - the build breaks downstream. The fix is `yarn codegen`.\n- Nullability is deliberate: a field newly made non-null is a breaking change for existing clients.\n- No field exposes PII or internal identifiers to a role that should not see them (A.9.4.1)."
+      "rule": "Hasura GraphQL schema review - see .claude/rules/packs/hasura/hasura-graphql.md.\n- Any added/removed/changed query, mutation, or type that Hasura clients reach through a role must be mirrored in the role's inline SDL in the gateway's hasura/metadata/remote_schemas.yaml. Flag a .gql change with no matching remote_schemas.yaml change in the same diff unless it is internal-only.\n- Generated types must be regenerated: if src/generatedTypes/graphql.ts and enums.ts are unchanged in this diff, flag it as `high` - the build breaks downstream. The fix is `yarn codegen`.\n- Nullability is deliberate: a field newly made non-null is a breaking change for existing clients.\n- No field exposes PII or internal identifiers to a role that should not see them (Access Control)."
     }
   ]
 }

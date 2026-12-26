@@ -343,7 +343,7 @@ function UserBadge({ user }: Props) {
 After completing a simplification pass, run the stack's own commands:
 
 - **node-api / web-app**: `yarn test` (jest) and `yarn lint` (eslint --max-warnings 0)
-- **django-api / agent-service / mcp-server / ai-backoffice**: `pytest --cov`, then
+- **django-api / agent-service / mcp-server / ai-service**: `pytest --cov`, then
   `ruff check . && ruff format --check .`, then `pyright --strict`
 
 - [ ] All existing tests pass without modification

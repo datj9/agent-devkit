@@ -3,11 +3,11 @@
   "rules": [
     {
       "path": "**/*.{graphql,gql}",
-      "rule": "GraphQL schema review.\n- Generated types must be regenerated: a schema change with no matching change to the codegen output in the same diff is `high` - the build breaks downstream.\n- Nullability is deliberate: a field newly made non-null is a breaking change for existing clients.\n- Removing or renaming a field is a breaking change; flag it unless every client is updated in the same PR.\n- No field exposes PII or internal identifiers to a client or role that should not see them (A.9.4.1)."
+      "rule": "GraphQL schema review.\n- Generated types must be regenerated: a schema change with no matching change to the codegen output in the same diff is `high` - the build breaks downstream.\n- Nullability is deliberate: a field newly made non-null is a breaking change for existing clients.\n- Removing or renaming a field is a breaking change; flag it unless every client is updated in the same PR.\n- No field exposes PII or internal identifiers to a client or role that should not see them (Access Control)."
     },
     {
       "path": "**/{handlers,routes,controllers,serverless}/**/*.{ts,js}",
-      "rule": "Backend request handler review.\n- Every DTO validated with the repo's schema library at the boundary, rejecting unexpected fields (A.14.2.5).\n- Authentication and authorization checked before any business logic: 401 unauthenticated, 403 unauthorized (A.9.4.2).\n- JWT verified with signature checking - never decoded without verification.\n- Errors returned to the client carry no stack trace, internal path, or database detail; the detail goes to the log instead.\n- State-changing requests verify Origin/Referer or carry a CSRF token.\n- Rate limiting considered for anything publicly reachable."
+      "rule": "Backend request handler review.\n- Every DTO validated with the repo's schema library at the boundary, rejecting unexpected fields (Secure Development).\n- Authentication and authorization checked before any business logic: 401 unauthenticated, 403 unauthorized (Access Control).\n- JWT verified with signature checking - never decoded without verification.\n- Errors returned to the client carry no stack trace, internal path, or database detail; the detail goes to the log instead.\n- State-changing requests verify Origin/Referer or carry a CSRF token.\n- Rate limiting considered for anything publicly reachable."
     },
     {
       "path": "**/*.{tsx,jsx}",

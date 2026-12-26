@@ -10,7 +10,7 @@
 ## [LT|AI|DO] <short title>
 
 **Parent:** PROJ-<n>  (Notion link if available)
-**Codebase(s):** node-api / web-app / django-api / agent-service / mcp-server / ai-backoffice
+**Codebase(s):** node-api / web-app / django-api / agent-service / mcp-server / ai-service
 **Type:** HITL | AFK
 **Blocked by:** PROJ-<n>, PROJ-<n>  (or "none — can start immediately")
 **Estimate:** 1–3 days
@@ -57,7 +57,7 @@ HITL slices may defer these to the human who picks them up; AFK slices may not.
 ### Notes for reviewer
 
 - Cross-codebase contract changes (REST / GraphQL / MCP signature): yes / no
-- Auth / PII surface: which ISO 27001 control applies (A.9 / A.10 / A.12.4 / A.14.2)
+- Auth / PII surface: which security category applies (access control / data protection / audit logging / secure development)
 - Per-locale / per-country variants needed? yes / no
 - Feature-flagged: yes (`<flag-name>`) / no
 ```

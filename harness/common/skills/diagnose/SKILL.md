@@ -21,7 +21,7 @@ Before starting: read glossary.md, and `environments` / `ticket_prefixes` in `.d
 
 Try, in roughly this order:
 
-1. **Failing test** at the deepest seam that reaches the bug — `jest` for node-api / web-app, `pytest` for django-api / agent-service / mcp-server / ai-backoffice.
+1. **Failing test** at the deepest seam that reaches the bug — `jest` for node-api / web-app, `pytest` for django-api / agent-service / mcp-server / ai-service.
 2. **HTTP repro** — `curl` against a local dev server, or against a deployed non-production environment (from `environments`) if it reproduces only there.
 3. **CLI fixture** — feed a captured payload through a single function, diff stdout against a known-good snapshot.
 4. **Headless browser** — Playwright drives web-app, asserts on DOM / console / network.
@@ -42,7 +42,7 @@ Aim for higher reproduction rate, not necessarily a clean repro. Loop the trigge
 
 ### When you cannot build a loop
 
-Stop. Write `.devkit/diagnose.md` listing what you tried and ask the user for: (a) access to an env that reproduces, (b) a captured artifact (HAR, log dump, screen recording with timestamps), or (c) permission to add temporary `qc` instrumentation. Do **not** hypothesise without a loop.
+Stop. Write `.devkit/diagnose.md` listing what you tried and ask the user for: (a) access to an env that reproduces, (b) a captured artifact (HAR, log dump, screen recording with timestamps), or (c) permission to add temporary instrumentation. Do **not** hypothesise without a loop.
 
 ## Phase 2 — Reproduce
 

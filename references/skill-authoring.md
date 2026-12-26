@@ -79,11 +79,11 @@ Max **1024 chars**. Aim for ≤300.
 
 **Good**:
 
-> Runs an ISO 27001 security audit (controls A.9, A.10, A.12.4, A.14.2) and scans dependencies for CVEs against the project's package manager. Use when the user says "audit this", "security check", "ISO 27001", "scan for vulnerabilities", or before merging to master/uat.
+> Runs a security baseline audit (access control, data protection, audit logging, secure development) and scans dependencies for CVEs against the project's package manager. Use when the user says "audit this", "security check", "security baseline", "scan for vulnerabilities", or before merging to a protected branch.
 
 **Bad** (your old description — too short, no triggers):
 
-> ISO 27001 security audit + dependency CVE scan
+> Security baseline audit + dependency CVE scan
 
 The model can't infer "the user said 'is this safe to ship'" maps to this skill from the bad version.
 
