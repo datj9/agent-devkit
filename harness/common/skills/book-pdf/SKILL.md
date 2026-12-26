@@ -85,4 +85,4 @@ Give the PDF with one line saying what it is, plus any limitation from Step 1.
 
 - Filling, merging, splitting or editing existing PDFs — use a PDF library directly.
 - Slide decks and spreadsheets — this skill is for long-form reading documents.
-- PRDs in Notion — use `/prd-authoring`.
+- PRDs — use `/prd-authoring`.

@@ -24,7 +24,7 @@ Recommendation shape: *"Define a port at the seam, implement an HTTP adapter for
 
 ### 4. True external (Mock)
 
-Third-party services you don't control — bank / partner integrations, Notion API, GitLab API, payment partners. The deepened module takes the external dependency as an injected port; tests provide a mock adapter. Validate inbound payloads with Yup at the real boundary — don't mock the validator.
+Third-party services you don't control — bank / partner integrations, SaaS APIs (forge, docs, tracker), payment partners. The deepened module takes the external dependency as an injected port; tests provide a mock adapter. Validate inbound payloads with Yup at the real boundary — don't mock the validator.
 
 ## Seam discipline
 

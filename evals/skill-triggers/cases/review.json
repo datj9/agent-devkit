@@ -1,7 +1,7 @@
 {
   "skill": "review",
   "positive": [
-    "Review my branch before I open the MR — I changed the loan submission endpoint.",
+    "Review my branch before I open the PR — I changed the loan submission endpoint.",
     "Please review https://gitlab.example.com/acme/app/-/merge_requests/1234",
     "Is the diff on my current branch safe to ship?"
   ],

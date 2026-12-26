@@ -1,6 +1,6 @@
 {
   "name": "agent-devkit",
-  "description": "Claude Code harness for engineering teams: coding conventions, ISO 27001 security controls, git discipline, and engineering skills",
+  "description": "Claude Code harness for engineering teams: coding conventions, security baseline controls, git discipline, and engineering skills",
   "version": "2.0.0",
   "author": {
     "name": "Dat Nguyen",

@@ -9,7 +9,7 @@ The Knowledge Base in Notion stores decisions, constraints, and patterns that bo
 ### Architecture Decisions
 - System design choices and their rationale
 - Technology selections (why Django for backoffice, why LangGraph for agents, etc.)
-- Integration patterns (how saturn talks to phobos, how jupiter talks to saturn)
+- Integration patterns (how node-api talks to mcp-server, how web-app talks to node-api)
 
 ### Technical Constraints
 - Performance limits (API rate limits, DB query limits)

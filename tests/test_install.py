@@ -538,7 +538,7 @@ def test_reinstall_merges_new_plan_keys_but_keeps_existing_values(tmp_path: Path
     assert plan["session_budget"] == 1234, "engineer's own values must win"
     assert plan["git_workflow"]["default_base_branch"] == "master"
     assert plan["worktree_check"] == template["worktree_check"], "new keys must reach old installs"
-    assert plan["git_workflow"]["ticket_pattern"] == template["git_workflow"]["ticket_pattern"], (
+    assert plan["git_workflow"]["branch_types"] == template["git_workflow"]["branch_types"], (
         "keys absent from the existing block must be filled in from the template"
     )
 
@@ -1079,3 +1079,21 @@ def test_doctor_reports_global_opt_out_as_info_not_error(tmp_path: Path, value: 
     )
 
     assert expected in result.stdout
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(("target", "harness_dir"), [("claude", ".claude"), ("codex", ".codex"), ("deepseek", ".agents")])
+def test_install_ships_shared_lib_beside_hooks(tmp_path: Path, target: str, harness_dir: str) -> None:
+    target_project = tmp_path / "test-project"
+    target_project.mkdir()
+
+    result = subprocess.run(
+        ["bash", str(REPO_ROOT / "install.sh"), "python", str(target_project), "--target", target],
+        capture_output=True, text=True, check=False,
+    )
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    lib = target_project / harness_dir / "lib"
+    assert (lib / "devkit_config.py").is_file()
+    assert (target_project / harness_dir / "hooks" / ".." / "lib" / "devkit_config.py").is_file()
+    assert not list(lib.rglob("__pycache__"))

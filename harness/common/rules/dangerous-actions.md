@@ -10,7 +10,7 @@ Some actions are blocked at the tool layer — don't attempt them, you'll just g
 - `git reset --hard` — discards uncommitted work
 - `git clean -f` / `-fd` / `-fdx` — deletes untracked files (often user's in-progress work)
 - `git checkout .` or `git restore .` when `git status` is dirty — nukes changes
-- `git branch -D <protected>` where protected ∈ {master, main, uat, develop, qc, training}
+- `git branch -D <protected>` where protected = `protected_branches` in `.devkit/config.json` (default main, master)
 - `curl ... | sh` / `wget ... | bash` — supply-chain risk
 
 ### Credential files
@@ -24,7 +24,7 @@ Never use Write or Edit on any of these:
 If the user asks you to "add an env var", edit `.env.example` (the template) and ask them to mirror the change in their local `.env`.
 
 ### Direct pushes / force pushes
-- `git push` to master/main/uat/develop/qc/training (use an MR)
+- `git push` to a protected branch (use a PR)
 - `git push --force` / `-f` / `--force-with-lease` anywhere
 
 ## How to work WITH the guards

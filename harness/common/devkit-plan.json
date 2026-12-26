@@ -24,9 +24,9 @@
     "enabled": true
   },
 
-  "_git_workflow_comment": "Ticket format used by validate-branch-name.sh, validate-commit-msg.sh, and the /git-workflow skill. Override per-project to use your own prefixes (e.g. JIRA, Linear). ticket_pattern is an ERE regex matching the ticket-id portion of a branch (e.g. EP-754). Examples are surfaced in error messages and the skill prompts. default_base_branch is the branch new work checks out from (e.g. a devops repo like pulsar overrides this to 'master'). ask_base_branch_types lists branch types where the skill must ask which base to use instead of silently defaulting (release: ship-urgent-off-master vs test-first-off-develop is a real judgment call). hotfix is not configurable: validate-branch-name.sh rejects a hotfix branch created off anything but master/main. ticketless_branch_pattern is an ERE matched against the whole branch name for chores that have no ticket of their own (/deps package upgrades); set it to \"\" to require a ticket on every branch.",
+  "_git_workflow_comment": "Branch and commit conventions used by validate-branch-name.sh, validate-commit-msg.sh and the /git-workflow skill. Ticket ids come from ticket_prefixes in .devkit/config.json: unset accepts any [A-Z][A-Z0-9]+-<n> id or none, set requires those prefixes. ticket_pattern here (an ERE for the ticket-id part, e.g. \"PROJ-[0-9]+\") overrides both and makes a ticket mandatory in branch names. default_base_branch is the branch new work checks out from. ask_base_branch_types lists branch types where the skill must ask which base to use instead of silently defaulting. hotfix is not configurable: validate-branch-name.sh rejects a hotfix branch created off anything but master/main. ticketless_branch_pattern is an ERE matched against the whole branch name for chores with no ticket of their own (/deps package upgrades) when tickets are required; set it to \"\" to disable it.",
   "git_workflow": {
-    "default_base_branch": "develop",
+    "default_base_branch": "main",
     "ask_base_branch_types": ["release"],
     "branch_types": [
       "feat", "cr", "fix", "bugfix", "test", "chore",
@@ -36,21 +36,17 @@
       "feat", "fix", "docs", "style", "refactor", "perf",
       "test", "build", "ci", "chore", "revert"
     ],
-    "ticket_pattern": "(EP|LT|AI|DO|PILLAR|IS)-[0-9]+",
     "ticketless_branch_pattern": "chore/deps(-[a-z0-9._-]+)?",
-    "ticket_examples": ["EP-754", "LT-8451", "AI-269", "DO-152", "PILLAR-121", "IS-17"],
-    "ticket_prefixes_doc": "EP- (PRD), LT- (eng), AI- (AI), DO- (devops), PILLAR- (PILLAR feedback), IS- (GitLab issue). See: .claude/rules/glossary.md",
-    "branch_examples": ["feat/EP-754", "fix/LT-8451", "feat/AI-269", "chore/DO-152"],
+    "branch_examples": ["feat/PROJ-123", "fix/login-timeout"],
     "commit_examples": [
-      "feat(auth): [EP-754] add JWT refresh token endpoint",
-      "fix: [AI-332] add nodejs to docker image for stdio mcp servers",
+      "feat(auth): [PROJ-123] add JWT refresh token endpoint",
+      "fix: handle empty config file",
       "chore: bump README version"
     ]
   },
 
-  "_wayfinder_comment": "Tracker used by /wayfinder for the map issue + its child tickets. tracker: gitlab (default, glab CLI, native blocking links) or local (.devkit/wayfinder/<slug>/ markdown, fallback when glab is missing/unauthenticated or the user opts out). notion_pointer: ask (default, once per map) | always | never — whether to create a single Notion Task linking the map URL; tickets themselves are never mirrored into Notion.",
+  "_wayfinder_comment": "Wayfinder files its map + tickets in the tracker named by .devkit/config.json (tracker; default the forge's own issues, none = local markdown under .devkit/wayfinder/). notion_pointer: ask (default, once per map) | always | never - whether to create a single Notion Task linking the map URL; only used when integrations.notion is enabled in .devkit/config.json. Tickets themselves are never mirrored into Notion.",
   "wayfinder": {
-    "tracker": "gitlab",
     "notion_pointer": "ask"
   }
 }

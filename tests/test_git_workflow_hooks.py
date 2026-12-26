@@ -34,6 +34,11 @@ def write_git_workflow_config(project_dir: Path, ticket_pattern: str) -> None:
     )
 
 
+def write_devkit_config(project_dir: Path, config: dict[str, object]) -> None:
+    (project_dir / ".devkit").mkdir(exist_ok=True)
+    (project_dir / ".devkit" / "config.json").write_text(json.dumps(config))
+
+
 def write_git_workflow_config_data(project_dir: Path, git_workflow: dict[str, object]) -> None:
     claude_dir = project_dir / ".claude"
     claude_dir.mkdir()
@@ -156,7 +161,7 @@ def test_commit_hook_accepts_default_commit_message(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_branch_hook_accepts_pillar_ticket_prefix(tmp_path: Path) -> None:
+def test_branch_hook_accepts_any_uppercase_ticket_prefix_by_default(tmp_path: Path) -> None:
     result = run_hook("validate-branch-name.sh", "git checkout -b fix/PILLAR-121", tmp_path)
 
     assert result.returncode == 0
@@ -164,7 +169,7 @@ def test_branch_hook_accepts_pillar_ticket_prefix(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_branch_hook_accepts_is_ticket_prefix(tmp_path: Path) -> None:
+def test_branch_hook_accepts_short_ticket_prefix_by_default(tmp_path: Path) -> None:
     result = run_hook("validate-branch-name.sh", "git checkout -b feat/IS-17", tmp_path)
 
     assert result.returncode == 0
@@ -172,7 +177,7 @@ def test_branch_hook_accepts_is_ticket_prefix(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_commit_hook_accepts_is_ticket_prefix(tmp_path: Path) -> None:
+def test_commit_hook_accepts_short_ticket_prefix_by_default(tmp_path: Path) -> None:
     result = run_hook(
         "validate-commit-msg.sh",
         "git commit -m 'feat(db): [IS-17] gcp iam database auth'",
@@ -184,7 +189,8 @@ def test_commit_hook_accepts_is_ticket_prefix(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_branch_hook_rejects_lowercase_pillar_ticket_prefix(tmp_path: Path) -> None:
+def test_branch_hook_rejects_lowercase_ticket_when_prefixes_are_configured(tmp_path: Path) -> None:
+    write_devkit_config(tmp_path, {"ticket_prefixes": ["PILLAR"]})
     result = run_hook("validate-branch-name.sh", "git checkout -b fix/pillar-121", tmp_path)
 
     assert result.returncode == 1
@@ -192,7 +198,7 @@ def test_branch_hook_rejects_lowercase_pillar_ticket_prefix(tmp_path: Path) -> N
 
 
 @pytest.mark.unit
-def test_commit_hook_accepts_pillar_ticket_prefix(tmp_path: Path) -> None:
+def test_commit_hook_accepts_any_ticket_prefix_by_default(tmp_path: Path) -> None:
     result = run_hook(
         "validate-commit-msg.sh",
         "git commit -m 'fix(loan): [PILLAR-121] forward raw additional info'",
@@ -307,9 +313,9 @@ def test_commit_hook_rejects_commit_types_with_regex_metacharacters(tmp_path: Pa
 
 
 @pytest.mark.unit
-def test_mr_hook_allows_glab_create_with_assignee_and_reviewer(tmp_path: Path) -> None:
+def test_pr_hook_allows_glab_create_with_assignee_and_reviewer(tmp_path: Path) -> None:
     result = run_hook(
-        "validate-mr-create.sh",
+        "validate-pr-create.sh",
         'glab mr create --title "[EP-754] auth bootstrap" --assignee @me --reviewer alice,bob',
         tmp_path,
     )
@@ -319,9 +325,9 @@ def test_mr_hook_allows_glab_create_with_assignee_and_reviewer(tmp_path: Path) -
 
 
 @pytest.mark.unit
-def test_mr_hook_blocks_glab_create_missing_reviewer(tmp_path: Path) -> None:
+def test_pr_hook_blocks_glab_create_missing_reviewer(tmp_path: Path) -> None:
     result = run_hook(
-        "validate-mr-create.sh",
+        "validate-pr-create.sh",
         'glab mr create --title "[EP-754] auth bootstrap" --assignee @me',
         tmp_path,
     )
@@ -332,9 +338,9 @@ def test_mr_hook_blocks_glab_create_missing_reviewer(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_mr_hook_blocks_glab_create_missing_assignee_and_reviewer(tmp_path: Path) -> None:
+def test_pr_hook_blocks_glab_create_missing_assignee_and_reviewer(tmp_path: Path) -> None:
     result = run_hook(
-        "validate-mr-create.sh",
+        "validate-pr-create.sh",
         'glab mr create --title "[EP-754] auth bootstrap" --label feat',
         tmp_path,
     )
@@ -345,9 +351,9 @@ def test_mr_hook_blocks_glab_create_missing_assignee_and_reviewer(tmp_path: Path
 
 
 @pytest.mark.unit
-def test_mr_hook_blocks_api_create_missing_assignee(tmp_path: Path) -> None:
+def test_pr_hook_blocks_api_create_missing_assignee(tmp_path: Path) -> None:
     result = run_hook(
-        "validate-mr-create.sh",
+        "validate-pr-create.sh",
         'curl -s --request POST --data \'{"source_branch": "feat/EP-754", "reviewer_ids": [12]}\' '
         '"https://gitlab.example.com/api/v4/projects/group%2Frepo/merge_requests"',
         tmp_path,
@@ -359,9 +365,9 @@ def test_mr_hook_blocks_api_create_missing_assignee(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_mr_hook_allows_api_create_with_assignee_and_reviewer(tmp_path: Path) -> None:
+def test_pr_hook_allows_api_create_with_assignee_and_reviewer(tmp_path: Path) -> None:
     result = run_hook(
-        "validate-mr-create.sh",
+        "validate-pr-create.sh",
         'curl -s --request POST --data \'{"assignee_ids": [7], "reviewer_ids": [12, 15]}\' '
         '"https://gitlab.example.com/api/v4/projects/group%2Frepo/merge_requests"',
         tmp_path,
@@ -372,9 +378,9 @@ def test_mr_hook_allows_api_create_with_assignee_and_reviewer(tmp_path: Path) ->
 
 
 @pytest.mark.unit
-def test_mr_hook_ignores_api_posts_to_mr_subresources(tmp_path: Path) -> None:
+def test_pr_hook_ignores_api_posts_to_mr_subresources(tmp_path: Path) -> None:
     result = run_hook(
-        "validate-mr-create.sh",
+        "validate-pr-create.sh",
         "curl -s --request POST "
         '"https://gitlab.example.com/api/v4/projects/group%2Frepo/merge_requests/42/notes"',
         tmp_path,
@@ -385,8 +391,8 @@ def test_mr_hook_ignores_api_posts_to_mr_subresources(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_mr_hook_ignores_unrelated_commands(tmp_path: Path) -> None:
-    result = run_hook("validate-mr-create.sh", "git status && glab mr list", tmp_path)
+def test_pr_hook_ignores_unrelated_commands(tmp_path: Path) -> None:
+    result = run_hook("validate-pr-create.sh", "git status && glab mr list", tmp_path)
 
     assert result.returncode == 0
     assert result.stdout == ""
@@ -404,6 +410,7 @@ def test_branch_hook_accepts_default_ticketless_deps_branch(tmp_path: Path, bran
 @pytest.mark.unit
 @pytest.mark.parametrize("branch", ["chore/depsomething", "feat/deps", "chore/deps-"])
 def test_branch_hook_rejects_near_miss_ticketless_branch(tmp_path: Path, branch: str) -> None:
+    write_devkit_config(tmp_path, {"ticket_prefixes": ["PROJ"]})
     result = run_hook("validate-branch-name.sh", f"git checkout -b {branch}", tmp_path)
 
     assert result.returncode == 1
@@ -412,6 +419,7 @@ def test_branch_hook_rejects_near_miss_ticketless_branch(tmp_path: Path, branch:
 
 @pytest.mark.unit
 def test_branch_hook_rejection_lists_the_ticketless_allowance(tmp_path: Path) -> None:
+    write_devkit_config(tmp_path, {"ticket_prefixes": ["PROJ"]})
     result = run_hook("validate-branch-name.sh", "git checkout -b chore/whatever", tmp_path)
 
     assert result.returncode == 1
@@ -487,3 +495,45 @@ def test_branch_hook_still_enforces_hotfix_base_on_a_ticketless_branch(tmp_path:
 
     assert result.returncode == 1
     assert "Invalid base branch for 'hotfix/emergency': 'develop'" in result.stdout
+
+
+# -- neutral defaults: no config, any ticket or none; ticket_prefixes enforced --
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("branch", ["feat/PROJ-123", "fix/login-timeout", "chore/AB1-9"])
+def test_branch_hook_accepts_any_ticket_or_slug_without_config(tmp_path: Path, branch: str) -> None:
+    result = run_hook("validate-branch-name.sh", f"git checkout -b {branch}", tmp_path)
+
+    assert result.returncode == 0, result.stdout
+
+
+@pytest.mark.unit
+def test_branch_hook_enforces_configured_ticket_prefixes(tmp_path: Path) -> None:
+    write_devkit_config(tmp_path, {"ticket_prefixes": ["PROJ", "OPS"]})
+
+    assert run_hook("validate-branch-name.sh", "git checkout -b feat/OPS-7", tmp_path).returncode == 0
+    rejected = run_hook("validate-branch-name.sh", "git checkout -b feat/EP-754", tmp_path)
+    slug = run_hook("validate-branch-name.sh", "git checkout -b feat/login", tmp_path)
+
+    assert rejected.returncode == 1 and "PROJ,OPS" in rejected.stdout
+    assert slug.returncode == 1
+
+
+@pytest.mark.unit
+def test_commit_hook_enforces_configured_ticket_prefixes_on_bracketed_ids(tmp_path: Path) -> None:
+    write_devkit_config(tmp_path, {"ticket_prefixes": ["PROJ"]})
+
+    ok = run_hook("validate-commit-msg.sh", "git commit -m 'feat: [PROJ-1] add x'", tmp_path)
+    no_ticket = run_hook("validate-commit-msg.sh", "git commit -m 'chore: tidy'", tmp_path)
+    wrong = run_hook("validate-commit-msg.sh", "git commit -m 'feat: [EP-754] add x'", tmp_path)
+
+    assert ok.returncode == 0 and no_ticket.returncode == 0
+    assert wrong.returncode == 1 and "Invalid ticket id" in wrong.stdout
+
+
+@pytest.mark.unit
+def test_hooks_carry_no_team_specific_ticket_prefixes() -> None:
+    for name in ("validate-branch-name.sh", "validate-commit-msg.sh"):
+        text = (HOOKS_DIR / name).read_text()
+        assert "EP|LT" not in text and "PILLAR" not in text, name

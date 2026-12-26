@@ -1,6 +1,6 @@
 # UI Prototype
 
-Generate **several radically different UI variations** on a single jupiter route, switchable from a floating bottom bar. The user flips between variants in the browser, picks one (or steals bits from each), then throws the rest away.
+Generate **several radically different UI variations** on a single web-app route, switchable from a floating bottom bar. The user flips between variants in the browser, picks one (or steals bits from each), then throws the rest away.
 
 If the question is about logic / state rather than what something looks like — wrong branch. Use [LOGIC.md](LOGIC.md). This branch applies only to codebases with a browser UI.
 
@@ -23,7 +23,7 @@ If the prototype is for something that doesn't yet have a page but *would natura
 
 ### Sub-shape B — a new page (last resort)
 
-Only when the thing genuinely has no existing page to live inside. Create a **throwaway route** following jupiter's existing routing convention — don't invent a new top-level structure. Name it so it's obviously a prototype (include `prototype` in the path). Same `?variant=` pattern.
+Only when the thing genuinely has no existing page to live inside. Create a **throwaway route** following web-app's existing routing convention — don't invent a new top-level structure. Name it so it's obviously a prototype (include `prototype` in the path). Same `?variant=` pattern.
 
 Before committing to sub-shape B, sanity-check: is there really no existing page this could embed in? An empty route hides design problems a populated one would expose.
 
@@ -44,7 +44,7 @@ Write the plan in one line, in the prototype's location or a top-of-file comment
 Draft each variant. Hold each to:
 
 - The page's purpose and the data it has access to.
-- **jupiter conventions** — use `@ui/*` wrappers, **never import from `antd` directly** (see `.claude/rules/coding-style.md`). RTL-safe spacing (`ms-X`/`me-X`, `ps-X`/`pe-X`, not `ml`/`mr`/`pl`/`pr`). Respect the country-variant pattern (`index.base.tsx` / `index.sa.tsx`) if the host page has one.
+- **Project conventions** — use the project's own component layer and styling rules (`.claude/rules/`, including any stack pack under `.claude/rules/packs/`). Respect per-locale or per-country variant files if the host page has them.
 - A clear exported component name, e.g. `VariantA`, `VariantB`, `VariantC`.
 
 Variants must be **structurally different** — different layout, different information hierarchy, different primary affordance, not just different colours. Three slightly-tweaked card grids isn't a UI prototype, it's wallpaper. If two drafts come out too similar, redo one with explicit "do not use a card grid" guidance.
@@ -54,7 +54,7 @@ Variants must be **structurally different** — different layout, different info
 Create a single switcher component on the route:
 
 ```tsx
-// adapt to jupiter's router
+// adapt to web-app's router
 const variant = searchParams.get('variant') ?? 'A';
 return (
   <>
@@ -79,12 +79,12 @@ A small fixed-position bar at bottom-centre with three pieces:
 
 Behaviour:
 
-- Clicking an arrow updates the URL search param via jupiter's router so the variant is shareable and reload-stable.
+- Clicking an arrow updates the URL search param via web-app's router so the variant is shareable and reload-stable.
 - Keyboard `←` / `→` also cycle. Don't intercept arrow keys when an `<input>`, `<textarea>`, or `[contenteditable]` is focused.
 - Visually distinct from the page (high-contrast pill, subtle shadow) so it's obviously not part of the design being evaluated.
 - **Hidden in production builds** — gate on `process.env.NODE_ENV !== 'production'` so a stray prototype merge can't ship the bar to users.
 
-Put the switcher in a single shared component so both sub-shapes reuse it. Locate it wherever shared UI lives in jupiter.
+Put the switcher in a single shared component so both sub-shapes reuse it. Locate it wherever shared UI lives in web-app.
 
 ### 5. Hand it over
 
@@ -92,7 +92,7 @@ Surface the URL and the `?variant=` keys. The user flips through whenever they g
 
 ### 6. Capture the answer and clean up
 
-Once a variant wins, write down which and why (commit message, LT- / AI- ticket, or a `NOTES.md` next to the prototype if AFK). Then:
+Once a variant wins, write down which and why (commit message, ticket, or a `NOTES.md` next to the prototype if AFK). Then:
 
 - **Sub-shape A** — delete the losing variants and the switcher; fold the winner into the existing page.
 - **Sub-shape B** — promote the winning variant to a real route, delete the throwaway route and switcher.

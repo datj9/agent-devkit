@@ -15,7 +15,7 @@
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/block-mr-comment-spam.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; exit 0" }
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/block-pr-comment-spam.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; exit 0" }
         ]
       }
     ],
@@ -30,8 +30,8 @@
           { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/lint-changed.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" },
           { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-branch-name.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" },
           { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-commit-msg.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" },
-          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-mr-create.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" },
-          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/block-mr-comment-spam.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" }
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-pr-create.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" },
+          { "type": "command", "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/block-pr-comment-spam.sh\"; if [ -x \"$h\" ]; then exec \"$h\"; fi; echo \"WARN: guard hook unavailable, skipping: $h\" >&2; exit 0" }
         ]
       },
       {

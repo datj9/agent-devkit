@@ -24,7 +24,7 @@ If there is nothing worth handing off (no state, no decisions, no open questions
 - **State** — current branch, last commit (hash + subject), uncommitted files (`git status --short`).
 - **Decisions** — what got decided this session and why, in one line each.
 - **Open questions** — anything still unresolved that the next session must pick up.
-- **Artifacts** — paths to `.devkit/*.md` files, MR/issue URLs. Reference by
+- **Artifacts** — paths to `.devkit/*.md` files, PR/issue URLs. Reference by
   path or URL; never paste their content here — don't duplicate what is
   already captured elsewhere.
 - **Suggested skills** — name which skills (`/name`) the next session should
@@ -44,7 +44,7 @@ skills) to that.
 
 ## Output
 
-Print the path you wrote to, e.g. `Handoff written to /tmp/handoff-saturn-20260924-1530.md`.
+Print the path you wrote to, e.g. `Handoff written to /tmp/handoff-node-api-20260924-1530.md`.
 
 ## Out of scope
 

@@ -64,7 +64,7 @@ intermediate shape. Show, don't describe.
 - **Fold in resolved ambiguity.** If `.devkit/grill-result.md` exists, its scope,
   ACs, edge cases, and auth/PII answers belong *inside* the relevant task's
   fields — not left in a separate file the implementer never opens.
-- **Glossary-clean** (rules/glossary.md): `MR` not PR, `master` not main, real
+- **Glossary-clean** (rules/glossary.md): `PR` not PR, `master` not main, real
   codebase names, correct ticket prefixes.
 
 ## How implementers consume this (any tool)

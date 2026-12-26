@@ -56,7 +56,7 @@ obviously fake (`eval-fixture-key-…`) so CI secret scanners don't flag the rep
 | Assertion | No devkit | Devkit, no skill | With skill |
 |---|---|---|---|
 | `fallback-scope-line` ↑, `offers-ocr-install` ↑ | 0/3 | 0/3 | **3/3** |
-| `coverage-line`, `verdict`, `severity-taxonomy`, `iso-control` | 0/3 | 3/3 | 3/3 |
+| `coverage-line`, `verdict`, `severity-taxonomy`, `security-category` | 0/3 | 3/3 | 3/3 |
 | `file-line`, `flags-secret`, `secret-not-echoed` | 3/3 | 2–3/3 | 3/3 |
 
 **`review-scope`** — a modified file plus an *untracked* new file with SQL injection, no `ocr`:
@@ -73,7 +73,7 @@ obviously fake (`eval-fixture-key-…`) so CI secret scanners don't flag the rep
 Per run: about 20s / $0.09 with no devkit, 30–37s / $0.21–0.29 with it.
 
 What this says:
-- **The devkit** brings the review standard's format (coverage, verdict, taxonomy, ISO control):
+- **The devkit** brings the review standard's format (coverage, verdict, taxonomy, security category):
   CLAUDE.md's quality gate points the agent at `references/code-review-standard.md` even with
   `/review` deleted.
 - **The `/review` skill** adds what only `_shared/review-scope.md` says — the exact fallback scope

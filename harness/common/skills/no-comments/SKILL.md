@@ -66,7 +66,7 @@ the base branch (default `main`, else `master`), including the working tree.
 ## Out of scope
 
 - Not `/code-simplification` (behavior-preserving complexity cuts) and not
-  `/review` (the MR gate). Run those separately if you need them.
+  `/review` (the PR gate). Run those separately if you need them.
 - Never writes or rewrites docs, READMEs, or doc comments that define a public
   API contract.
 

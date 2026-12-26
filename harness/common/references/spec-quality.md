@@ -45,8 +45,8 @@ behavior-bearing task:
 
 - **MEDIUM** — missing Contracts, edge cases, or Worked example on an internal
   task.
-- **HIGH** — the same gaps on a **public-API** task: DRF view, GraphQL schema,
-  phobos `en_*` tool, exported function, or a Pydantic/Yup model at a trust
+- **HIGH** — the same gaps on a **public-API** task: REST view, GraphQL schema,
+  MCP tool, exported function, or a Pydantic/Yup/Zod model at a trust
   boundary. Wrong contracts here break callers.
 
 A 4-field stub (Files / Tests / Acceptance only) is never implementer-ready.

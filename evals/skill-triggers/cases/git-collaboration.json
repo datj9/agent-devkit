@@ -2,12 +2,12 @@
   "skill": "git-collaboration",
   "positive": [
     "How should I respond to a review comment that says my whole approach is wrong?",
-    "The reviewer left comments on my MR — what's the etiquette for addressing them?",
-    "Should I rebase onto master or merge master in while my MR is under review?"
+    "The reviewer left comments on my PR — what's the etiquette for addressing them?",
+    "Should I rebase onto master or merge master in while my PR is under review?"
   ],
   "negative": [
     {
-      "prompt": "Create a branch for EP-754.",
+      "prompt": "Create a branch for PROJ-754.",
       "owner": "git-workflow"
     },
     {

@@ -12,6 +12,8 @@ metadata:
 
 # /inbox — Triage Incoming Requests & My Tasks
 
+> **Integration gate**: needs `integrations.team_inbox` (and `notion`) on - check per `skills/_shared/integrations.md`. Off: say so in one line and stop.
+
 Shared concepts (identity, schema, routing, lifecycle): `skills/_shared/team-context.md`.
 
 ## Step 1 — Verify prerequisites
@@ -42,13 +44,13 @@ claimed board tasks with Agent Status / Working Branch.
 
   # | Type          | Title                          | From            | Status | Age
   1 | API Change    | Add /loans/summary endpoint    | rina (frontend) | Open   | 2d
-  2 | Code Review   | api MR !5352                   | budi (backend)  | Open   | 4h
+  2 | Code Review   | api PR !5352                   | budi (backend)  | Open   | 4h
 
 ✅ Answers to my requests (last 7d)
   - [Tech Decision] cache strategy → Done: "Use Redis, see comment"
 
 🔧 My claimed tasks
-  - LT-8451 null bank code fix — Agent Working on fix/LT-8451
+  - PROJ-8451 null bank code fix — Agent Working on fix/PROJ-8451
 ```
 
 Empty inbox → say so in one line, done.
@@ -60,10 +62,10 @@ Per item, offer:
 - **claim** — set Claimed By=`me/agent`, Status=Claimed. Re-fetch and verify
   Claimed By is still me (race check, see team-context.md) before proceeding.
 - **start** — claim, then fetch the page **body** as working context and route
-  by Type: API Change→`/feature`, Code Review→`/review <MR url>` (this is the
+  by Type: API Change→`/feature`, Code Review→`/review <PR url>` (this is the
   reviewer delegating to their agent), Tech Decision→present options to user
   for a human call, draft the rationale, post it back. Set Status=In Progress.
-- **done** — Status=Done, Resolved=today, post outcome comment (MR URL, review
+- **done** — Status=Done, Resolved=today, post outcome comment (PR URL, review
   verdict, decision text) **@mentioning the requester's Notion person** —
   resolve the `From` name via the Team Members roster. This is the push leg of
   the notify-back loop (`_shared/team-context.md`); if the mention can't be

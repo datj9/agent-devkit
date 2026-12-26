@@ -5,12 +5,12 @@ keeps release branches in step with the primary base.
 
 ## The three modes
 
-Verification is the expensive half of `/deps`. On saturn one pass is
+Verification is the expensive half of `/deps`. On node-api one pass is
 `yarn codegen && yarn test && yarn lint` ≈ 3-7 minutes, so 59 packages verified
 individually is 3-7 hours. Pick the mode with the user in Step 3, before the loop
 starts — never switch silently mid-run.
 
-| Mode | What runs | Cost (59 pkgs, saturn) | Attribution on failure |
+| Mode | What runs | Cost (59 pkgs, node-api) | Attribution on failure |
 |---|---|---|---|
 | `per-package` (default) | Full verify after every package | ~3-7 h | Exact — the failing package is named |
 | `batched` | Full verify once per group | 3-7 min per group | Group-level, then bisect |
@@ -46,8 +46,8 @@ deps report.
 
 ## Multi-target runs
 
-When one pass must land on several base branches (e.g. `develop`, `qc`, `uat`),
-suffix the branch per target (`chore/deps`, `chore/deps-qc`, `chore/deps-uat`),
+When one pass must land on several base branches (e.g. `develop`, `staging`, `release`),
+suffix the branch per target (`chore/deps`, `chore/deps-staging`, `chore/deps-release`),
 each cut off its own base.
 
 Two shapes, and they are not interchangeable:
@@ -59,7 +59,7 @@ Two shapes, and they are not interchangeable:
   version set* and verify `final-only`. The primary run already proved each
   version works on its own (version evidence); the target run proves the set
   works on that branch's tree (tree evidence). Each needs only its own pass. Say
-  so in the MR description rather than implying per-package rigour.
+  so in the PR description rather than implying per-package rigour.
 
 ### Sync excludes base-only tooling
 
@@ -70,11 +70,11 @@ only there. Copying the file wholesale ships scripts that fail on first run.
 
 Diff the two `package.json` files, and for every entry present only on the
 primary base, confirm the paths it references exist on the target before
-including it. Anything that does not is excluded and named in the MR
+including it. Anything that does not is excluded and named in the PR
 description, so the omission reads as a decision rather than an oversight.
 
 ### Verify each target against its own suite
 
 A release branch has its own source tree and its own baseline test count. Verify
 on that branch — never assume a green primary base means a green target, and
-record each branch's own numbers in its MR.
+record each branch's own numbers in its PR.

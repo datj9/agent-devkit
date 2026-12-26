@@ -1,6 +1,6 @@
 ---
 name: quick-audit
-description: Quick OWASP self-check on the code you're actively writing — not the formal ISO 27001 audit and not the multi-phase vuln hunt. Use when the user says "does this look secure", "quick security check on this endpoint", "any security issues here" while still coding. For ISO 27001 + CVE scan use `/audit`; for coverage-led vulnerability hunting use `/security-audit`.
+description: Quick OWASP self-check on the code you're actively writing — not the formal security baseline audit and not the multi-phase vuln hunt. Use when the user says "does this look secure", "quick security check on this endpoint", "any security issues here" while still coding. For the security baseline + CVE scan use `/audit`; for coverage-led vulnerability hunting use `/security-audit`.
 metadata:
   version: 1.0.1
   author: agent-devkit
@@ -12,7 +12,7 @@ metadata:
 # Quick Security Self-Check
 
 An informal OWASP pass over code you just wrote — run this before committing,
-not as a substitute for `/audit`'s formal ISO 27001 controls and dependency
+not as a substitute for `/audit`'s formal security baseline controls and dependency
 scan.
 
 ## Backend / API
@@ -38,5 +38,5 @@ For each finding: severity (`[CRITICAL]` / `[HIGH]` / `[MEDIUM]` / `[LOW]`),
 what the vulnerability is, where it is (`file:line`), and the fix.
 
 If the change touches auth, PII, or financial logic, tell the user to run
-`/audit` before merging — this skill doesn't check ISO 27001 controls or scan
+`/audit` before merging — this skill doesn't check security baseline controls or scan
 dependencies for CVEs.

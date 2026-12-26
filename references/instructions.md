@@ -25,6 +25,6 @@ effect — it doesn't replace or compete with it. If the two ever disagree,
   `rules/coding-style.md`.
 - **Never skip tests** — a logic change gets a matching test update per
   `rules/testing.md`.
-- **Use the project's canonical terminology** — `MR` not "PR", the project's
+- **Use the project's canonical terminology** — `PR` not "PR", the project's
   actual default branch name, its actual environment names. Don't invent
   vocabulary the rest of the codebase doesn't use.

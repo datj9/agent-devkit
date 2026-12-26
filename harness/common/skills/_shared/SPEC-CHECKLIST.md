@@ -29,9 +29,9 @@ For **each** task in the plan, confirm:
 
 - [ ] If `.devkit/grill-result.md` exists, its resolved scope / ACs / edge cases /
       auth-PII answers are folded **into the tasks**, not left external.
-- [ ] Glossary-clean (rules/glossary.md): MR not PR, master not main, real
+- [ ] Glossary-clean (rules/glossary.md): PR not PR, master not main, real
       codebase + ticket-prefix names.
-- [ ] Public-API tasks (DRF view, GraphQL schema, phobos `en_*` tool, exported
+- [ ] Public-API tasks (REST view, GraphQL schema, MCP tool, exported
       function, Pydantic/Yup model at a trust boundary) have their full contract —
       these are HIGH severity when thin.
 

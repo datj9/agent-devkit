@@ -1,39 +1,33 @@
 # Glossary
 
-The exact words to use when writing code, commits, MRs, PRDs, audits, reviews, and any other artifact in this team's repos. Substitutes are forbidden — they create drift across docs, confuse new engineers, and make grep useless.
+The exact words to use when writing code, commits, PRs, PRDs, audits, reviews, and any other artifact. Consistent terms keep docs greppable and stop drift. Project-specific conventions (forge, tracker, ticket ids, environments, branches) are not hardcoded here: they come from `.devkit/config.json` (see the devkit README, "Configuration").
 
 ## Canonical terms
 
 | Use | Don't use | Notes |
 |---|---|---|
-| **MR** (merge request) | PR, pull request, Pull Request, Merge Request | We use GitLab. The acronym `MR` is the noun in prose ("open an MR", "this MR adds…"). Capitalize only at sentence start. |
-| **master** | main | Default branch name in most of the team's repos. Repos on `main` are the exception — name them explicitly when you mean them. |
-| **qc**, **uat**, **training**, **prod** | staging, production, stg, qa, test (env), live | These four are the only environments. There is no "staging". `prod` is the word — don't expand to "production". |
-| codebase names (e.g. **web**, **api**) | Web, API-Service, etc. | Codebase names match their directory names — lowercase. Capitalize only at sentence start. |
-| **engineer** | developer, dev, programmer | Internal role term. |
-| **MCP** | Model Context Protocol (in prose), tool server | Acronym only — don't expand inline. |
-| **MR description** | PR body, summary, change log | The freeform text on a merge request. |
+| **PR** (pull request) | change request, diff (as a noun for the review unit) | The neutral term on every forge. On GitLab write "MR" when quoting GitLab UI or API, or "PR (MR on GitLab)" where it helps. |
+| **forge** | code host, git server | GitHub, GitLab or Bitbucket - whichever `forge` in `.devkit/config.json` (or the origin remote) names. |
+| **tracker** | ticket system, board | Where issues live: `tracker` in `.devkit/config.json` (forge issues, Jira, Linear, Notion, or local markdown). |
+| default branch | master / main (when you mean "the default branch") | Name the actual branch when it matters; `protected_branches` in `.devkit/config.json` lists the ones that need a PR. |
+| environment names from `environments` | invented environment names | Use the names the repo configures (e.g. `dev`, `staging`, `production`). With no `environments` configured, say "the target environment" and ask. |
+| codebase names (e.g. **web**, **api**) | Web, API-Service, etc. | Codebase names match their directory names - lowercase. Capitalize only at sentence start. |
+| **engineer** | developer, dev, programmer | Role term. |
+| **MCP** | Model Context Protocol (in prose), tool server | Acronym only - don't expand inline. |
+| **PR description** | PR body, summary, change log | The freeform text on a pull request. |
 
-## Ticket prefixes
+## Ticket ids
 
-Every ticket has a typed prefix (defaults below; override per repo via the `git_workflow` block in `.claude/devkit-plan.json`). Branch names, commit messages, MR titles, and prose all use these forms exactly.
+A ticket id is an uppercase prefix, a dash and a number: `[A-Z][A-Z0-9]+-<n>` (e.g. `PROJ-123`).
 
-| Prefix | Domain | Example |
-|---|---|---|
-| `EP-<n>` | PRD / product epic | `EP-754` |
-| `LT-<n>` | Engineering: tasks, bugs, sub-tasks, user stories | `LT-8451` |
-| `AI-<n>` | AI team tasks | `AI-269` |
-| `DO-<n>` | DevOps tasks | `DO-152` |
-| `PILLAR-<n>` | PILLAR product feedback/bugs (Notion "Feedback for PILLAR Systems" board) | `PILLAR-121` |
-| `IS-<n>` | GitLab issue `#<n>` in the repo | `IS-17` |
+- `ticket_prefixes` unset in `.devkit/config.json`: any such id is accepted, and work without a ticket is fine.
+- `ticket_prefixes` set (e.g. `["PROJ", "OPS"]`): only those prefixes are valid, and branch names must carry one. Any other prefix is invented - flag it.
 
-Forbidden invented prefixes: `R-`, `RNG-`, `RING-`, `TASK-`, `BUG-`, `STORY-`, `ENG-`, `INT-`, plus any lowercase variant.
+Branch examples: `feat/PROJ-123`, `fix/login-timeout`.
 
-Branch examples: `feat/EP-754`, `fix/LT-8451`, `chore/DO-152`, `feat/AI-269`, `fix/PILLAR-121`.
+Commit examples: `feat(auth): [PROJ-123] add JWT refresh endpoint`, `fix: handle empty config file`.
 
-Commit examples: `feat(auth): EP-754 add JWT refresh endpoint`, `fix(loan): LT-8451 handle null bank code`, `fix(loan): [PILLAR-121] forward raw additional info`.
-
-MR title examples: `[EP-754] platform foundation auth bootstrap`, `[LT-8451] null bank code crash`, `[PILLAR-121] forward raw additional info`.
+PR title examples: `[PROJ-123] auth bootstrap`, `fix: null bank code crash`.
 
 ## Auth & user terminology
 
@@ -64,4 +58,4 @@ Don't rewrite quotes, error messages, log lines, third-party docs, or external c
 
 ## When you spot drift
 
-If you see a doc, comment, commit message, or skill using a non-canonical term, fix it in the same edit if you're already touching the file. Don't open a separate cleanup MR for prose — the next person to touch the file will fix it too. Glossary drift compounds slowly; correcting it opportunistically is enough.
+If you see a doc, comment, commit message, or skill using a non-canonical term, fix it in the same edit if you're already touching the file. Don't open a separate cleanup PR for prose — the next person to touch the file will fix it too. Glossary drift compounds slowly; correcting it opportunistically is enough.

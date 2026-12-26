@@ -28,7 +28,7 @@ form is a TTY prompt — use the `npm outdated --json` row commands instead.
 `package.json` and the report agree). `<next-major>` = current major + 1 (e.g.
 pydantic 2.7 becomes `'pydantic<3'`) — this is what enforces the "never
 auto-bump a major" policy even when the declared range is unbounded
-(`pydantic>=2.7` in alcor/loki would otherwise jump to v3).
+(`pydantic>=2.7` in agent-service/loki would otherwise jump to v3).
 
 - node (yarn Berry): `yarn up '<pkg>@<exact-target>'` — exact target version.
 - node (npm): `npm install <pkg>@<exact-target>` — exact target version.
@@ -47,7 +47,7 @@ Verification must use non-mutating commands only. `ruff check --fix`,
 `ruff format`, and any Makefile target that wraps them rewrite source and would
 pollute the upgrade commit.
 
-- **saturn** (`yarn@4.12.0`): `yarn codegen` first, then `yarn test` (jest) and
+- **node-api** (`yarn@4.12.0`): `yarn codegen` first, then `yarn test` (jest) and
   `yarn lint`. `src/generatedTypes/` is gitignored, so a fresh checkout or a new
   worktree has none: skipping codegen fails the bulk of the suite with
   "Could not locate module @generatedTypes/..." and reads as an upgrade
@@ -71,13 +71,13 @@ pollute the upgrade commit.
   every `deploy_aws` service. Check `node --version` matches CI before trusting
   a clean smoke run. Hold it at exactly `13.9.0` — `^13.9.0` still
   resolves to 13.10.x.
-- **jupiter** (`yarn@3.4.1`, turbo monorepo, single root `yarn.lock`): run from
+- **web-app** (`yarn@3.4.1`, turbo monorepo, single root `yarn.lock`): run from
   repo root — `yarn up` applies across all workspaces. Verify `yarn test` (jest,
   `--runInBand`, slow). User may substitute `yarn turbo run test --filter=<app>`
   to bound the loop.
 - **loki** (uv): `uv run pytest`, `uv run ruff check .`. `loki/Makefile` has no
   test/lint targets — use the raw commands.
-- **alcor** (uv + Makefile): use only non-mutating targets — `make test`,
+- **agent-service** (uv + Makefile): use only non-mutating targets — `make test`,
   `make typecheck`, `make lint-imports`, `make security-check`. Never
   `make lint` (runs `ruff --fix`), `make format`, or `make check` (runs format).
 

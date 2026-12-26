@@ -12,7 +12,7 @@ these cases keep that routing honest.
 {
   "skill": "quick-review",
   "positive": ["Sanity check the function I just wrote in src/price.ts, nothing formal."],
-  "negative": [{ "prompt": "Run the formal review on MR !1234 ...", "owner": "review" }]
+  "negative": [{ "prompt": "Run the formal review on PR !1234 ...", "owner": "review" }]
 }
 ```
 

@@ -17,8 +17,8 @@ Finish an in-progress merge or rebase by intent, never by shortcut.
 1. **See the current state.** `git status`, `git log --merge`, and list the
    conflicted files.
 2. **Find the primary source for each side.** Read the commit messages, the
-   linked ticket ids (`LT-`/`EP-`/`AI-`/`DO-`), `glab mr view <iid>` for the
-   branch's MR if one exists, or the Notion ticket. Understand why each
+   linked ticket ids (e.g. `PROJ-123`), `devkit-forge meta <pr-url>` for the
+   branch's PR if one exists, or the ticket in the configured tracker. Understand why each
    change was made before touching a hunk.
 3. **Resolve each hunk.** Preserve both intents where they can coexist. Where
    they conflict, keep the change that matches the merge's stated goal and
@@ -38,7 +38,7 @@ Finish an in-progress merge or rebase by intent, never by shortcut.
 - **Lockfiles** (`yarn.lock`, `uv.lock`, `poetry.lock`) — never hand-merge.
   Take one side, then regenerate with the package manager
   (`yarn install`, `uv lock`, `poetry lock`).
-- **Generated files** (`src/generatedTypes/*` in saturn) — regenerate with
+- **Generated files** (`src/generatedTypes/*` in node-api) — regenerate with
   `yarn codegen` rather than resolving the diff by hand.
 
 ## Never
@@ -52,14 +52,14 @@ themselves.
 
 - **No merge/rebase in progress** — say so and stop; there is nothing to
   resolve.
-- **A hunk's intent can't be traced** (no commit message, ticket, or MR
+- **A hunk's intent can't be traced** (no commit message, ticket, or PR
   explains it) — quote both sides to the user and ask which to keep.
 - **Binary conflict** — always ask; never guess which binary to keep.
 
 ## Worked example
 
-Rebasing `feat/LT-9001` onto `develop` conflicts in
-`src/services/dione/loan.ts`: ours adds `bankCode` validation [LT-9001],
-theirs renames `validateLoan` to `assertLoanInput` [LT-8990]. Resolution: keep
+Rebasing `feat/PROJ-9001` onto `develop` conflicts in
+`src/services/dione/loan.ts`: ours adds `bankCode` validation [PROJ-9001],
+theirs renames `validateLoan` to `assertLoanInput` [PROJ-8990]. Resolution: keep
 the rename, move the `bankCode` check into `assertLoanInput`, run `yarn tsc
 --noEmit && yarn test:related`, `git add`, `git rebase --continue`.

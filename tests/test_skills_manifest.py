@@ -41,10 +41,10 @@ GRANDFATHERED = {
     "test-plan-generator",
     "git-workflow",
     "prd-review",
-    "reverify-mr",
+    "reverify",
     "feature",
-    "report-gitlab-issue",
-    "post-gitlab-review",
+    "report-issue",
+    "post-review",
     "dispatch",
     "deps",
 }
@@ -70,8 +70,7 @@ MODEL_INVOKED_PORTED = PORTED_SKILLS - USER_INVOKED_PORTED
 
 _RELATIVE_LINK = re.compile(r"\.\./")
 _GH_WORD = re.compile(r"\bgh\b")
-_GITHUB = re.compile(r"(?i)github")
-_PULL_REQUEST = re.compile(r"(?i)pull request")
+_GLAB_WORD = re.compile(r"\bglab\b")
 
 
 def _skill_dirs() -> list[Path]:
@@ -260,17 +259,17 @@ def test_ported_skills_have_no_cross_skill_links():
 
 
 @pytest.mark.unit
-def test_ported_skills_have_no_github_vocabulary():
+def test_ported_skills_do_not_call_a_forge_cli_directly():
+    """Ported skills stay forge-neutral: forge work goes through devkit-forge,
+    never a hardcoded `gh` / `glab` call that only works on one host."""
     for name in PORTED_SKILLS:
         skill_dir = SKILLS_DIR / name
         for path in sorted(skill_dir.rglob("*")):
             if not path.is_file():
                 continue
             text = path.read_text(errors="ignore")
-            gh_match = _GH_WORD.search(text)
-            assert gh_match is None, f"{path}: contains standalone 'gh' (GitHub CLI reference)"
-            assert not _GITHUB.search(text), f"{path}: contains 'GitHub' text"
-            assert not _PULL_REQUEST.search(text), f"{path}: contains 'pull request' text"
+            assert _GH_WORD.search(text) is None, f"{path}: calls the GitHub CLI ('gh') directly"
+            assert _GLAB_WORD.search(text) is None, f"{path}: calls the GitLab CLI ('glab') directly"
 
 
 @pytest.mark.unit

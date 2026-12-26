@@ -159,7 +159,7 @@ Related Documents Link:
 | Status | Status | Not Started → Requirement in Progress → Blocked → Requirement Finalized → In Development → Stakeholder Testing → Ready for Released → Released / Cancelled |
 | Complexity | Select | High, Medium, Low |
 | Platform | Multi-select | API Product, AI Agent, Embedded Service, Consumer Platform, LOSv2 - Phase 1, CRM, Website |
-| Strategic Goal | Multi-select | RISA-NXT, OJK, Australia Project, Saudi Project |
+| Strategic Goal | Multi-select | the workspace's configured options |
 | Product PIC | Person | — |
 | Feature Reviewer | Person | — |
 | Sponsor | Person | — |
@@ -174,4 +174,4 @@ Related Documents Link:
 | TRD | Relation | → TRD database |
 | 🤹 Tasks | Relation | → Tasks database |
 | Sub-item / Parent item | Relation | → self (hierarchy) |
-| ID | Auto-increment | EP-XXX |
+| ID | Auto-increment | PROJ-XXX |

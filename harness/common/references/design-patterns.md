@@ -27,8 +27,8 @@ Pick by the pressure you actually have, not by the noun in the ticket.
 
 | Signal | Pattern | Precedent |
 |---|---|---|
-| Callers must pick one of N implementations at runtime by a key | **Registry / Factory** | alcor `@register_builder("type")` — new agent types register themselves; `builder.py` is never modified (textbook OCP) |
-| A variant is chosen by environment/config and must load lazily | **Factory + lazy loader** | jupiter `createCountryComponent` — resolves `index.sa.tsx` vs `index.base.tsx`, forwarding refs |
+| Callers must pick one of N implementations at runtime by a key | **Registry / Factory** | agent service `@register_builder("type")` — new agent types register themselves; `builder.py` is never modified (textbook OCP) |
+| A variant is chosen by environment/config and must load lazily | **Factory + lazy loader** | web-app `createCountryComponent` — resolves `index.sa.tsx` vs `index.base.tsx`, forwarding refs |
 | An object needs many optional construction params | **Builder** | Prefer a typed options object/`TypedDict` first — a builder earns its place only with ordering or validation between steps |
 | "There must be exactly one" | **Singleton — avoid** | Use module-level state or injection. A singleton is global mutable state with a pattern name; it wrecks tests |
 
@@ -36,10 +36,10 @@ Pick by the pressure you actually have, not by the noun in the ticket.
 
 | Signal | Pattern | Precedent |
 |---|---|---|
-| A third-party/legacy shape must satisfy an interface we own | **Adapter** | regulus/ganymed: mapping generated OpenAPI + kubb types onto hand-owned domain schemas |
-| A subsystem exposes 12 calls but callers need 2 | **Facade** | saturn `service/` methods over repositories + external clients |
-| Behavior must wrap a call without changing its signature | **Decorator** | saturn handler chain — `@Parser.eventParser()` → `@Auth.authenticate()` → `@Transform.request()` → `@ActionLog.logAction()`; order is part of the contract |
-| Many calls should collapse into one batched round-trip | **Batching / DataLoader** | saturn `create-dataloader` — N+1-safe loaders |
+| A third-party/legacy shape must satisfy an interface we own | **Adapter** | django-api/web-admin: mapping generated OpenAPI + kubb types onto hand-owned domain schemas |
+| A subsystem exposes 12 calls but callers need 2 | **Facade** | node-api `service/` methods over repositories + external clients |
+| Behavior must wrap a call without changing its signature | **Decorator** | node-api handler chain — `@Parser.eventParser()` → `@Auth.authenticate()` → `@Transform.request()` → `@ActionLog.logAction()`; order is part of the contract |
+| Many calls should collapse into one batched round-trip | **Batching / DataLoader** | node-api `create-dataloader` — N+1-safe loaders |
 | A tree of things must be treated like one thing | **Composite** | Rare here. Don't reach for it for a two-level structure |
 
 ### Behavioral
@@ -48,10 +48,10 @@ Pick by the pressure you actually have, not by the noun in the ticket.
 |---|---|---|
 | An `if/elif` chain grows one arm per new business case | **Strategy** | Replace the chain with a map of key → handler function; the map is the extension point |
 | A value moves through named states with legal transitions | **State machine** | Loan/application status flows — model transitions explicitly, don't scatter status checks |
-| Several parties must react to one event, none blocking the others | **Observer / pub-sub** | saturn SQS consumers, webhook receivers |
+| Several parties must react to one event, none blocking the others | **Observer / pub-sub** | node-api SQS consumers, webhook receivers |
 | An operation needs queue/retry/audit/undo | **Command** | Queue payload as an explicit command object, not loose kwargs |
 | Steps are fixed, one step varies | **Template Method — prefer composition** | Pass the varying step in as a function; inheritance couples you to the base forever |
-| Data access must be swappable and testable | **Repository** | saturn `scaffold-model` generates model + repository + DTO; business logic depends on the repository, never the ORM |
+| Data access must be swappable and testable | **Repository** | node-api `scaffold-model` generates model + repository + DTO; business logic depends on the repository, never the ORM |
 
 ## Repository — the one we use most
 

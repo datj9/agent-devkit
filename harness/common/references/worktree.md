@@ -46,7 +46,7 @@ Re-running `install.sh` also sweeps existing bare worktrees.
 A worktree without `.claude/` silently loses:
 
 - **Every hook** — secret scan, protected-push block, branch/commit-message
-  validation, MR assignee/reviewer check, MR comment anti-spam guard. This is the
+  validation, PR assignee/reviewer check, PR comment anti-spam guard. This is the
   real damage.
 - **Skills and slash commands.**
 - **The devkit statusline.** Claude Code falls back to whatever user-level

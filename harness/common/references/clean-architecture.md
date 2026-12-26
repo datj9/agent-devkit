@@ -1,5 +1,5 @@
 ---
-description: The dependency rule (imports point inward), per-repo layer map for saturn/regulus/alcor/jupiter, boundary crossing, and when NOT to layer. Read before adding a layer, moving code across a module boundary, or silencing an import-linter violation.
+description: The dependency rule (imports point inward), per-repo layer map for node-api/django-api/agent-service/web-app, boundary crossing, and when NOT to layer. Read before adding a layer, moving code across a module boundary, or silencing an import-linter violation.
 ---
 
 # Clean Architecture
@@ -35,12 +35,12 @@ Don't invent a layer stack — each repo already has one. Place new code at the
 
 | Repo | Inner (protect) | Outer (may depend inward) |
 |---|---|---|
-| saturn | `service/` or `services/` methods, domain types | `handlers/`, `dto/`, resolvers, `serverless.self.yml`, `service.config.js` |
-| regulus | model logic, permission catalog, seeds | DRF viewsets/serializers, management commands, `settings.py` |
-| alcor | `agents/config`, protocol, plugin surface | `backends/langgraph`, integrations, portal/back-office transforms |
-| jupiter | domain types, DTO classes, pure hooks | components, routes, Apollo hooks, locale catalogs |
+| node-api | `service/` or `services/` methods, domain types | `handlers/`, `dto/`, resolvers, `serverless.self.yml`, `service.config.js` |
+| django-api | model logic, permission catalog, seeds | DRF viewsets/serializers, management commands, `settings.py` |
+| agent-service | `agents/config`, protocol, plugin surface | `backends/langgraph`, integrations, portal/back-office transforms |
+| web-app | domain types, DTO classes, pure hooks | components, routes, Apollo hooks, locale catalogs |
 
-alcor is the reference implementation: it enforces its stack **mechanically**
+agent-service is the reference implementation: it enforces its stack **mechanically**
 with import-linter contracts (`Core never imports backends`, `Backends never
 import integrations`, plus a product-plugin allowlist). Treat a failing
 `lint-imports` as an architecture verdict, not a lint nit.
@@ -51,7 +51,7 @@ import integrations`, plus a product-plugin allowlist). Treat a failing
   Pydantic models — never a live ORM instance, request, or response across a
   boundary. (Matches [coding-style.md](../rules/coding-style.md) on immutability.)
 - **Map at the edge.** Parse/validate untrusted input into a domain type once, at
-  the boundary (Yup in saturn, DRF serializers in regulus, Pydantic in alcor), then work with the
+  the boundary (Yup in node-api, DRF serializers in django-api, Pydantic in agent-service), then work with the
   domain type inward.
 - **Invert to reach outward.** Inner code depends on a `Protocol`/`interface`;
   the outer layer supplies the implementation. Inject it — don't instantiate a

@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Takes a raw idea or EP- epic to a reviewed MR by orchestrating a full delivery pipeline (plan → spec gate → code → test → review → security audit) with specialized agents in sequence, writing artifacts to .devkit/. Use when the user says "build feature X", "add capability Z", "ship a new endpoint/page/module", or hands off a PRD / EP-... epic to execute end-to-end; for an already-specced ticket use /implement.
+description: Takes a raw idea or epic to a reviewed PR by orchestrating a full delivery pipeline (plan → spec gate → code → test → review → security audit) with specialized agents in sequence, writing artifacts to .devkit/. Use when the user says "build feature X", "add capability Z", "ship a new endpoint/page/module", or hands off a PRD / EP-... epic to execute end-to-end; for an already-specced ticket use /implement.
 disable-model-invocation: true
 metadata:
   version: 2.4.0
@@ -17,7 +17,7 @@ End-to-end feature development with agent orchestration.
 ## Step 1 — Initialize
 
 Ask for:
-1. Ticket ID (e.g., EP-754 for the driving PRD, LT-8451 for an engineering task, AI-269 for AI work, DO-152 for devops — see glossary.md) or feature description
+1. Ticket ID (e.g., PROJ-754 for the driving PRD, PROJ-8451 for an engineering task, PROJ-269 for AI work, PROJ-152 for devops — see glossary.md) or feature description
 2. Coder mode: "Should I write the code, or will you? (auto/engineer)"
    - Check memory `devkit-coder-mode` for default. If set, offer as default.
 
@@ -104,7 +104,7 @@ Print summary:
 - Steps completed / skipped
 - Review verdict
 - Security verdict
-- Suggest: "Run /git-workflow to create branch and MR."
+- Suggest: "Run /git-workflow to create branch and PR."
 
 ## Common Rationalizations
 

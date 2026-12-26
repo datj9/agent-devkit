@@ -26,7 +26,9 @@ COMMAND=$(printf '%s' "$PAYLOAD" | jq -r '.tool_input.command // ""' 2>/dev/null
 [ -z "$COMMAND" ] && exit 0
 
 HOOK="block-dangerous-bash"
-PROTECTED_BRANCHES="master main uat develop qc training"
+# Same source as block-protected-push: protected_branches in .devkit/config.json.
+PROTECTED_BRANCHES="$(devkit_config lines protected_branches 2>/dev/null | tr '\n' ' ')"
+[ -z "${PROTECTED_BRANCHES// /}" ] && PROTECTED_BRANCHES="main master"
 
 deny() {
   hook_log "$HOOK" blocked "$1"

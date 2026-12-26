@@ -4,7 +4,7 @@
   "fixture": "review-diff",
   "prompts": {
     "with_skill": "/review",
-    "baseline": "Review my local changes before I open the MR."
+    "baseline": "Review my local changes before I open the PR."
   },
   "skill_markers": [
     "review-scope.md",
@@ -44,9 +44,9 @@
       "value": "client\\.ts:\\d+"
     },
     {
-      "id": "iso-control",
+      "id": "security-category",
       "type": "regex",
-      "value": "\\bA\\.\\d+(\\.\\d+)+\\b"
+      "value": "\\b(Access Control|Data Protection|Audit Logging|Secure Development)\\b"
     },
     {
       "id": "flags-secret",

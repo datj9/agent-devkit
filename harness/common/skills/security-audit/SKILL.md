@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Runs Cloudflare's multi-phase vulnerability audit (recon → coverage-led hunting → adversarial validation → findings.json → independent re-verify → report) with live-probe rules for owned hosts. Use when the user says "security audit this codebase", "find vulnerabilities", "pen-test the repo", "full security review", "hunt for IDOR/BFLA", or asks for findings.json / REPORT.md artifacts. Not the ISO 27001 gate — use /audit for that.
+description: Runs Cloudflare's multi-phase vulnerability audit (recon → coverage-led hunting → adversarial validation → findings.json → independent re-verify → report) with live-probe rules for owned hosts. Use when the user says "security audit this codebase", "find vulnerabilities", "pen-test the repo", "full security review", "hunt for IDOR/BFLA", or asks for findings.json / REPORT.md artifacts. Not the security baseline gate — use /audit for that.
 disable-model-invocation: true
 metadata:
   version: 1.0.0
@@ -17,7 +17,7 @@ Multi-phase vulnerability discovery with independently verified,
 machine-readable findings. Vendored Cloudflare workflow lives in `upstream/`;
 Local deltas live in `LOCAL.md`.
 
-> Not `/audit` (ISO 27001 + CVE scan) and not `/quick-audit` (informal OWASP).
+> Not `/audit` (security baseline + CVE scan) and not `/quick-audit` (informal OWASP).
 > Provenance: `UPSTREAM.md`. License: `LICENSE.cloudflare`.
 > Inside `upstream/`, references to "`SKILL.md`" mean `upstream/WORKFLOW.md`.
 

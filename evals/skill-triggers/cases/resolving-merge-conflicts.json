@@ -11,7 +11,7 @@
       "owner": "git-collaboration"
     },
     {
-      "prompt": "A teammate's open MR changes the same mapper as mine; how should we coordinate before either of us merges?",
+      "prompt": "A teammate's open PR changes the same mapper as mine; how should we coordinate before either of us merges?",
       "owner": "git-collaboration"
     }
   ]

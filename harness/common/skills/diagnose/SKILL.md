@@ -13,7 +13,7 @@ metadata:
 
 A discipline for hard bugs. Skip phases only when explicitly justified — and write the justification into `.devkit/diagnose.md`.
 
-Before starting: read glossary.md for the canonical names of services (saturn / jupiter / regulus / alcor / phobos / ai-backoffice), environments (qc / uat / training / prod), and ticket prefixes (EP- / LT- / AI- / DO-) you will cite in the report.
+Before starting: read glossary.md, and `environments` / `ticket_prefixes` in `.devkit/config.json`, for the canonical service names, environment names and ticket ids you will cite in the report.
 
 ## Phase 1 — Build a feedback loop
 
@@ -21,10 +21,10 @@ Before starting: read glossary.md for the canonical names of services (saturn / 
 
 Try, in roughly this order:
 
-1. **Failing test** at the deepest seam that reaches the bug — `jest` for saturn / jupiter, `pytest` for regulus / alcor / phobos / ai-backoffice.
-2. **HTTP repro** — `curl` against a local dev server, or against the actual `qc` / `uat` env if it reproduces only there.
+1. **Failing test** at the deepest seam that reaches the bug — `jest` for node-api / web-app, `pytest` for django-api / agent-service / mcp-server / ai-service.
+2. **HTTP repro** — `curl` against a local dev server, or against a deployed non-production environment (from `environments`) if it reproduces only there.
 3. **CLI fixture** — feed a captured payload through a single function, diff stdout against a known-good snapshot.
-4. **Headless browser** — Playwright drives jupiter, asserts on DOM / console / network.
+4. **Headless browser** — Playwright drives web-app, asserts on DOM / console / network.
 5. **Replay a captured trace** — save a real network request, payload, or event log to disk; replay it through the code path in isolation.
 6. **Throwaway harness** — minimal subset of the system (one service, mocked deps) that hits the bug code path with one function call.
 7. **Property / fuzz loop** — for "sometimes wrong output", run 1000 random inputs and watch for the failure mode.
@@ -42,7 +42,7 @@ Aim for higher reproduction rate, not necessarily a clean repro. Loop the trigge
 
 ### When you cannot build a loop
 
-Stop. Write `.devkit/diagnose.md` listing what you tried and ask the user for: (a) access to an env that reproduces, (b) a captured artifact (HAR, log dump, screen recording with timestamps), or (c) permission to add temporary `qc` instrumentation. Do **not** hypothesise without a loop.
+Stop. Write `.devkit/diagnose.md` listing what you tried and ask the user for: (a) access to an env that reproduces, (b) a captured artifact (HAR, log dump, screen recording with timestamps), or (c) permission to add temporary instrumentation. Do **not** hypothesise without a loop.
 
 ## Phase 2 — Reproduce
 
@@ -60,7 +60,7 @@ Generate **3–5 ranked, falsifiable hypotheses** before testing any. Single-hyp
 
 If you cannot state a prediction, the hypothesis is a vibe — sharpen or discard.
 
-Show the ranked list to the user before instrumenting — they often re-rank instantly with domain knowledge ("we just deployed a change to #3", "we already ruled out #1 in LT-7821"). Cheap checkpoint, big time saver. Don't block on it; proceed with your ranking if AFK.
+Show the ranked list to the user before instrumenting — they often re-rank instantly with domain knowledge ("we just deployed a change to #3", "we already ruled out #1 in PROJ-7821"). Cheap checkpoint, big time saver. Don't block on it; proceed with your ranking if AFK.
 
 ## Phase 4 — Instrument
 
@@ -68,7 +68,7 @@ Each probe maps to one specific prediction from Phase 3. **Change one variable a
 
 - Prefer **debugger / REPL** > targeted logs > "log everything and grep" (never).
 - **Tag every debug log** with a unique prefix: `[DEBUG-a4f2]`. Cleanup is one grep — untagged logs survive, tagged logs die.
-- **Performance bugs:** logs lie. Establish a baseline (timing harness, `performance.now()`, profiler, `EXPLAIN ANALYZE` for regulus DB queries), then bisect. Measure first, fix second.
+- **Performance bugs:** logs lie. Establish a baseline (timing harness, `performance.now()`, profiler, `EXPLAIN ANALYZE` for django-api DB queries), then bisect. Measure first, fix second.
 
 ## Phase 5 — Fix + regression test
 
@@ -77,7 +77,7 @@ Write the regression test **before the fix** — but only if a **correct seam** 
 A correct seam exercises the real bug pattern as it occurs at the call site. If the only available seam is too shallow (single-caller test for a multi-caller bug, unit test that can't replicate the call chain), a regression test there gives false confidence. **If no correct seam exists, that itself is the finding** — note it in `.devkit/diagnose.md` and flag for `/improve-architecture` (planned skill).
 
 If a correct seam exists:
-1. Turn the minimised repro into a failing test at that seam — saturn: `tests/unitTest/<mirror>/`; jupiter: `test/<mirror>/*.test.tsx`; Python: alongside the module.
+1. Turn the minimised repro into a failing test at that seam — node-api: `tests/unitTest/<mirror>/`; web-app: `test/<mirror>/*.test.tsx`; Python: alongside the module.
 2. Watch it fail.
 3. Apply the fix.
 4. Watch it pass.

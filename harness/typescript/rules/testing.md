@@ -1,16 +1,14 @@
 # TypeScript Testing
 
-> Extends common/rules/testing.md for saturn and jupiter.
+> Extends common/rules/testing.md for TypeScript.
 
 ## Framework
-- Jest for unit and integration tests
-- React Testing Library for component tests in jupiter (not Enzyme)
+- Jest (or the runner the repo already uses) for unit and integration tests
+- React Testing Library for component tests (not Enzyme)
 
 ## Test File Location
-- saturn: `tests/unitTest/<mirror-src>/<filename>.test.ts`
-- jupiter: `test/<mirror of apps|packages path>/<name>.test.tsx` — jest `testMatch` only
-  picks up `test/**`, so a co-located test never runs. Mocks in `test/__mocks__/`,
-  custom `render` in `test/render.tsx`.
+- Follow the repo's runner config: check `testMatch` / `include` before adding a
+  test, since a test outside those globs never runs.
 
 ## Patterns
 
@@ -28,7 +26,7 @@ describe('calculateInterestRate', () => {
   })
 })
 
-// Component test (jupiter)
+// Component test
 import { render, screen, fireEvent } from '@testing-library/react'
 
 it('shows error when email is empty on submit', () => {

@@ -26,9 +26,9 @@ _spec.loader.exec_module(skill_trigger_evals)
 # a new skill ships with evals/skill-triggers/cases/<name>.json instead of an entry here.
 WITHOUT_TRIGGER_EVALS = frozenset({
     "claim", "code-simplification", "codebase-design", "context-engineering", "domain-modeling",
-    "gap-check", "improve-codebase-architecture", "inbox", "post-gitlab-review", "prd-authoring",
-    "prd-review", "prototype", "report-gitlab-issue", "request",
-    "reverify-mr", "team", "test-plan-generator", "to-issues", "token-report",
+    "gap-check", "improve-codebase-architecture", "inbox", "post-review", "prd-authoring",
+    "prd-review", "prototype", "report-issue", "request",
+    "reverify", "team", "test-plan-generator", "to-issues", "token-report",
     "ui-design-director", "visual-grounded-explainer", "wizard", "zoom-out",
 })
 

@@ -6,7 +6,7 @@ Uses the vocabulary in [SKILL.md](SKILL.md): **module**, **interface**, **seam**
 
 ## Designing for testability first
 
-Before spawning sub-agents, check the candidate against the basics: accept dependencies, don't create them; return results, don't produce hidden side effects; keep the surface small (fewer methods, fewer parameters, one job per method). For saturn handlers, the testable shape is a pure function that takes a validated DTO and dependencies (db, integrations, clock) and returns a result — the serverless wrapper does the boundary work. For jupiter components, prefer prop-driven behaviour and pass effects in rather than reaching into singletons.
+Before spawning sub-agents, check the candidate against the basics: accept dependencies, don't create them; return results, don't produce hidden side effects; keep the surface small (fewer methods, fewer parameters, one job per method). For node-api handlers, the testable shape is a pure function that takes a validated DTO and dependencies (db, integrations, clock) and returns a result — the serverless wrapper does the boundary work. For web-app components, prefer prop-driven behaviour and pass effects in rather than reaching into singletons.
 
 ## Process
 
@@ -16,7 +16,7 @@ Before spawning sub-agents, write a user-facing explanation of the problem space
 
 - The constraints any new interface would need to satisfy
 - The dependencies it would rely on, and which category they fall into (see [DEEPENING.md](DEEPENING.md))
-- A rough illustrative code sketch in TypeScript (saturn / jupiter) or Python (regulus / phobos / ai-backoffice / alcor) to ground the constraints — not a proposal, just a way to make the constraints concrete
+- A rough illustrative code sketch in TypeScript (node-api / web-app) or Python (django-api / mcp-server / ai-service / agent-service) to ground the constraints — not a proposal, just a way to make the constraints concrete
 
 Show this to the user, then immediately proceed to Step 2. The user reads and thinks while the sub-agents work in parallel.
 
@@ -29,7 +29,7 @@ Prompt each sub-agent with a separate technical brief (file paths, coupling deta
 - **Agent 1** — Minimize the interface. 1-3 entry points max. Maximise leverage per entry point.
 - **Agent 2** — Maximise flexibility. Support many use cases and extension.
 - **Agent 3** — Optimise for the most common caller. Make the default case trivial.
-- **Agent 4** (if applicable) — Design around ports & adapters for cross-seam dependencies (saturn -> partner, regulus -> phobos, etc.).
+- **Agent 4** (if applicable) — Design around ports & adapters for cross-seam dependencies (node-api -> partner, django-api -> mcp-server, etc.).
 
 Include both [SKILL.md](SKILL.md) vocabulary and `CONTEXT.md` vocabulary (see `domain-modeling`) in the brief so each sub-agent names things consistently with the architecture language and the project's domain language.
 

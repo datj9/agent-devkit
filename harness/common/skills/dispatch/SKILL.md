@@ -1,6 +1,6 @@
 ---
 name: dispatch
-description: Turns an approved EP- PRD (Notion Engineering Epic) into board tasks and routed Agent Requests in one workflow — slices the PRD vertically, creates Tasks under the Epic, and files an Agent Request per agent-completable slice so the right engineers' agents pick them up via /inbox. Use when the user says "dispatch this PRD", "break this epic into agent requests", "fan out EP-754 to the team", "convert these tasks to agent requests", or hands an approved Epic that should start flowing to engineers.
+description: Turns an approved PRD (Notion Engineering Epic) into board tasks and routed Agent Requests in one workflow — slices the PRD vertically, creates Tasks under the Epic, and files an Agent Request per agent-completable slice so the right engineers' agents pick them up via /inbox. Use when the user says "dispatch this PRD", "break this epic into agent requests", "fan out PROJ-754 to the team", "convert these tasks to agent requests", or hands an approved Epic that should start flowing to engineers.
 disable-model-invocation: true
 metadata:
   version: 1.0.0
@@ -12,13 +12,15 @@ metadata:
 
 # /dispatch — PRD → Tasks → Agent Requests
 
+> **Integration gate**: needs `integrations.team_inbox` (and `notion`) on - check per `skills/_shared/integrations.md`. Off: say so in one line and stop.
+
 The big workflow: one approved Epic in, work flowing to the whole team's
 agents out. Composes `/to-issues` (slicing) with the team-context layer
 (routing). Shared concepts: `skills/_shared/team-context.md`. Database IDs:
 `setup/notion-mcp-setup.md`.
 
 ```
-EP- PRD ──/to-issues──▶ .devkit/issues.md ──▶ Tasks DB (one per slice)
+PRD ──/to-issues──▶ .devkit/issues.md ──▶ Tasks DB (one per slice)
                                           └─▶ Agent Requests (AFK slices, routed by role)
                                               HITL slices → flagged for humans, NOT auto-routed
 ```
@@ -29,7 +31,7 @@ EP- PRD ──/to-issues──▶ .devkit/issues.md ──▶ Tasks DB (one per 
    `! .claude/bin/devkit-identity.sh setup` if missing.
 2. Notion MCP reachable; on auth failure suggest
    `~/agent-devkit/setup/local-notion/setup.sh`, stop.
-3. Input: a Notion EP- URL/ID. PRD should be approved — if Status is Draft,
+3. Input: a PRD / epic URL or ID. PRD should be approved — if Status is Draft,
    warn and confirm before dispatching.
 
 ## Step 1 — Slice (reuse, don't reinvent)
@@ -44,8 +46,8 @@ there.
 
 For each slice, decide routing before creating anything:
 
-1. Codebase → role: saturn/regulus → `backend`, jupiter → `frontend`,
-   alcor/phobos/ai-backoffice → `ai`, infra → `devops`.
+1. Codebase → role: node-api/django-api → `backend`, web-app → `frontend`,
+   agent-service/mcp-server/ai-service → `ai`, infra → `devops`.
 2. `/team who-owns <codebase>` → if exactly one active owner, propose them as
    named Assignee; if several, leave role-routed (first claim wins); if none,
    warn that the slice will sit unclaimed.
@@ -54,7 +56,7 @@ For each slice, decide routing before creating anything:
 ```
   # | Slice                          | Task → | Request → (route)        | HITL?
   1 | loans summary: schema+API+UI   | Tasks  | backend (role)           | AFK
-  2 | country variant SA screen      | Tasks  | rina.s (owns jupiter)    | AFK
+  2 | country variant SA screen      | Tasks  | rina.s (owns web-app)    | AFK
   3 | banking partner integration    | Tasks  | — (HITL: human assigns)  | HITL
 ```
 
@@ -72,8 +74,8 @@ from `.devkit/issues.md` (layers, ACs covered, test seam).
 Per AFK slice, one Agent Requests page (see `/request` for the schema):
 
 - Type=`Other` (implementation), Title=slice title, Status=`Open`,
-  From=`<me> (<my role>) via /dispatch EP-<n>`, Assignee/Target Role from the
-  approved table, Project, Ticket=EP-<n>, Link=the board Task created in
+  From=`<me> (<my role>) via /dispatch PROJ-<n>`, Assignee/Target Role from the
+  approved table, Project, Ticket=PROJ-<n>, Link=the board Task created in
   Step 3, Created=today.
 - Body: the working context the picking agent needs cold — slice ACs, layer
   inventory, dependency note ("blocked by request <link>" when the blocking
@@ -89,7 +91,7 @@ assign deliberately.
 
 ```
 ## DISPATCH COMPLETE
-Epic: EP-754 <title>
+Epic: PROJ-754 <title>
 Tasks created: 6 (links)
 Agent Requests filed: 4 — backend×2, frontend×1, rina.s×1
 HITL held for human assignment: 2 (links)

@@ -20,7 +20,7 @@ Touch only what you must. Clean up only your own mess.
 - **Match existing style.** Even if you'd write it differently in a new file, match the conventions of the file you're editing.
 - **Reuse existing helpers.** Before writing an inline utility, search the repo's helper/utils modules and call the helper the codebase already uses.
 - **Clean up only what you created.** If your changes make an import, variable, function, export or type unused, remove it and its tests — including a function left with one caller that no longer needs its parameter. Don't delete pre-existing dead code — mention it instead.
-- **Ship only what was asked.** Keep e2e/helper scripts and scratch files out of the MR unless requested; offer them separately.
+- **Ship only what was asked.** Keep e2e/helper scripts and scratch files out of the PR unless requested; offer them separately.
 - **Diff test:** every changed line should trace directly to the user's request. If it doesn't, revert it.
 
 ## Goal-Driven Execution

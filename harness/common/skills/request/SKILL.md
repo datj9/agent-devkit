@@ -12,6 +12,8 @@ metadata:
 
 # /request — File a Cross-Engineer Request
 
+> **Integration gate**: needs `integrations.team_inbox` (and `notion`) on - check per `skills/_shared/integrations.md`. Off: say so in one line and stop.
+
 Shared concepts (identity, schema, routing, lifecycle): `skills/_shared/team-context.md`.
 
 ## Step 1 — Verify prerequisites
@@ -31,18 +33,18 @@ From args/conversation, fill these; ask only for what's missing:
 | Type | yes | `API Change` / `Code Review` / `Tech Decision` / `Other` |
 | Title | yes | one line, imperative |
 | Target | depends | named engineer (Assignee) or role (Target Role). Code Review **requires** a named reviewer. Defaults: API Change→backend, Tech Decision→solution-architect. Validate named assignees against the Team Members roster (`/team whois`); if unsure who, use `/team who-owns <project>` or `/team list <role>` to suggest candidates |
-| Project | yes | saturn / jupiter / regulus / … |
-| Ticket | no | EP-/LT-/AI-/DO- id if one exists |
-| Link | no | MR URL, branch, related Notion task |
+| Project | yes | node-api / web-app / django-api / … |
+| Ticket | no | Ticket id if one exists |
+| Link | no | PR URL, branch, related Notion task |
 | Context | yes | see per-type checklist below |
 
 Per-type context checklist (this becomes the page body — write it so the
 handling agent can start cold):
 
 - **API Change**: endpoint + method, request/response payload shape, consumer
-  (which jupiter screen / which caller), validation rules, error cases,
+  (which web-app screen / which caller), validation rules, error cases,
   backward-compatibility constraints.
-- **Code Review**: MR URL, what changed and why, risk areas to focus on,
+- **Code Review**: PR URL, what changed and why, risk areas to focus on,
   whether auth/PII/financial paths are touched (reviewer will run `/audit`).
 - **Tech Decision**: the question, 2–3 options with trade-offs, your
   recommendation, what's blocked until decided.
@@ -64,4 +66,4 @@ Print the created page URL and who will see it ("routed to role `backend`" or
 ## Out of scope
 
 - This skill does not implement anything — it hands context to another agent.
-- For GitLab-blocker issues (CI broken, repo access), use `/report-gitlab-issue`.
+- For forge / CI blockers (CI broken, repo access), use `/report-issue`.

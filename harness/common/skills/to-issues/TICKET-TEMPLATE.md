@@ -1,6 +1,6 @@
 # Ticket Template
 
-`.devkit/issues.md` is one paste-ready ticket per section, in dependency order. The engineer copies each section into Jira / Linear / GitLab and replaces `<assigned by tracker>` with the real ticket number once filed.
+`.devkit/issues.md` is one paste-ready ticket per section, in dependency order. The engineer copies each section into the configured tracker (Jira / Linear / forge issues) and replaces `<assigned by tracker>` with the real ticket number once filed.
 
 ## Per-ticket section
 
@@ -9,10 +9,10 @@
 
 ## [LT|AI|DO] <short title>
 
-**Parent:** EP-<n>  (Notion link if available)
-**Codebase(s):** saturn / jupiter / regulus / alcor / phobos / ai-backoffice
+**Parent:** PROJ-<n>  (Notion link if available)
+**Codebase(s):** node-api / web-app / django-api / agent-service / mcp-server / ai-service
 **Type:** HITL | AFK
-**Blocked by:** LT-<n>, LT-<n>  (or "none — can start immediately")
+**Blocked by:** PROJ-<n>, PROJ-<n>  (or "none — can start immediately")
 **Estimate:** 1–3 days
 
 ### What to build
@@ -32,8 +32,8 @@ Concise description of this vertical slice. Describe end-to-end behaviour for ON
 
 ### Layers touched
 
-- **Schema:** `regulus/migrations/00XX_<name>.py` — adds column / table / index ...
-- **API:** `<codebase>/<path>` — new endpoint / mutation / `en_*` tool ...
+- **Schema:** `django-api/migrations/00XX_<name>.py` — adds column / table / index ...
+- **API:** `<codebase>/<path>` — new endpoint / mutation / MCP tool ...
 - **Client:** `<codebase>/<path>` — new component / form / page ...
 - **Tests:** unit + integration + (Testmo case if user-facing)
 
@@ -57,8 +57,8 @@ HITL slices may defer these to the human who picks them up; AFK slices may not.
 ### Notes for reviewer
 
 - Cross-codebase contract changes (REST / GraphQL / MCP signature): yes / no
-- Auth / PII surface: which ISO 27001 control applies (A.9 / A.10 / A.12.4 / A.14.2)
-- Country variants: jupiter `index.sa.tsx` needed? yes / no
+- Auth / PII surface: which security category applies (access control / data protection / audit logging / secure development)
+- Per-locale / per-country variants needed? yes / no
 - Feature-flagged: yes (`<flag-name>`) / no
 ```
 
@@ -67,7 +67,7 @@ HITL slices may defer these to the human who picks them up; AFK slices may not.
 Start `.devkit/issues.md` with this header so a reader knows what they're looking at:
 
 ```markdown
-# Ticket Breakdown: EP-<n>
+# Ticket Breakdown: PROJ-<n>
 
 **Source:** <Notion URL | .devkit/plan.md | .devkit/grill-result.md>
 **Generated:** <YYYY-MM-DD>

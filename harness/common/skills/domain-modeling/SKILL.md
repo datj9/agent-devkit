@@ -14,7 +14,7 @@ metadata:
 
 Actively build and sharpen the project's domain model as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `CONTEXT.md` for vocabulary is not this skill — that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
 
-`CONTEXT.md` holds **domain** terms only — the business vocabulary of one repo or one service. Process vocabulary (MR, qc / uat / training / prod, EP- / LT- / AI- / DO- ticket prefixes, codebase names) lives in `.claude/rules/glossary.md` and is never duplicated into `CONTEXT.md`. If a term the user proposes conflicts with `glossary.md`, the glossary wins — flag the conflict rather than adding a shadow definition.
+`CONTEXT.md` holds **domain** terms only — the business vocabulary of one repo or one service. Process vocabulary (PR, environment names, ticket prefixes, codebase names) lives in `.claude/rules/glossary.md` and `.devkit/config.json` and is never duplicated into `CONTEXT.md`. If a term the user proposes conflicts with `glossary.md`, the glossary wins — flag the conflict rather than adding a shadow definition.
 
 ## File structure
 

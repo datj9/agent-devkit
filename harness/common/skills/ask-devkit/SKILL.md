@@ -15,7 +15,7 @@ metadata:
 
 You don't remember every skill, so ask `/ask-devkit`.
 
-## Main flow: idea to shipped MR
+## Main flow: idea to shipped PR
 
 1. `/grill-me` sharpens a vague idea, plan, or PRD by interview, working the
    frontier of open questions one round at a time with a recommended answer
@@ -29,8 +29,8 @@ You don't remember every skill, so ask `/ask-devkit`.
 3. `/implement` drives `/tdd` internally at each seam, then runs `/review` on
    the diff before committing.
 4. Ship: `/review` (auto-runs a security check if it flags auth/PII/financial code) ->
-   `/git-workflow` opens the MR -> `/post-gitlab-review` posts findings ->
-   `/reverify-mr` re-checks fix commits.
+   `/git-workflow` opens the PR -> `/post-review` posts findings ->
+   `/reverify` re-checks fix commits.
 
 ## On-ramps
 
@@ -74,23 +74,23 @@ the words, not the process, are the problem.
 - `/test-driven-development` — test-after checklist for existing code.
 - `/prototype` — throwaway code that answers one design question.
 - `/book-pdf` — a clean, book-quality PDF from Markdown or HTML.
-- `/ui-design-director` — guided jupiter UI design and implementation.
+- `/ui-design-director` — guided web-app UI design and implementation.
 - `/deps` — dependency audit and upgrade (minor/patch, hold majors).
 - `/ci-variables` — add/update/delete a CI variable or DEPLOY_CONFIG entry, with backup + verify.
 - `/code-simplification` — reduces complexity in code that already works.
 - `/no-comments` — deletes comments, flags the code they excuse.
 - `/create-verification-skill`, `/create-formal-verification-skill` — generate
   a project skill that drives the real app / formally rechecks one property.
-- `/git-collaboration` — MR review-lifecycle etiquette (comments, rebase).
+- `/git-collaboration` — PR review-lifecycle etiquette (comments, rebase).
 - `/context-engineering` — optimizes an agent's context setup for a project.
 - `/quick-review`, `/quick-audit` — informal in-the-moment checks, not the
   formal `/review` / `/audit` gates.
 - `/security-audit` — coverage-led vulnerability hunt with adversarial verify
-  and `findings.json`; not the ISO 27001 `/audit` gate.
+  and `findings.json`; not the security baseline `/audit` gate.
 - `/token-report` — per-repo Claude token usage.
 - `/prd-authoring`, `/prd-review`, `/test-plan-generator` — author a PRD in
   Notion, gate it for quality, then generate its Testmo test cases.
-- `/report-gitlab-issue` — files a classified issue for a real blocker.
+- `/report-issue` — files a classified issue for a real blocker.
 
 ## Phase boundaries
 

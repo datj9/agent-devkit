@@ -1,13 +1,22 @@
 #!/bin/bash
-# Enforces configurable branch naming: <type>/<ticket-id>
+# Enforces configurable branch naming: <type>/<ticket-id> or <type>/<slug>
+#
+# Ticket ids: with no config, any [A-Z][A-Z0-9]+-<n> id is accepted, and so is
+# a lowercase slug with no ticket at all (feat/login-timeout). Set
+# `ticket_prefixes` in .devkit/config.json (or git_workflow.ticket_pattern in
+# .claude/devkit-plan.json) to require a ticket with those prefixes.
 #
 # A branch may also skip the ticket entirely when it matches
 # git_workflow.ticketless_branch_pattern (default: chore/deps, chore/deps-<suffix>).
-# That exists for recurring chores with no ticket of their own — /deps package
+# That exists for recurring chores with no ticket of their own - /deps package
 # upgrades are the case it was added for. Set the key to "" to disable it.
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=_lib.sh
+. "$SCRIPT_DIR/_lib.sh"
+
 if ! command -v jq &>/dev/null; then
-  echo "Warning: jq not installed — branch name validation skipped. Install jq to enable this check." >&2
+  echo "Warning: jq not installed - branch name validation skipped. Install jq to enable this check." >&2
   exit 0
 fi
 
@@ -33,10 +42,20 @@ esac
 
 CONFIG_PATH="${CLAUDE_PROJECT_DIR:-$(pwd)}/.claude/devkit-plan.json"
 DEFAULT_BRANCH_TYPES="feat|cr|fix|bugfix|test|chore|docs|devops|release|refactor|hotfix"
-DEFAULT_TICKET_PATTERN="(EP|LT|AI|DO|PILLAR|IS)-[0-9]+"
+# Neutral default: any ticket id, or none. ticket_prefixes narrows it and makes
+# the ticket mandatory.
+CONFIG_PREFIXES="$(devkit_config get ticket_prefixes 2>/dev/null | jq -r 'if type == "array" then join(",") else "" end' 2>/dev/null)"
+DEFAULT_TICKET_PATTERN="$(devkit_config ticket-pattern 2>/dev/null)"
+[ -z "$DEFAULT_TICKET_PATTERN" ] && DEFAULT_TICKET_PATTERN="[A-Z][A-Z0-9]+-[0-9]+"
+REQUIRE_TICKET=0
+[ -n "$CONFIG_PREFIXES" ] && REQUIRE_TICKET=1
 DEFAULT_TICKETLESS_PATTERN="chore/deps(-[a-z0-9._-]+)?"
-DEFAULT_BRANCH_EXAMPLES="feat/EP-754, fix/LT-8451, feat/AI-269, chore/DO-152"
-DEFAULT_PREFIX_DOC="EP- (PRD), LT- (eng), AI- (AI), DO- (devops). See: .claude/rules/glossary.md"
+DEFAULT_BRANCH_EXAMPLES="feat/PROJ-123, fix/login-timeout"
+if [ "$REQUIRE_TICKET" -eq 1 ]; then
+  DEFAULT_PREFIX_DOC="$CONFIG_PREFIXES (ticket_prefixes in .devkit/config.json)"
+else
+  DEFAULT_PREFIX_DOC="any [A-Z][A-Z0-9]+-<n> id, or a lowercase slug with no ticket. Set ticket_prefixes in .devkit/config.json to require one."
+fi
 
 BRANCH_TYPES="$DEFAULT_BRANCH_TYPES"
 TICKET_PATTERN="$DEFAULT_TICKET_PATTERN"
@@ -69,12 +88,19 @@ if [ -f "$CONFIG_PATH" ]; then
   fi
 
   [ -n "$CONFIG_BRANCH_TYPES" ] && BRANCH_TYPES="$CONFIG_BRANCH_TYPES"
-  [ -n "$CONFIG_TICKET_PATTERN" ] && TICKET_PATTERN="$CONFIG_TICKET_PATTERN"
+  if [ -n "$CONFIG_TICKET_PATTERN" ]; then
+    TICKET_PATTERN="$CONFIG_TICKET_PATTERN"
+    REQUIRE_TICKET=1
+  fi
   [ -n "$CONFIG_BRANCH_EXAMPLES" ] && BRANCH_EXAMPLES="$CONFIG_BRANCH_EXAMPLES"
   [ -n "$CONFIG_PREFIX_DOC" ] && PREFIX_DOC="$CONFIG_PREFIX_DOC"
 fi
 
-PATTERN="^($BRANCH_TYPES)/($TICKET_PATTERN)$"
+if [ "$REQUIRE_TICKET" -eq 1 ]; then
+  PATTERN="^($BRANCH_TYPES)/($TICKET_PATTERN)$"
+else
+  PATTERN="^($BRANCH_TYPES)/(($TICKET_PATTERN)|[a-z0-9][a-z0-9._-]*)$"
+fi
 echo "" | grep -qE "$PATTERN" >/dev/null 2>&1
 GREP_RC=$?
 if [ "$GREP_RC" -gt 1 ]; then
@@ -98,7 +124,11 @@ fi
 
 if [ "$BRANCH_VALID" -eq 0 ]; then
   echo "Invalid branch name: '$BRANCH'"
-  echo "Required: <type>/<ticket-id>"
+  if [ "$REQUIRE_TICKET" -eq 1 ]; then
+    echo "Required: <type>/<ticket-id>"
+  else
+    echo "Required: <type>/<ticket-id> or <type>/<lowercase-slug>"
+  fi
   echo "Ticket pattern: $TICKET_PATTERN"
   echo "Examples: $BRANCH_EXAMPLES"
   echo "Valid types: $(echo "$BRANCH_TYPES" | tr '|' ', ')"
@@ -110,7 +140,7 @@ if [ "$BRANCH_VALID" -eq 0 ]; then
   exit 1
 fi
 
-# hotfix ships straight to production — it may only branch off master/main
+# hotfix ships straight to production - it may only branch off master/main
 if [ "${BRANCH%%/*}" = "hotfix" ]; then
   BASE="$START_POINT"
   if [ -z "$BASE" ]; then

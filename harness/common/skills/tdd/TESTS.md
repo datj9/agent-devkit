@@ -5,7 +5,7 @@
 Test through real public interfaces, not mocks of internal collaborators.
 
 ```typescript
-// jupiter — observable user behavior
+// web-app — observable user behavior
 test('user can checkout with valid cart', async () => {
   const cart = createCart()
   cart.add(product)

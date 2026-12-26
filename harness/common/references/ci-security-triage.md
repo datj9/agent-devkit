@@ -4,7 +4,7 @@ description: What a green vulnerability_scan job does and does not prove, and ho
 
 # CI Security Reports
 
-> Complements [security.md](../rules/security.md) (the ISO 27001 controls) and
+> Complements [security.md](../rules/security.md) (the security baseline controls) and
 > [code-review-standard.md](./code-review-standard.md) (severity + verdict).
 > This file covers one thing: the `vulnerability_scan` CI job, and why a green
 > pipeline is not evidence that it found nothing.
@@ -20,7 +20,7 @@ its artifacts — that is the designed behaviour, not a broken pipeline.
 
 The template typically lives in a shared devops CI-templates repo (e.g.
 `shared/ci-templates/vulnerability-scan.yml`); product repos only `extends:` it.
-Changing the gate is a devops change — file a `/request` to devops with a `DO-`
+Changing the gate is a devops change — file a `/request` to devops with a devops
 ticket. Do not "fix" it by editing a product repo's CI file, and do not treat
 the current behaviour as an accident when reporting it.
 
@@ -33,7 +33,7 @@ scanners. This asymmetry is the part that actually hides findings:
 |---|---|---|
 | `trivy-report.table.txt` | vuln + **secret** + **misconfig**, `--ignore-unfixed` | Artifact browser only ("Vulnerability Report") |
 | `gl-sast-report.json` | vuln only | GitLab Security tab |
-| `trivy-junit.xml` | vuln only | MR **Tests** tab |
+| `trivy-junit.xml` | vuln only | PR **Tests** tab |
 | `trivy-report.json` | vuln only | Artifact browser only |
 
 `TRIVY_SEVERITY: HIGH,CRITICAL` is set as a job variable, so every run is capped
@@ -55,17 +55,17 @@ Map findings into the taxonomy in
 [code-review-standard.md](./code-review-standard.md) — don't invent a parallel
 scale:
 
-| Trivy finding | Severity | Category | ISO 27001 |
+| Trivy finding | Severity | Category | Security category |
 |---|---|---|---|
-| Secret detected (private key, token, password) in a tracked file | `critical` | `security` | A.10.1.1 |
-| HIGH/CRITICAL vuln in a **runtime** dependency, fix available | `high` | `security` | A.14.2.5 |
-| HIGH/CRITICAL vuln reachable only from dev/build tooling | `medium` | `security` | A.14.2.5 |
-| Misconfiguration (container runs as root, permissive mode) | `medium` | `security` | A.14.2.5 |
+| Secret detected (private key, token, password) in a tracked file | `critical` | `security` | Data Protection |
+| HIGH/CRITICAL vuln in a **runtime** dependency, fix available | `high` | `security` | Dependencies |
+| HIGH/CRITICAL vuln reachable only from dev/build tooling | `medium` | `security` | Dependencies |
+| Misconfiguration (container runs as root, permissive mode) | `medium` | `security` | Secure Development |
 
 Two judgement calls the scanner cannot make for you:
 
 - **Pre-existing vs introduced.** Compare against the target branch's own scan
-  before calling a finding part of this MR. A finding the MR did not introduce
+  before calling a finding part of this PR. A finding the PR did not introduce
   is still worth reporting — as a separate ticket, not as a merge blocker on
   someone else's change.
 - **Reachability.** `--ignore-unfixed` already drops the unfixable, but a HIGH
@@ -89,10 +89,10 @@ acceptance. In a review, treat one as a `medium` finding in its own right.
 
 ## Never
 
-- **Never paste secret material into a review comment, MR description, commit
+- **Never paste secret material into a review comment, PR description, commit
   message, ticket, or report.** Trivy masks the match in its own output — keep
   it masked. Reference `file:line` and the rule id (e.g.
   `AsymmetricPrivateKey`), nothing more.
 - **Never close a secret finding by deleting the line alone.** A committed
-  secret is in git history and is compromised: rotate it first (A.10.1.1), then
+  secret is in git history and is compromised: rotate it first (Data Protection), then
   remove it and move it to a secret store.

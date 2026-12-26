@@ -12,6 +12,8 @@ metadata:
 
 # PRD Review
 
+> **Integration gate**: Notion is optional (`skills/_shared/integrations.md`). With `integrations.notion` off, review a PRD given as a tracker issue or a local file (`.devkit/prd/<slug>.md`) and write the report to `.devkit/prd/<slug>.review.md` instead of posting a Notion comment.
+
 Quality gate for draft Epics before they move to "Requirement Finalized".
 
 > **Language rule**: All review feedback must be written in English.
@@ -28,7 +30,7 @@ claude mcp login notion
 
 ## Step 1 — Fetch the Epic
 
-1. Accept an Epic ID (EP-XXX), title keyword, or Notion URL from the user.
+1. Accept an Epic ID (PROJ-XXX), title keyword, or Notion URL from the user.
 2. Use `notion-search` or `notion-fetch` to load the full page.
 3. Confirm the Epic `Status` is `Requirement in Progress` or `Not Started`. If it is already `Requirement Finalized` or beyond, warn the user that review may be late.
 
@@ -115,7 +117,7 @@ Flag any missing impact entries.
 Format the findings as a structured review:
 
 ```
-## PRD Review: EP-XXX — {title}
+## PRD Review: PROJ-XXX — {title}
 
 ### Structural Completeness
 - [PASS/FAIL] {section}: {detail}
@@ -125,7 +127,7 @@ Format the findings as a structured review:
 - [US_01] Missing edge case: {which one}
 
 ### Cross-Epic Conflicts
-- {EP-YYY}: potential overlap in {area}
+- {PROJ-YYY}: potential overlap in {area}
 
 ### Impact Analysis Gaps
 - {missing impact entry}

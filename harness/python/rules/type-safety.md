@@ -6,7 +6,7 @@ paths:
 
 # Python Type Safety
 
-> Extends [common/rules/coding-style.md](../../common/rules/coding-style.md) for regulus (Django), alcor (LangChain), phobos (MCP), ai-backoffice. See [common/rules/meaningful-names.md](../../common/rules/meaningful-names.md) for naming.
+> Extends [common/rules/coding-style.md](../../common/rules/coding-style.md) for Python. See [common/rules/meaningful-names.md](../../common/rules/meaningful-names.md) for naming.
 
 Generated and human-written code is fully type-safe. Untyped or loosely-typed code is not acceptable. Type errors are fixed, not suppressed.
 
@@ -162,7 +162,7 @@ class Settings(BaseSettings):
     debug: bool = False
 ```
 
-In Django code, prefer the existing `get_settings()` helper over `os.getenv()` — see [coding-style.md](./coding-style.md).
+Prefer the project's settings accessor (e.g. `get_settings()`) over `os.getenv()` — see [coding-style.md](./coding-style.md).
 
 ### When to use what
 
@@ -520,5 +520,5 @@ When generating, refactoring, or reviewing Python code:
 1. Before finalizing, scan for: `Any`, bare `dict`/`list`/`tuple`, `# type: ignore` without code/reason, `cast()`, `**kwargs: Any`, `Optional[`, `Union[`, `List[`, `Dict[`, missing return type annotations.
 2. Replace with the correct alternative from the table above.
 3. Run `pyright --strict` — must pass with zero errors.
-4. The `/review` skill flags violations as **MEDIUM** by default and **HIGH** when the offender is in a public API (Django REST view, Pydantic schema, alcor agent type, phobos `en_*` tool, exported function).
+4. The `/review` skill flags violations as **MEDIUM** by default and **HIGH** when the offender is in a public API (REST view, Pydantic schema, agent type, MCP tool, exported function).
 5. The reviewer agent enforces these checklist items without exception.

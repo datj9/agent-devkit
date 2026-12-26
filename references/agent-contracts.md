@@ -45,6 +45,6 @@ Writes `.devkit/review.md` with:
 
 ### Security
 Writes `.devkit/security-audit.md` with:
-- ISO 27001 control checks (A.9, A.10, A.12.4, A.14.2)
+- security baseline checks (access control, data protection, audit logging, secure development)
 - Package vulnerability scan (pip-audit or npm audit)
 - Verdict: COMPLIANT or NON-COMPLIANT

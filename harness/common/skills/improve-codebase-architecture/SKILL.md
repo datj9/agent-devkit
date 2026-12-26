@@ -1,6 +1,6 @@
 ---
 name: improve-codebase-architecture
-description: Surfaces architectural friction in a codebase and proposes deepening opportunities — refactors that turn shallow modules into deep ones for testability and AI-navigability. Outputs a self-contained HTML report with before/after diagrams, then grills the chosen candidate into a concrete interface. Use when the user says "improve architecture", "find refactoring opportunities", "this code is hard to test", "consolidate these modules", "where's the architectural debt", or starts an architecture review in saturn / jupiter / regulus / alcor / phobos / ai-backoffice.
+description: Surfaces architectural friction in a codebase and proposes deepening opportunities — refactors that turn shallow modules into deep ones for testability and AI-navigability. Outputs a self-contained HTML report with before/after diagrams, then grills the chosen candidate into a concrete interface. Use when the user says "improve architecture", "find refactoring opportunities", "this code is hard to test", "consolidate these modules", "where's the architectural debt", or starts an architecture review in node-api / web-app / django-api / agent-service / mcp-server / ai-service.
 metadata:
   version: 1.1.0
   author: agent-devkit

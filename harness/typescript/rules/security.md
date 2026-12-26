@@ -1,22 +1,22 @@
 # TypeScript Security
 
-> Extends common/rules/security.md for saturn and jupiter.
+> Extends common/rules/security.md for TypeScript (Node.js and React).
 
-## XSS Prevention (jupiter)
+## XSS Prevention (frontend)
 - Never render user-provided HTML without sanitizing first (DOMPurify)
 - Never construct URLs from user input without validation
 - React's unsafe HTML rendering prop must never receive unsanitized content
 
-## CSRF (saturn)
+## CSRF (backend)
 - Include CSRF tokens on all state-changing requests
 - Verify Origin or Referer headers server-side
 
-## Input Validation (saturn)
-- Yup schemas for ALL DTO validation at API boundary
+## Input Validation (backend)
+- Schema validation (Zod, Yup, ...) for ALL DTOs at the API boundary
 - Server-side validation is mandatory regardless of client validation
-- Reject requests with unexpected fields (Yup noUnknown())
+- Reject requests with unexpected fields (`.strict()` / `noUnknown()`)
 
-## API Security (saturn)
+## API Security (backend)
 - JWT: validate with signature verification — never skip signature check
 - Never expose stack traces or internal errors to API clients
 - HTTPS in all environments

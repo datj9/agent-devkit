@@ -174,7 +174,7 @@ One signal neither covers:
 
 ### Step 3: Apply Changes Incrementally
 
-Make one simplification at a time. Run tests after each change. **Submit refactoring changes separately from feature or bug fix changes.** An MR that refactors and adds a feature is two MRs — split them.
+Make one simplification at a time. Run tests after each change. **Submit refactoring changes separately from feature or bug fix changes.** A PR that refactors and adds a feature is two PRs — split them.
 
 ```
 FOR EACH SIMPLIFICATION:
@@ -342,8 +342,8 @@ function UserBadge({ user }: Props) {
 
 After completing a simplification pass, run the stack's own commands:
 
-- **saturn / jupiter**: `yarn test` (jest) and `yarn lint` (eslint --max-warnings 0)
-- **regulus / alcor / phobos / ai-backoffice**: `pytest --cov`, then
+- **node-api / web-app**: `yarn test` (jest) and `yarn lint` (eslint --max-warnings 0)
+- **django-api / agent-service / mcp-server / ai-service**: `pytest --cov`, then
   `ruff check . && ruff format --check .`, then `pyright --strict`
 
 - [ ] All existing tests pass without modification

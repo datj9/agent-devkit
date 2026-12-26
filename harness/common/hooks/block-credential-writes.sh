@@ -61,7 +61,7 @@ esac
 
 # ── Basename blocks ────────────────────────────────────────────────
 case "$lower" in
-  .env|.env.production|.env.prod|.env.staging|.env.stg|.env.local|.env.dev|.env.development|.env.test|.env.qa|.env.uat)
+  .env|.env.production|.env.prod|.env.staging|.env.stg|.env.local|.env.dev|.env.development|.env.test)
     deny "Editing $lower is forbidden."
     ;;
   .env.*)

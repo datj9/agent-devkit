@@ -2,9 +2,15 @@
 # Enforces configurable conventional commits:
 #   <type>(scope?): [<ticket-id>] <subject>
 # Ticket ID is optional at this layer but should be included when it exists.
+# When `ticket_prefixes` is set in .devkit/config.json, a bracketed ticket id in
+# the subject must use one of those prefixes.
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=_lib.sh
+. "$SCRIPT_DIR/_lib.sh"
 
 if ! command -v jq &>/dev/null; then
-  echo "Warning: jq not installed — commit message validation skipped. Install jq to enable this check." >&2
+  echo "Warning: jq not installed - commit message validation skipped. Install jq to enable this check." >&2
   exit 0
 fi
 
@@ -26,9 +32,15 @@ fi
 
 CONFIG_PATH="${CLAUDE_PROJECT_DIR:-$(pwd)}/.claude/devkit-plan.json"
 DEFAULT_COMMIT_TYPES="feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert"
-DEFAULT_TICKET_PATTERN="(EP|LT|AI|DO|PILLAR|IS)-[0-9]+"
-DEFAULT_COMMIT_EXAMPLES="feat(auth): [EP-754] add JWT refresh token endpoint|fix: [AI-332] add nodejs to docker image for stdio mcp servers|chore: bump README version"
-DEFAULT_PREFIX_DOC="EP- (PRD), LT- (eng), AI- (AI), DO- (devops), PILLAR- (PILLAR feedback), IS- (GitLab issue)"
+CONFIG_PREFIXES="$(devkit_config get ticket_prefixes 2>/dev/null | jq -r 'if type == "array" then join(",") else "" end' 2>/dev/null)"
+DEFAULT_TICKET_PATTERN="$(devkit_config ticket-pattern 2>/dev/null)"
+[ -z "$DEFAULT_TICKET_PATTERN" ] && DEFAULT_TICKET_PATTERN="[A-Z][A-Z0-9]+-[0-9]+"
+DEFAULT_COMMIT_EXAMPLES="feat(auth): [PROJ-123] add JWT refresh token endpoint|fix: handle empty config file|chore: bump README version"
+if [ -n "$CONFIG_PREFIXES" ]; then
+  DEFAULT_PREFIX_DOC="$CONFIG_PREFIXES (ticket_prefixes in .devkit/config.json)"
+else
+  DEFAULT_PREFIX_DOC="any [A-Z][A-Z0-9]+-<n> id, or none"
+fi
 
 COMMIT_TYPES="$DEFAULT_COMMIT_TYPES"
 TICKET_PATTERN="$DEFAULT_TICKET_PATTERN"
@@ -79,6 +91,16 @@ if ! echo "$MSG" | grep -qE "$PATTERN"; then
   echo "Edit .claude/devkit-plan.json git_workflow to customize."
   echo "See: .claude/rules/git-workflow.md"
   exit 1
+fi
+
+# A bracketed ticket id must match the configured prefixes (when any are set).
+if [ -n "$CONFIG_PREFIXES" ]; then
+  TICKET_TAG=$(echo "$MSG" | grep -oE '\[[A-Z][A-Z0-9]*-[0-9]+\]' | head -1 | tr -d '[]')
+  if [ -n "$TICKET_TAG" ] && ! echo "$TICKET_TAG" | grep -qE "^($TICKET_PATTERN)$"; then
+    echo "Invalid ticket id in commit message: '$TICKET_TAG'"
+    echo "Allowed ticket prefixes: $PREFIX_DOC"
+    exit 1
+  fi
 fi
 
 echo "Commit message is valid."

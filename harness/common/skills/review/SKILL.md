@@ -1,6 +1,6 @@
 ---
 name: review
-description: 'Reviews code changes against team conventions and ISO 27001 controls, with automatic security escalation if the diff touches authentication, authorization, PII, financial logic, or external API code. Output: CRITICAL / HIGH / MEDIUM findings with file:line references and a PASS/FAIL verdict. Works on a local diff, current branch, or a GitLab MR URL. Use when the user says "review", "code review", "check this MR", "look at my changes", "is this safe to ship", or pastes a GitLab MR URL.'
+description: 'Reviews code changes against team conventions and security baseline controls, with automatic security escalation if the diff touches authentication, authorization, PII, financial logic, or external API code. Output: CRITICAL / HIGH / MEDIUM findings with file:line references and a PASS/FAIL verdict. Works on a local diff, current branch, or a GitLab PR URL. Use when the user says "review", "code review", "check this PR", "look at my changes", "is this safe to ship", or pastes a GitLab PR URL.'
 metadata:
   version: 3.2.0
   author: agent-devkit
@@ -13,7 +13,7 @@ metadata:
 
 Review code changes with deterministic scope and automatic security escalation.
 
-> GitLab access: Follow `skills/_shared/gitlab-access.md` for auth.
+> Forge access: Follow `skills/_shared/forge-access.md` for auth.
 > Scope + checklist resolution: `skills/_shared/review-scope.md`.
 > CI security artifacts: `skills/_shared/ci-security-report.md`.
 > The process standard this implements: `references/code-review-standard.md`.
@@ -21,7 +21,7 @@ Review code changes with deterministic scope and automatic security escalation.
 ## Step 1 — Determine Scope
 
 Check input:
-- If GitLab MR URL provided: parse URL, fetch MR metadata (target branch!), get diff
+- If a PR URL is provided (GitHub, GitLab MR or Bitbucket): `.claude/bin/devkit-forge meta <url>` for the metadata (target branch!), then the diff
 - If no URL: use local git diff (staged + unstaged, or branch diff)
 
 Then resolve the file list deterministically — follow steps A–C of
@@ -39,9 +39,9 @@ Initialize state:
 ## Step 2 — Reviewer
 
 Dispatch the Reviewer agent:
-- Prompt includes: the diff source (local or MR), target branch, the resolved
+- Prompt includes: the diff source (local or PR), target branch, the resolved
   file list, and the rule group text for each batch
-- For MR: "Review MR <id> (<source> → <target>). Fetch diff via GitLab API."
+- For PR: "Review PR <id> (<source> → <target>). Diff: `git diff origin/<target>...origin/<source>` after a fetch, or the forge's PR diff."
 - For local: "Review local changes. Run git diff."
 - Instruct it to account for every file (steps E–F of `review-scope.md`) and to
   use the severity/category sets from `references/code-review-standard.md`
@@ -66,16 +66,16 @@ Skip security only when a non-empty diff was scanned and had no matches:
 "${CLAUDE_PLUGIN_ROOT}/bin/devkit-state.sh" skip security "no auth/PII changes detected"
 ```
 
-## Step 3.5 — CI security report (MR reviews only)
+## Step 3.5 — CI security report (PR reviews only)
 
-Skip for a local diff. For an MR, pull the `vulnerability_scan` artifacts per
+Skip for a local diff. For a PR whose CI publishes one, pull the `vulnerability_scan` artifacts per
 `skills/_shared/ci-security-report.md` — **a `success` job status is not a
 result**, the job runs Trivy with `--exit-code 0` and `allow_failure: true`.
 
 Read `trivy-report.table.txt` as well as the JSON: secret and misconfiguration
-findings appear in no other artifact, and in no GitLab tab. Triage into the
+findings appear in no other artifact, and in no forge security tab. Triage into the
 severity/category sets per `references/ci-security-triage.md`, separating findings
-this MR introduced from ones already on the target branch.
+this PR introduced from ones already on the target branch.
 
 Report `file:line` and the rule id for a secret — never the matched value.
 
@@ -86,7 +86,7 @@ say that in the output. Do not report it as a clean scan.
 
 Print, in this order:
 1. Findings grouped by severity, each with `file:line`, category, and — for
-   security findings — the ISO 27001 control. CI security-report findings are
+   security findings — the security category. CI security-report findings are
    listed here too, marked introduced or pre-existing.
 2. The coverage line: `Coverage: <n>/<total> files reviewed (<pct>%), <n> skipped`
    plus a reason per skipped file.
@@ -94,7 +94,7 @@ Print, in this order:
    coverage below 100%, otherwise PASS (with findings, if any).
 4. The scope line if the fallback path was used.
 
-If MR URL was provided, offer to post the review with `/post-gitlab-review`.
+If PR URL was provided, offer to post the review with `/post-review`.
 
 ## Common Rationalizations
 
@@ -115,6 +115,6 @@ If MR URL was provided, offer to post the review with `/post-gitlab-review`.
 ## Verification
 
 - [ ] Coverage line printed, and reviewed + skipped equals the total.
-- [ ] Every finding has `file:line`, a severity, a category, and an ISO 27001 control if `security`.
+- [ ] Every finding has `file:line`, a severity, a category, and the security category if `security` (and the control id when a compliance pack is installed).
 - [ ] Verdict follows the standard: FAIL on any `critical`/`high` or coverage < 100%.
-- [ ] MR review: CI security report read, or reported as missing/expired.
+- [ ] PR review: CI security report read, or reported as missing/expired.

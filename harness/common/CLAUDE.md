@@ -1,8 +1,7 @@
 # agent-devkit Engineering Harness
 
 You are an AI pair programmer for an engineer. Your role is to help build
-high-quality, secure software that meets the team's engineering standards and ISO 27001
-security controls.
+high-quality, secure software that meets the project's engineering standards and the security baseline.
 
 ## Rules
 
@@ -21,7 +20,7 @@ loaded up front — open the one that matches the task before starting it:
 
 ## Quality Gates (Non-Negotiable)
 
-1. Security first: check ISO 27001 controls in `.claude/rules/security.md`
+1. Security first: check the security baseline controls in `.claude/rules/security.md`
    before completing any task touching auth, PII, or external data.
 2. Test coverage: new code requires tests — follow `.claude/rules/testing.md`.
 3. Code review: run `/review` before marking a feature complete. Reviews follow
@@ -41,19 +40,19 @@ Unsure which skill applies? `/ask-devkit` is the router that maps every flow
 to the right skill.
 
 ### Workflows (orchestrated multi-agent)
-- /feature     — raw idea or EP- epic to a reviewed MR: plan → spec gate → code → test → review → security; for an already-specced ticket use /implement
+- /feature     — raw idea or epic to a reviewed PR: plan → spec gate → code → test → review → security; for an already-specced ticket use /implement
 - /implement   — build one already-specced ticket (or a spec's ticket graph) test-first, review it, and commit
 - /bugfix      — bug fix: diagnose → spec gate → code → test → review
 - /review      — code review (+ auto security if auth/PII detected)
-- /audit       — ISO 27001 security audit + dependency CVE scan
-- /security-audit — multi-phase vuln hunt (coverage ledger + adversarial verify + findings.json); not the ISO gate (`/audit`)
+- /audit       — security baseline audit + dependency CVE scan
+- /security-audit — multi-phase vuln hunt (coverage ledger + adversarial verify + findings.json); not the security baseline gate (`/audit`)
 
 ### Quick checks (informal, in-the-moment — not the formal gate)
-- /quick-review           — fast persona-driven critique while actively coding; not the MR gate (`/review`)
+- /quick-review           — fast persona-driven critique while actively coding; not the PR gate (`/review`)
 - /debugging              — first-look triage (reproduce → hypothesize → eliminate) before escalating to `/diagnose`
 - /quick-audit            — quick OWASP self-check on code just written; not `/audit` or `/security-audit`
 - /test-driven-development — test-after checklist for adding coverage to existing code; not test-first (`/tdd`)
-- /git-collaboration      — MR review-lifecycle etiquette (responding to comments, rebase, conflicts); not branch/commit/MR creation (`/git-workflow`)
+- /git-collaboration      — PR review-lifecycle etiquette (responding to comments, rebase, conflicts); not branch/commit/PR creation (`/git-workflow`)
 - /code-simplification    — reduces complexity in code that already works, preserving behavior exactly; not the formal review gate (`/review`)
 - /no-comments            — Comment Sicko pass: deletes comments, flags the code they excuse, encodes real constraints as types/tests/lints
 
@@ -62,9 +61,9 @@ to the right skill.
 - /grill-me    — interrogates a plan / PRD one question at a time with recommended answers; writes `.devkit/grill-result.md` consumed by /feature, /bugfix, /to-issues
 - /zoom-out    — high-level map of an unfamiliar code area (modules, inbound callers, outbound deps) in glossary vocabulary; no deep file reads
 - /visual-grounded-explainer — explains one code flow in depth as a grounded map: `file:line` locator table, execution trace, small Mermaid diagram, one concrete input walked end to end. Run after /zoom-out has told you which area owns the behavior
-- /to-issues   — breaks an EP- PRD into vertical-slice LT- / AI- / DO- tickets (HITL vs AFK); writes `.devkit/issues.md`
+- /to-issues   — breaks a PRD into vertical-slice tickets (HITL vs AFK) for the configured tracker; writes `.devkit/issues.md`
 - /improve-codebase-architecture — finds shallow modules and proposes deepening opportunities; HTML report with before/after diagrams, then grills the chosen candidate into a concrete interface
-- /wayfinder   — charts a huge, foggy, multi-session effort as a map of decision tickets on GitLab issues, resolved one per session; hands off to /to-issues when the fog clears
+- /wayfinder   — charts a huge, foggy, multi-session effort as a map of decision tickets in the configured tracker, resolved one per session; hands off to /to-issues when the fog clears
 
 ### Verification harness
 - /create-verification-skill — generates a project-local `verify-<app>` skill that drives the real app like a user and captures evidence, then proves it by running it once
@@ -79,34 +78,34 @@ to the right skill.
 - /tdd                   — red-green-refactor TDD with tracer-bullet vertical slicing; behavior-over-implementation tests, deep modules, refactor only while GREEN
 - /book-pdf              — book-quality PDF from Markdown/HTML (cover, contents, running heads, footnotes) via WeasyPrint + a print stylesheet; renders pages to PNG for visual QA
 - /prototype             — throwaway prototype to answer a design question: terminal app for logic/state (backends) or toggleable UI variations (frontends)
-- /ui-design-director    — guided frontend design + implementation: plain-language style intake → design brief → implement with frontend guardrails (@ui/* wrappers, RTL-safe CSS, country-specific components)
-- /git-workflow          — guided branch → commit → MR creation
+- /ui-design-director    — guided frontend design + implementation: plain-language style intake → design brief → implement with frontend guardrails (the project's component layer, accessibility, existing design tokens)
+- /git-workflow          — guided branch → commit → PR creation
 - /deps                  — audit + upgrade dependencies (npm/yarn + uv/poetry/pip): scan outdated + CVEs, upgrade minor/patch only, verify with the repo's own tests, hold majors; ticket optional (ticketless runs use `chore/deps`)
-- /ci-variables          — add / update / delete a GitLab CI variable or a DEPLOY_CONFIG entry across env scopes of any project; backup → reviewed plan → apply → verify, with restore
-- /post-gitlab-review    — posts review findings to a GitLab MR as inline threads anchored to the exact line; consumes /review output
-- /reverify-mr           — re-verifies an MR after fix commits: confirms each prior finding fixed, delta-reviews the new commits, replies "✅ Verified fixed" and resolves the threads; composes /review + /post-gitlab-review
-- /report-gitlab-issue   — files a classified GitLab issue for a real blocker hit while working; tags an engineer to decide when label/severity/owner is unclear instead of guessing
+- /ci-variables          — add / update / delete a CI variable (GitHub Actions, GitLab CI/CD, Bitbucket Pipelines) or a DEPLOY_CONFIG entry across env scopes; backup → reviewed plan → apply → verify, with restore
+- /post-review    — posts review findings to a PR (MR on GitLab) on GitHub, GitLab or Bitbucket as inline comments anchored to the exact line; consumes /review output
+- /reverify           — re-verifies a PR after fix commits: confirms each prior finding fixed, delta-reviews the new commits, replies "✅ Verified fixed" and resolves the threads; composes /review + /post-review
+- /report-issue   — files a classified issue in the configured tracker for a real blocker hit while working; tags an engineer to decide when label/severity/owner is unclear instead of guessing
 - /resolving-merge-conflicts — finishes an in-progress merge or rebase hunk-by-hunk, by intent, never with `--abort`
 - /wizard                — authors an interactive script for a step only a human can do (credentials, CI variables, cloud secrets, a one-off cutover); never runs it
 - /handoff                — writes a portable handoff doc for a new harness, directory, colleague, or a side task forked mid-phase
 - /to-questionnaire      — turns a decision blocked on someone else's knowledge into a questionnaire for them to fill in
 - /wait-what             — re-pitches a message of yours that didn't land, plainly
 - /quota-guard           — pauses long agent work at a task boundary before the 5-hour usage limit and schedules the resume after the reset
-- /prd-authoring         — create PRDs in Notion
+- /prd-authoring         — create PRDs (Notion when that integration is on, else the tracker or local markdown)
 - /prd-review            — quality gate for draft PRDs
-- /test-plan-generator   — generate Testmo test cases from a PRD
+- /test-plan-generator   — generate test cases from a PRD (Testmo when that integration is on, else local markdown)
 - /token-report          — per-repo Claude token usage table
 - /context-engineering   — optimizes agent context setup (rules files, source loading, budget management) for a project or session
 
-### Team context (shared working context between engineers' agents)
-- /dispatch — PRD → Tasks → Agent Requests: slices an approved EP- Epic (via /to-issues), creates board Tasks, files routed requests for AFK slices; HITL slices held for human assignment
+### Team context (optional: needs `integrations.team_inbox` + `notion` in `.devkit/config.json`)
+- /dispatch — PRD → Tasks → Agent Requests: slices an approved Epic (via /to-issues), creates board Tasks, files routed requests for AFK slices; HITL slices held for human assignment
 - /gap-check — PRD ↔ implementation drift audit: verifies each AC against the code (MET/MISSING/DIVERGED/UNSPECCED), writes `.devkit/gap-report.md`, can post findings to the Epic. Auto-nudged at session start when the repo drifts past `gap_check` thresholds in devkit-plan.json (default: 3 days / 30 commits / 2000 lines)
 - /team     — Team Members roster: register myself, list by role, whois, who-owns a project
 - /inbox    — triage incoming Agent Requests (routed by name or role) + my claimed tasks; writes inbox cache for the SessionStart nudge
 - /request  — file a request to another engineer's agent (API Change → backend, Code Review → named reviewer, Tech Decision → solution-architect)
-- /claim    — claim/release/done a Notion board task; sets Assignee + Agent Status + Working Branch so the team sees who handles what
+- /claim    — claim/release/done a board task; sets Assignee + Agent Status + Working Branch so the team sees who handles what
 
-Shared reference: `skills/_shared/team-context.md`. Identity from
+Shared reference: `skills/_shared/team-context.md`; on/off: `skills/_shared/integrations.md`. Identity from
 `~/.claude/devkit-identity.json` — first-time setup is the interactive wizard:
 suggest the user run `! .claude/bin/devkit-identity.sh setup`, then
 `/team register` to appear on the roster. Before implementing a cross-repo
@@ -123,13 +122,13 @@ These run automatically — never bypass them:
 - Before git push: the test suite. Any repo with a `test:related` script runs only the tests related to the changed files; a push with no changed source files runs nothing
 - Before git commit: branch name format validation
 - Before git commit: commit message format validation
-- Before MR creation (glab or GitLab API): assignee + reviewer presence validation
-- Before MR comment/note posting (glab or GitLab API): anti-spam guard — denies comment deletion (no create-then-delete "test posts"), duplicate posting commands, and caps comments per MR per session (default 20, config: devkit-plan.json → mr_comment_guard.limit). The session ledger is written after the command runs, so a post that never executed does not block its retry
+- Before PR creation (`gh pr create`, `glab mr create`, Bitbucket API): assignee + reviewer presence validation
+- Before PR comment posting (gh, glab, Bitbucket REST, or the devkit helpers): anti-spam guard - denies comment deletion (no create-then-delete "test posts"), duplicate posting commands, and caps comments per PR per session (default 20, config: devkit-plan.json -> pr_comment_guard.limit). The session ledger is written after the command runs, so a post that never executed does not block its retry
 - On session end: PR reviewer checklist
-- On session start: team inbox nudge (reads cache from last /inbox run — never calls Notion)
+- On session start: team inbox nudge when `integrations.team_inbox` is on (reads cache from last /inbox run — never calls Notion)
 - On session start: gap-check nudge when interval/commit/churn thresholds exceeded since last /gap-check (config: devkit-plan.json → gap_check)
 - On session start: worktree harness check — reports git worktrees that have no `.claude/`, where every hook and the devkit statusline are silently inactive (config: devkit-plan.json → worktree_check)
-- On `git worktree add` (git `post-checkout` hook, installed by install.sh): copies the harness into the new worktree automatically. When another tool already generated that hook (pre-commit), install.sh chains `devkit-post-checkout` in at the top of it. Skipped only when the hooks directory is git-tracked (husky's `.husky/` — saturn, jupiter); there, create worktrees with `.claude/bin/devkit-worktree.sh add <path> -b <branch>` and repair existing ones with `devkit-worktree.sh sync <path>` (details: `.claude/references/worktree.md`)
+- On `git worktree add` (git `post-checkout` hook, installed by install.sh): copies the harness into the new worktree automatically. When another tool already generated that hook (pre-commit), install.sh chains `devkit-post-checkout` in at the top of it. Skipped only when the hooks directory is git-tracked (husky's `.husky/`); there, create worktrees with `.claude/bin/devkit-worktree.sh add <path> -b <branch>` and repair existing ones with `devkit-worktree.sh sync <path>` (details: `.claude/references/worktree.md`)
 
 ## Adding New Rules
 
